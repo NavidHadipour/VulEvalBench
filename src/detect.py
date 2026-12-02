@@ -64,13 +64,24 @@ except Exception as _exc:                                    # noqa: BLE001
 # these samples" question for free.
 # CodeQL is a default despite needing a separate install, because it is the
 # only static tool here that tracks taint through a framework model and
-# leaving it out of the default pass made the static toolset look weaker than the
-# tooling actually is. A machine without the CLI logs one warning and records
-# the tool as unavailable; it is never scored as having found the files clean.
-# Its licence restricts analysis to open-source codebases -- see README.
+# leaving it out of the default pass made the static toolset look weaker than
+# the tooling actually is. Its licence restricts analysis to open-source
+# codebases -- see README.
+#
+# ml_detectvul is a default on the same reasoning, and for a second one. It is
+# a transformer where ml_farasat is recurrent, so a default pass separates
+# architecture from training data rather than leaving the pretrained toolset
+# represented by one shape of model; and it is the only pretrained detector
+# here that localises a statement natively, so without it a default run has no
+# line-level ML prediction to score at all. Its checkpoint is a separate
+# 586 MB download.
+#
+# Neither costs a silent wrong number when its prerequisite is missing: the
+# runner raises ModelUnavailable, the run logs one warning and records the
+# tool as unavailable, and it is never scored as having found the files clean.
 DEFAULT_TOOLS = [
     "static_bandit", "static_semgrep", "static_codeql",
-    "ml_farasat", "llm_detector",
+    "ml_farasat", "ml_detectvul", "llm_detector",
 ]
 if config.ENABLE_TRAINED_ML:
     DEFAULT_TOOLS.insert(4, "ml_tfidf")
