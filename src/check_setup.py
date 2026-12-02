@@ -38,7 +38,10 @@ def check_python() -> None:
 
 
 def check_packages() -> None:
-    """Import each library an toolset depends on; a missing one disables that toolset."""
+    """Import each library a toolset depends on.
+
+    A missing one disables that toolset rather than failing the run.
+    """
     required = {
         "requests": "pip install requests",
         "flask": "pip install flask",
@@ -48,6 +51,9 @@ def check_packages() -> None:
         "tf_keras": "pip install tensorflow-cpu tf-keras   (pretrained ML toolset)",
     }
     optional = {
+        "torch": "only needed for DetectVul: pip install torch "
+                 "--index-url https://download.pytorch.org/whl/cpu",
+        "transformers": "only needed for DetectVul: pip install transformers",
         "anthropic": "only needed for Claude models: pip install anthropic",
         "laya": "only needed for the Laya typed model, as judge or "
                 "detector: pip install laya",
