@@ -230,6 +230,60 @@ h3 { font-size: .95rem; margin: 1.6rem 0 .6rem; font-weight: 600;
 .backend-note strong { color: var(--text); }
 .backend-note code { font-size: .95em; }
 
+/* The CWE catalogue, as OWASP Top 10 categories with their CWEs under a
+   disclosure. The row carries both the code and the category name, so the
+   list can be read without hovering anything. The name is set in the body
+   font rather than the row's mono, because the longest of them --
+   "Software or Data Integrity Failures" -- does not fit the sidebar in a
+   monospace face and would wrap every time. */
+.owasp-list { margin-top: .2rem; }
+.owasp-group {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-input);
+  margin-bottom: 3px;
+}
+.owasp-summary {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .22rem .35rem;
+  font-size: .72rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  cursor: pointer;
+  /* Same reason as .fold: the native marker is placed differently in every
+     browser, so it is suppressed and redrawn below. Here it also has to sit
+     at the far end of the row rather than at the start, because the start is
+     where the checkbox goes. */
+  list-style: none;
+}
+.owasp-summary::-webkit-details-marker { display: none; }
+.owasp-summary::after {
+  content: "\25B8";                                     /* closed */
+  margin-left: auto;
+  padding-left: .3rem;
+  flex: 0 0 auto;        /* never squeezed out by a long category name */
+  font-size: .9em;
+}
+.owasp-group[open] > .owasp-summary::after { content: "\25BE"; }
+.owasp-summary:hover { color: var(--text); }
+.owasp-check { margin: 0; flex: 0 0 auto; cursor: pointer; }
+.owasp-code {
+  font-family: var(--mono);
+  color: var(--text);
+  flex: 0 0 auto;
+}
+/* A shade smaller than the code beside it, which buys enough room for the
+   longest category to stay on one line in a sidebar this narrow. It wraps
+   rather than truncating if it ever does not fit: the name is the only place
+   the category is spelled out now, so none of it may be hidden behind an
+   ellipsis. */
+.owasp-name { min-width: 0; font-size: .95em; }
+/* Indented to the depth of the code above, so a chip reads as belonging to
+   the category rather than to the panel. */
+.owasp-group > .chips { padding: 0 .35rem .35rem 1.5rem; margin-top: 0; }
+
 /* CWE catalogue toggles. */
 .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: .2rem; }
 .chip {

@@ -1,44 +1,9 @@
 """One client for three different model backends.
 
-The pipeline talks to three kinds of model service, each with its own wire
-protocol:
-
-    provider     backend                      used for
-    -----------  ---------------------------  --------------------------------
-    "ollama"     local Ollama on :11434       generating samples
-    "passau"     OpenAI-compatible vLLM API   judging samples, LLM detection,
-                                              text embeddings for the ML arm
-    "anthropic"  Anthropic Messages API       optional second-vendor detector
-    "openai"     OpenAI Chat Completions      optional third-vendor detector
-    "systemone"  TypeSafe /v1/systemone, and  judging samples with a typed,
-                 the local `laya` package     non-generative model
-
-THE LAST ONE IS NOT A CHAT BACKEND
-    `chat_json` covers the first four, because all four take a system prompt
-    and a user prompt and return text constrained to a JSON schema. System One
-    models do not: they take a `state` and a set of named typed questions, and
-    return a probability distribution per question. There is no prompt and no
-    generated text to parse.
-
-    So they get their own entry point, `decide_typed`, rather than being
-    disguised as chat models. A caller that wants a verdict from Jev or Laya
-    asks a different question in a different shape and gets calibrated
-    probabilities back -- which is the point of using them at all, and would be
-    thrown away by pretending the call was a chat completion.
-
-WHY WRAP THEM AT ALL
-    Every stage of the pipeline wants the same thing: send a system prompt and
-    a user prompt, get back an object matching a JSON schema. Without a wrapper
-    each stage would carry three branches and three sets of error handling, and
-    adding a fourth backend would mean editing every stage. With it, a stage
-    names a provider and a model and gets a `ChatResult` back.
-
-STRUCTURED OUTPUT IS NOT OPTIONAL HERE
-    Every call in this project asks for a verdict or a code pair, never prose.
-    All three backends can constrain generation to a JSON schema -- Ollama and
-    vLLM through grammar-guided decoding, Anthropic through its parse helper --
-    so the pipeline never has to parse free-form text or strip markdown fences
-    out of a model's answer.
+Wraps the OpenAI-compatible endpoints, the Anthropic API and local Ollama
+behind a single call, so the stages above do not branch on which service a
+model lives at. Structured output is required rather than parsed out of prose.
+Rationale for the response-budget handling is in docs/decisions.md.
 """
 
 from __future__ import annotations
@@ -52,6 +17,7 @@ from dataclasses import dataclass, field
 import requests
 
 import config
+import hardware
 import token_budgets
 from common import (
     custom_endpoints,
@@ -62,50 +28,22 @@ from common import (
     load_typesafe_key,
 )
 
-# Providers understood by `chat_json`. Exposed as a constant so the web layer
-# can validate a browser-supplied provider name against it rather than
-# trusting the request body.
-#
-# This is the *shipped* set. An installation can add more by putting a url and
-# a key in api-keys.txt under a new name -- see `all_providers()` -- which is
-# why nothing should compare against this tuple directly when it means "is
-# this provider callable".
+# Providers understood by `chat_json`, exposed so the web layer can validate a
+# browser-supplied name. The shipped set only: an installation can add more
+# through api-keys.txt, so "is this callable" must ask `all_providers()`.
 PROVIDERS = ("ollama", "passau", "anthropic", "openai", "systemone")
 
 
 def all_providers() -> tuple[str, ...]:
-    """Every provider callable here: the shipped four plus added endpoints.
-
-    Read at call time rather than cached, because a credential added on the
-    Models page must take effect without restarting the server.
-    """
+    """Every provider callable here: the shipped four plus added endpoints."""
     return PROVIDERS + tuple(sorted(custom_endpoints()))
 
 
 def provider_for_model(model: str) -> str:
-    """Work out which backend serves a given model id.
-
-    Models from all three backends now appear together in the same dropdowns --
-    a judge or an LLM detector may be a Passau-hosted Qwen, an Anthropic Claude,
-    or a local Ollama tag. Rather than make every caller carry a provider
-    alongside every model name, the mapping is derived from the model id once,
-    here.
-
-    Resolution order matters: the explicit registries in config.py win, and the
-    shape-based guess is only a fallback for a model that has been pulled
-    locally but not listed in config (Ollama tags carry a `name:tag` colon,
-    which neither remote registry uses).
-
-    Args:
-        model: a model identifier as it appears in a dropdown.
-
-    Returns:
-        One of `PROVIDERS`.
-    """
-    # An installation's own registry wins, because it is an explicit
-    # declaration by whoever set this up and beats inference from the shape of
-    # an id. It is also the only way a self-hosted copy of a model whose name
-    # looks like someone else's can be routed correctly.
+    """Work out which backend serves a given model id."""
+    # An installation's own registry wins: an explicit declaration beats
+    # inference from the shape of an id, and it is the only way to route a
+    # self-hosted copy of a model whose name looks like someone else's.
     try:
         from model_registry import provider_of
 
@@ -135,18 +73,7 @@ def provider_for_model(model: str) -> str:
 
 @dataclass
 class ChatResult:
-    """One model response, normalised across all three backends.
-
-    Attributes:
-        data: the parsed JSON object the model returned, already validated
-            against the requested schema by the backend.
-        raw_text: the unparsed response body. Kept for the run log, because
-            when a call fails the raw text is the only thing that explains why.
-        input_tokens: prompt tokens billed/consumed, 0 if the backend does not
-            report them.
-        output_tokens: completion tokens, 0 if not reported.
-        model: the model id that actually answered.
-    """
+    """One model response, normalised across all three backends."""
 
     data: dict
     raw_text: str = ""
@@ -158,43 +85,19 @@ class ChatResult:
 
 
 class ProviderError(RuntimeError):
-    """A backend call failed or returned something unusable.
-
-    A dedicated exception type so callers can distinguish a *transport or
-    model* failure -- worth retrying or reporting per sample -- from a bug in
-    the pipeline, which should propagate.
-    """
+    """A backend call failed or returned something unusable."""
 
 
-# ---------------------------------------------------------------------------
-# JSON extraction
-# ---------------------------------------------------------------------------
-# Guided decoding usually returns exactly one JSON object. "Usually" is not
-# "always": a model may still wrap it in a markdown fence, or prepend a
-# sentence, particularly the smaller local ones. These helpers recover the
-# object rather than failing the whole sample over a stray backtick.
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL)
 
 
+# --- JSON extraction ---
+# Guided decoding usually returns exactly one JSON object, but a model may
+# still fence it or prepend a sentence. These helpers recover the object
+# rather than failing the sample over a stray backtick.
 def extract_json(text: str) -> dict:
-    """Parse the first JSON object in `text`.
-
-    Tries three strategies in increasing order of desperation: parse the whole
-    string, strip a markdown fence and parse that, then scan for the first
-    balanced `{...}` span and parse it.
-
-    Args:
-        text: a model's raw response.
-
-    Returns:
-        The parsed object.
-
-    Raises:
-        ProviderError: if no strategy yields valid JSON. The message includes a
-            truncated copy of the text, which is what makes the run log useful
-            when a model misbehaves.
-    """
+    """Parse the first JSON object in `text`."""
     stripped = text.strip()
 
     try:
@@ -242,16 +145,6 @@ def extract_json(text: str) -> dict:
                     except json.JSONDecodeError:
                         break
 
-    # Last resort: the response is a valid JSON *prefix* that was cut off.
-    #
-    # A repaired object may be MISSING FIELDS the schema marked required -- the
-    # truncation is precisely what removed them. That is acceptable for a short
-    # verdict, where the lost field is usually the trailing `reasoning` and
-    # nothing is scored on it. It is NOT acceptable for generation, where a
-    # response truncated after `vulnerable_code` yields a pair with no safe
-    # twin. Callers that need particular fields must check for them; the
-    # `__repaired__` marker below is how they can tell a salvaged object from
-    # a complete one.
     repaired = repair_truncated_json(stripped)
     if repaired is not None:
         repaired["__repaired__"] = True
@@ -262,37 +155,13 @@ def extract_json(text: str) -> dict:
     )
 
 
+# A repaired object may be missing fields the schema marked required, because
+# the truncation is what removed them -- usually a verdict's trailing
+# `reasoning`, which is harmless, but on generation a response cut after
+# `vulnerable_code` yields half a sample. Callers that need a particular field
+# must check, and `__repaired__` is how they tell salvage from a full object.
 def repair_truncated_json(text: str) -> dict | None:
-    """Recover an object from a response that was cut off mid-write.
-
-    WHY THIS IS NEEDED
-        Guided decoding constrains *which* tokens may follow, but it does not
-        stop a model emitting its end-of-turn token early. Gemma does this
-        routinely: it produces a perfectly good object up to the last field and
-        then stops, leaving the closing brace unwritten. Without repair, seven
-        of eight judgments in one run were discarded for want of a `}` -- and
-        because a failed judgment drops the sample, that alone cost most of the
-        dataset.
-
-        The salvaged fields are the ones that matter: label, CWE, count and
-        confidence all precede the truncation point. Only `reasoning` is
-        typically lost, and nothing is scored on it. Every caller reads the
-        object with `.get(..., default)`, so a missing field degrades to a
-        default rather than raising.
-
-    HOW
-        Candidate cut points are the positions of `,` and `}` in the fragment,
-        tried from the end backwards. At each one the text is truncated, any
-        unclosed arrays and objects are closed, and the result is parsed. The
-        first candidate that parses to a dict wins, so the repair keeps as much
-        of the response as possible.
-
-    Args:
-        text: the model's raw response.
-
-    Returns:
-        The recovered object, or None if nothing parseable can be salvaged.
-    """
+    """Recover an object from a response that was cut off mid-write."""
     start = text.find("{")
     if start == -1:
         return None
@@ -348,17 +217,10 @@ def repair_truncated_json(text: str) -> dict | None:
     return None
 
 
-# ---------------------------------------------------------------------------
-# Backend: Ollama (local)
-# ---------------------------------------------------------------------------
+# --- Backend: Ollama (local) ---
 
 def list_ollama_models() -> list[str]:
-    """Return the model tags currently pulled into the local Ollama server.
-
-    Returns an empty list if the server is not running, rather than raising:
-    the web interface calls this to populate a dropdown, and a stopped Ollama
-    should grey out the generator options, not break the page.
-    """
+    """Return the model tags currently pulled into the local Ollama server."""
     try:
         response = requests.get(
             f"{config.OLLAMA_BASE_URL}/api/tags", timeout=5
@@ -381,12 +243,7 @@ def ollama_available() -> bool:
 
 def _chat_ollama(model: str, system: str, user: str, schema: dict,
                  max_tokens: int) -> ChatResult:
-    """Call the local Ollama chat endpoint with grammar-guided JSON output.
-
-    Ollama takes the JSON schema directly in a top-level `format` field, which
-    constrains token sampling so the response cannot be malformed. `stream` is
-    off because the pipeline wants a whole object, not incremental text.
-    """
+    """Call the local Ollama chat endpoint with grammar-guided JSON output."""
     payload = {
         "model": model,
         "messages": [
@@ -406,6 +263,12 @@ def _chat_ollama(model: str, system: str, user: str, schema: dict,
             # Same whitespace-loop guard as the vLLM path; `format` here is
             # grammar-guided too, so the same stall is possible.
             "stop": token_budgets.stop_sequences(),
+            # Thread count and GPU offload, and empty unless config overrides
+            # them. Ollama's own detection measured correct on the hardware
+            # this was built on -- 7.16 tok/s against 7.26 for the best
+            # explicit thread count, while all 12 logical threads managed
+            # 5.71. See src/hardware.py.
+            **hardware.ollama_options(),
         },
     }
 
@@ -446,18 +309,11 @@ def _chat_ollama(model: str, system: str, user: str, schema: dict,
     )
 
 
-# ---------------------------------------------------------------------------
-# Backend: Passau (OpenAI-compatible vLLM)
-# ---------------------------------------------------------------------------
+# --- Backend: Passau (OpenAI-compatible vLLM) ---
 
 def _chat_passau(model: str, system: str, user: str, schema: dict,
                  max_tokens: int) -> ChatResult:
-    """Call the shipped judgment endpoint with json_schema decoding.
-
-    A thin alias for `_chat_openai_compatible` against the `judgment` entry,
-    kept because "passau" is the provider name written into every existing
-    run's `config_snapshot` and into models.local.json.
-    """
+    """Call the shipped judgment endpoint with json_schema decoding."""
     return _chat_openai_compatible(
         "judgment", model, system, user, schema, max_tokens
     )
@@ -465,24 +321,7 @@ def _chat_passau(model: str, system: str, user: str, schema: dict,
 
 def _chat_openai_compatible(endpoint: str, model: str, system: str, user: str,
                             schema: dict, max_tokens: int) -> ChatResult:
-    """Call any OpenAI-compatible chat endpoint with json_schema decoding.
-
-    The Passau endpoint is vLLM behind an OpenAI-compatible proxy, so it
-    accepts the standard `response_format: {"type": "json_schema", ...}` and
-    enforces the schema with guided decoding. Everything that speaks the same
-    protocol can therefore use the same client, which is what makes a
-    user-added endpoint callable without new code -- see
-    `common.custom_endpoints()`.
-
-    Args:
-        endpoint: the credential entry name to call, e.g. "judgment".
-        model: the model id as that endpoint names it.
-
-    Raises:
-        ProviderError: on an unreachable endpoint or a non-2xx reply. The
-            endpoint name is in the message, because with several configured
-            "the API returned 401" is not enough to act on.
-    """
+    """Call any OpenAI-compatible chat endpoint with json_schema decoding."""
     creds = endpoint_credentials(endpoint)
 
     payload = {
@@ -545,60 +384,21 @@ def _chat_openai_compatible(endpoint: str, model: str, system: str, user: str,
     )
 
 
-# ---------------------------------------------------------------------------
-# Backend: OpenAI
-# ---------------------------------------------------------------------------
-# WHY THIS IS NOT JUST ANOTHER OPENAI-COMPATIBLE ENDPOINT
-#   api.openai.com speaks the protocol `_chat_openai_compatible` implements,
-#   and registering it as an endpoint in api-keys.txt very nearly works. It
-#   fails on two parameters -- measured against the live API, not assumed:
-#
-#     max_tokens      Every GPT-5 and GPT-6 model refuses it outright:
-#                     "Unsupported parameter: 'max_tokens' is not supported
-#                     with this model. Use 'max_completion_tokens' instead."
-#                     The vLLM endpoint and the GPT-4 generation accept both,
-#                     so `max_completion_tokens` goes to all of them and there
-#                     is no per-model branch to keep correct.
-#
-#     temperature     Refused by the same models unless it is the default:
-#                     "Unsupported value: 'temperature' does not support 0.2
-#                     with this model. Only the default (1) value is
-#                     supported." OpenAI's own guidance is to drop
-#                     temperature, top_p and the logprobs fields whenever
-#                     reasoning effort is anything but `none`.
-#
-#   So this backend sends no temperature at all. That gives up the deliberate
-#   0.2 the other backends use for verdict stability -- see
-#   `_chat_openai_compatible` -- and it is not a free choice: a judge at
-#   temperature 1 is a slightly noisier judge, and two runs of it agree a
-#   little less often. The alternative is a hardcoded list of which ids still
-#   accept a temperature, which would be wrong the next time OpenAI ships a
-#   family, and wrong silently.
-#
-#   `strict: true` IS sent, unlike on the vLLM path, because OpenAI then
-#   enforces the schema by construction. All of this project's schemas were
-#   checked against it: VERDICT_SCHEMA in judge.py and in
-#   detectors/llm_tools.py, including the `minimum`/`maximum` bounds on
-#   `confidence_percent` and the nullable `predicted_cwe`.
 
 
+# --- Backend: OpenAI ---
+# Not merely another OpenAI-compatible endpoint: against the live API, every
+# GPT-5 and GPT-6 model refuses `max_tokens` (wanting `max_completion_tokens`,
+# which vLLM also accepts, so there is no per-model branch) and refuses any
+# non-default `temperature`. This backend therefore sends none, giving up the
+# 0.2 the others use for verdict stability; a list of ids that still accept one
+# would go wrong silently the next time a family ships.
+#
+# `strict: true` is sent here, unlike on the vLLM path: OpenAI then enforces
+# the schema by construction, and every schema here was checked against it.
 def _chat_openai(model: str, system: str, user: str, schema: dict,
                  max_tokens: int) -> ChatResult:
-    """Call the OpenAI Chat Completions API, constrained to `schema`.
-
-    Args:
-        model: an OpenAI model id, e.g. "gpt-6.1-sol".
-        max_tokens: sent as `max_completion_tokens`. On a reasoning model this
-            budget covers the thinking as well as the answer, and the thinking
-            is charged and counted but never returned -- so a budget large
-            enough for the JSON alone can be spent entirely on reasoning,
-            leaving an empty reply. That case is reported, not parsed.
-
-    Raises:
-        ProviderError: with no key configured, on an unreachable endpoint, on
-            a non-2xx reply, or when the budget ran out before any answer was
-            written.
-    """
+    """Call the OpenAI Chat Completions API, constrained to `schema`."""
     key = load_openai_key()
     if not key:
         raise ProviderError(
@@ -679,22 +479,7 @@ def _chat_openai(model: str, system: str, user: str, schema: dict,
 
 
 def embed_texts(texts: list[str], model: str | None = None) -> list[list[float]]:
-    """Embed a batch of source files using the endpoint's embedding model.
-
-    Used by the embedding-based ML detector. Batching matters: one request per
-    sample would multiply latency by the dataset size for no benefit, since the
-    endpoint accepts a list of inputs in a single call.
-
-    Args:
-        texts: the strings to embed, in order.
-        model: embedding model id; defaults to `config.EMBEDDING_MODEL`.
-
-    Returns:
-        One vector per input, in the same order as `texts`.
-
-    Raises:
-        ProviderError: if the endpoint is unreachable or returns an error.
-    """
+    """Embed a batch of source files using the endpoint's embedding model."""
     creds = load_judgment_credentials()
     model = model or config.EMBEDDING_MODEL
 
@@ -724,18 +509,11 @@ def embed_texts(texts: list[str], model: str | None = None) -> list[list[float]]
     return [entry["embedding"] for entry in entries]
 
 
-# ---------------------------------------------------------------------------
-# Backend: Anthropic
-# ---------------------------------------------------------------------------
+# --- Backend: Anthropic ---
 
 def _chat_anthropic(model: str, system: str, user: str, schema: dict,
                     max_tokens: int) -> ChatResult:
-    """Call the Anthropic Messages API, asking for schema-shaped JSON.
-
-    Imported lazily so that the whole pipeline still runs on a machine with no
-    Anthropic key and no `anthropic` package installed -- this backend is an
-    optional extra, not a dependency of the core experiment.
-    """
+    """Call the Anthropic Messages API, asking for schema-shaped JSON."""
     key = load_anthropic_key()
     if not key:
         raise ProviderError(
@@ -785,11 +563,11 @@ def _chat_anthropic(model: str, system: str, user: str, schema: dict,
     )
 
 
-# ---------------------------------------------------------------------------
-# System One: typed decisions instead of chat
-# ---------------------------------------------------------------------------
-# Wire format, identical for both models (TypeSafe document it; laya-serve
-# implements the same shape deliberately):
+
+
+# --- System One: typed decisions instead of chat ---
+# Wire format, identical for both models -- TypeSafe document it and
+# laya-serve implements the same shape:
 #
 #   POST /v1/systemone
 #   {"model": ..., "state": <the text being judged>,
@@ -798,28 +576,9 @@ def _chat_anthropic(model: str, system: str, user: str, schema: dict,
 #   -> {"model": ..., "usage": {"input_tokens": n, "output_tokens": n},
 #       "answers": {"<id>": {"type": "choice", "choice": ...,
 #                            "confidence": 0-1, "probabilities": {...}}}}
-#
-# A `choice` question carries `criteria`: a map of option name to description,
-# up to 255 options. A `score` question carries `criteria` as an ordered list
-# of up to 10 level descriptions, the answer's `score` being the
-# probability-weighted expected level. A `noul` question needs no criteria and
-# answers with a single probability that the statement is true.
-
-
 @dataclass
 class TypedResult:
     """One System One response, normalised across the hosted and local models.
-
-    Attributes:
-        answers: question id -> answer object, in the documented shape above.
-            Left as returned rather than flattened, because which fields are
-            present depends on the question type and the caller knows which it
-            asked.
-        input_tokens: prompt tokens reported by the backend, 0 if unreported.
-        output_tokens: as above. Jev bills input only; Laya is local and free.
-        model: the model version that actually answered, which for an alias
-            like `jev-latest` is more specific than what was requested and is
-            therefore what belongs in the run record.
     """
 
     answers: dict
@@ -830,17 +589,6 @@ class TypedResult:
 
 def systemone_available(model: str) -> tuple[bool, str]:
     """Report whether a System One model can be called, and why not if it cannot.
-
-    Returns a reason rather than raising, because this is called to decide what
-    to show in a dropdown. An unavailable model is offered but disabled, with
-    the reason beside it -- the alternative is a run that starts and then fails
-    on the first judgement call.
-
-    Args:
-        model: one of `config.SYSTEMONE_MODELS`.
-
-    Returns:
-        `(available, reason)`. `reason` is empty when available.
     """
     if model not in config.SYSTEMONE_MODELS:
         return False, f"{model} is not a System One model"
@@ -908,12 +656,6 @@ def _decide_jev(model: str, state: str, questions: dict,
     )
 
 
-# One loaded Laya checkpoint per model id, kept for the life of the process.
-#
-# The checkpoint is a 0.4B encoder: loading it takes seconds and a few hundred
-# megabytes, and the judge calls it once per sample. Reloading per call would
-# dominate the stage's runtime -- the same mistake that made the ML arm's
-# availability check re-read an 8.6MB pickle on every page load.
 _LAYA_CACHE: dict[str, object] = {}
 
 # Warnings the checkpoint emitted while loading, per model id. Captured rather
@@ -950,25 +692,12 @@ def _laya_agent(model: str):
 
 
 def systemone_load_notes(model: str) -> list[str]:
-    """Warnings the model's checkpoint emitted when it was loaded.
-
-    Empty before the first call, because the checkpoint is loaded lazily, and
-    empty for the hosted model, which has no local checkpoint to complain.
-
-    Returns:
-        The warning texts, for a caller that will put them in the run log.
-    """
+    """Warnings the model's checkpoint emitted when it was loaded."""
     return list(_LAYA_NOTES.get(model, []))
 
 
 def _decide_laya(model: str, state: str, questions: dict) -> TypedResult:
-    """Run the local Laya checkpoint over one state.
-
-    Laya's Python API takes the same `(state, questions)` pair as the HTTP
-    protocol -- its own server implements TypeSafe's shape on top of this --
-    so the answers come back in the documented form and need no translation.
-    Only the container is normalised, since a local model reports no usage.
-    """
+    """Run the local Laya checkpoint over one state."""
     agent = _laya_agent(model)
 
     try:
@@ -995,23 +724,7 @@ def _decide_laya(model: str, state: str, questions: dict) -> TypedResult:
 
 def decide_typed(model: str, state: str, questions: dict,
                  timeout: int = 90) -> TypedResult:
-    """Ask a System One model a set of typed questions about one state.
-
-    Args:
-        model: a key of `config.SYSTEMONE_MODELS`.
-        state: the content every question refers to -- here, one program.
-        questions: `{id: {"type": ..., ...}}` in the shape documented above.
-            At least one is required by the protocol.
-        timeout: seconds to wait on the hosted endpoint. Ignored for Laya,
-            which runs locally and cannot hang on a network.
-
-    Returns:
-        A `TypedResult`.
-
-    Raises:
-        ProviderError: on an unknown model, a missing key or package, a
-            transport failure, or a response carrying no answers.
-    """
+    """Ask a System One model a set of typed questions about one state."""
     if not questions:
         raise ProviderError("decide_typed needs at least one question")
 
@@ -1025,48 +738,10 @@ def decide_typed(model: str, state: str, questions: dict,
 def answer_confidence(answer: dict) -> float:
     """How much probability the model put on the answer it gave, 0.0-1.0.
 
-    WHICH FIELD, AND WHY IT MATTERS
-        A System One answer can carry two different confidence numbers and
-        they are not interchangeable:
-
-            answer_confidence  max(p) -- the probability mass on the reported
-                               answer. Laya's own documentation calls this
-                               "the calibrated one, on every question type,
-                               so a caller can gate across types on a single
-                               number".
-            confidence         normalised Shannon entropy, 1 - H(p)/log(k):
-                               how concentrated the WHOLE distribution is.
-                               Its own docstring says it is "not calibrated:
-                               it is not what temperature scaling fits and
-                               not what the reported ECE measures".
-
-        The chat models report "how certain are you, 0-100", which is a
-        statement about the answer given -- so max(p) is the comparable
-        quantity and the entropy score is not. The difference decides runs:
-        on a real sample the label answer was P(not_vulnerable)=0.69, which
-        max(p) reports as 0.69 and the entropy score as 0.11. Against
-        JUDGE_MIN_CONFIDENCE = 0.60 the first is admitted and the second is
-        dropped as "low confidence" -- for a model that was not unsure at all.
-
-        So the preference order is: the backend's own calibrated field, then
-        max(p) computed from the distribution, and only then `confidence`.
-        Which branch runs depends on the backend, and both were checked:
-        Laya returns `answer_confidence` and takes the first; Jev's OpenAPI
-        schema has no such field, so it takes the second, which for a choice
-        answer is the same quantity. Neither reaches the third, and that is
-        the point of the order -- Jev documents its `confidence` as based on
-        how the probability is spread, which is the entropy-style measure
-        again, not the mass on the answer.
-
-    Used by both stages that consume a typed answer: judge.py, where it gates
-    admission, and detectors/llm_tools.py, where it becomes the detector's
-    reported confidence and is scored like any other tool's.
-
-    Args:
-        answer: one answer object from a System One response.
-
-    Returns:
-        A probability in 0.0-1.0, or 0.0 if the answer carries nothing usable.
+    Prefers the backend's calibrated field, then max(p) from the distribution,
+    and only then `confidence`, which is an entropy measure rather than the
+    mass on the answer. Returns 0.0 when the answer carries nothing usable.
+    See docs/decisions.md for why the order matters.
     """
     value = answer.get("answer_confidence")
     if isinstance(value, (int, float)):
@@ -1085,51 +760,17 @@ def answer_confidence(answer: dict) -> float:
     return 0.0
 
 
-# ---------------------------------------------------------------------------
-# Public entry point
-# ---------------------------------------------------------------------------
+# --- Public entry point ---
 
 def chat_json(provider: str, model: str, system: str, user: str,
               schema: dict, max_tokens: int = 4000) -> ChatResult:
-    """Send one prompt to one model and get a schema-conforming object back.
-
-    This is the only function the rest of the pipeline calls. Every stage names
-    a provider and a model; nothing outside this module knows how the three
-    backends differ.
-
-    Args:
-        provider: one of `all_providers()` -- a shipped backend or an
-            endpoint named in api-keys.txt.
-        model: backend-specific model identifier.
-        system: the system prompt (rules that hold for every request).
-        user: the user prompt (what varies per request).
-        schema: a JSON Schema object the response must conform to.
-        max_tokens: cap on the response length. Generation needs a high value
-            because a response carries two complete programs; a verdict needs
-            far less.
-
-    Returns:
-        A `ChatResult` whose `.data` already matches `schema`.
-
-    Raises:
-        ProviderError: on an unknown provider, an unreachable backend, or a
-            response that cannot be parsed as JSON.
-    """
-    # A registered per-model budget overrides the stage's default, because one
-    # constant cannot fit both kinds of model: a verdict costs gemma4-31b-it
-    # about 610 output tokens, while qwen-agentworld-35b-a3b spends 6,200-8,000
-    # reasoning before it writes any JSON and returned an empty string on 52%
-    # of its calls at the shared 4,000 cap.
+    """Send one prompt to one model and get a schema-conforming object back."""
+    # A registered per-model budget overrides the stage default: one constant
+    # cannot fit a model that answers in ~610 output tokens and one that spends
+    # 6,200-8,000 reasoning first. See docs/operations.md.
     wire_name, budget = _registry_overrides(model)
     max_tokens = budget or max_tokens
 
-    # Every backend goes through the budget guard, including user-added
-    # endpoints, because a padding loop is a property of the model rather than
-    # of the protocol -- see token_budgets. `sent` equals `max_tokens` unless
-    # this model has already been caught padding at this call size.
-    #
-    # Keyed on the registry id, not the wire name, so the learned state follows
-    # the model the user named and survives the endpoint renaming it.
     sent = token_budgets.budget_for(model, max_tokens)
     result = _dispatch(provider, wire_name, system, user, schema, sent)
     token_budgets.observe(model, max_tokens, sent, result)
@@ -1137,20 +778,7 @@ def chat_json(provider: str, model: str, system: str, user: str,
 
 
 def _registry_overrides(model: str) -> tuple[str, int | None]:
-    """What the installation's registry says to send for this model.
-
-    Returns `(wire_name, max_tokens)`. The id is a local handle -- it reaches
-    filenames, report rows and the budget keys above -- and it may differ from
-    what the endpoint calls the model: aggregators publish namespaced ids such
-    as `meta/llama-4-scout-17b-16e-instruct`, which cannot be an id here
-    because it would reach a path. Only the outgoing call is rewritten;
-    everything the user sees stays the id.
-
-    `max_tokens` is None unless the entry sets one.
-
-    Defensive for the same reason as `provider_for_model`: a broken or
-    hand-edited overlay must not stop the shipped models from being called.
-    """
+    """What the installation's registry says to send for this model."""
     try:
         import model_registry
 
@@ -1172,7 +800,7 @@ def _dispatch(provider: str, model: str, system: str, user: str,
     if provider == "openai":
         return _chat_openai(model, system, user, schema, max_tokens)
     if provider == "systemone":
-        # In PROVIDERS, but deliberately not reachable from here: these models
+        # In PROVIDERS, but not reachable from here: these models
         # generate no text, so there is no completion to constrain to a schema.
         # Callers use decide_typed() and ask typed questions instead.
         raise ProviderError(

@@ -1,34 +1,14 @@
 """Verify that a machine is ready to run VulEvalBench.
 
-Run this first on any new machine. It checks every prerequisite the pipeline
-depends on and, for each one that is missing, says exactly what to do -- so a
-failed run is diagnosed before it starts rather than halfway through.
-
-    python src/check_setup.py
-
-Exit code is 0 when every required check passes, 1 otherwise, so it can also
-gate a CI job or a container health check.
-
-WHAT IS CHECKED, AND WHY EACH ONE MATTERS
-    Python version      the code uses `match`-free 3.10+ syntax (X | Y unions).
-    Python packages     each detector arm needs its own libraries; a missing
-                        one disables that arm silently at run time.
-    Pretrained weights  the ML arm runs published models that are downloaded
-                        rather than installed; without them that arm is dead.
-    Static analysers    Bandit, Ruff and Semgrep are executables installed into
-                        the virtualenv; pip reports success even when semgrep
-                        installs no runnable binary on old versions.
-    Credential files    the judgment API is the one external service the
-                        pipeline cannot run without.
-    Ollama              generation needs the local server up AND the configured
-                        model tag already pulled.
-    CWE hierarchy       the cached MITRE data; regenerable but needed offline.
-    Writable dirs       runs/ and logs/ must be creatable where the code lives.
+Checks the interpreter version, the installed packages, the static-analysis
+executables, the credential files and the model weights, and prints the fix for
+each thing that is missing. Run it first on any new machine.
 """
 
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import shutil
 import sys
 from pathlib import Path
@@ -45,9 +25,7 @@ def report(status: str, name: str, detail: str = "") -> None:
     _results.append((status, name, detail))
 
 
-# ---------------------------------------------------------------------------
-# Individual checks
-# ---------------------------------------------------------------------------
+# --- Individual checks ---
 
 def check_python() -> None:
     """Python 3.10+ is required for the `X | Y` union syntax used throughout."""
@@ -60,14 +38,14 @@ def check_python() -> None:
 
 
 def check_packages() -> None:
-    """Import each library an arm depends on; a missing one disables that arm."""
+    """Import each library an toolset depends on; a missing one disables that toolset."""
     required = {
         "requests": "pip install requests",
         "flask": "pip install flask",
         "sklearn": "pip install scikit-learn",
         "numpy": "pip install numpy",
         "pyflakes": "pip install pyflakes",
-        "tf_keras": "pip install tensorflow-cpu tf-keras   (pretrained ML arm)",
+        "tf_keras": "pip install tensorflow-cpu tf-keras   (pretrained ML toolset)",
     }
     optional = {
         "anthropic": "only needed for Claude models: pip install anthropic",
@@ -89,11 +67,11 @@ def check_packages() -> None:
 
 
 def check_static_tools() -> None:
-    """Locate bandit, ruff and semgrep next to the interpreter, as the pipeline does."""
+    """Locate bandit and semgrep next to the interpreter, as the pipeline does."""
     # Resolve next to the running interpreter, exactly as static_tools.py does,
     # so this check agrees with what the pipeline will actually find.
     bin_dir = Path(sys.executable).parent
-    for tool in ("bandit", "ruff", "semgrep"):
+    for tool in ("bandit", "semgrep"):
         found = next(
             (p for p in (bin_dir / f"{tool}.exe", bin_dir / tool) if p.exists()),
             None,
@@ -105,6 +83,24 @@ def check_static_tools() -> None:
             if tool == "semgrep":
                 hint += "   (needs >= 1.173 for a Windows binary)"
             report(FAIL, f"tool: {tool}", hint)
+
+    # CodeQL is optional: it is not a pip package, it is not installed by
+    # requirements.txt, and its licence restricts what it may be run on. It is
+    # in DEFAULT_TOOLS, so a missing copy means the default pass runs one
+    # detector short rather than failing.
+    try:
+        from detectors.static_tools import codeql_path
+        found = codeql_path()
+    except Exception:                                        # noqa: BLE001
+        found = None
+    if found:
+        report(OK, "tool: codeql", f"{found} (separate install)")
+    else:
+        report(WARN, "tool: codeql",
+               "not installed -- it is in the default detector set, so a "
+               "default run will be one detector short. Unpack the CLI to "
+               "tools/codeql/, put it on PATH, or set CODEQL_PATH; check its "
+               "licence first")
 
 
 def check_credentials() -> None:
@@ -168,12 +164,7 @@ def check_ollama() -> None:
 
 
 def check_pretrained_models() -> None:
-    """Confirm the downloaded ML weights are present and loadable.
-
-    Reported per family. `ml_vudenc` is expected to fail on most machines --
-    its embedding array was never published -- so it is a warning rather than
-    a failure: the arm still runs with the Passau model alone.
-    """
+    """Confirm the downloaded ML weights are present and loadable."""
     import config
     from common import MODELS_DIR
 
@@ -185,26 +176,27 @@ def check_pretrained_models() -> None:
 
     if family_available("ml_farasat"):
         report(OK, "pretrained: BiLSTM (Passau)",
-               str(MODELS_DIR / config.VUDENC_FARASAT_DIR))
+               str(MODELS_DIR / config.BILSTM_DIR))
     else:
         report(FAIL, "pretrained: BiLSTM (Passau)",
                "weights missing -- run: python src/fetch_models.py")
 
-    if config.VUDENC_USE_FARASAT_WEIGHTS:
-        # Reporting "ok" against the VUDENC directory would be a lie: the slot
-        # loads Farasat's files and duplicates the detector above it.
-        report(WARN, "pretrained: LSTM (VUDENC)",
-               "SUBSTITUTED -- running on Farasat's weights and word2vec "
-               f"from {MODELS_DIR / config.VUDENC_FARASAT_DIR}. Duplicates "
-               "ml_farasat; not a VUDENC measurement. Set "
-               "VUDENC_USE_FARASAT_WEIGHTS = False to restore the real check")
-    elif family_available("ml_vudenc"):
-        report(OK, "pretrained: LSTM (VUDENC)",
-               str(MODELS_DIR / config.VUDENC_ORIGINAL_DIR))
+    # DetectVul is a separate download and a separate format, so it has its
+    # own check. Optional: without it that one detector is unavailable.
+    try:
+        from detectors.detectvul import available as detectvul_available
+        from detectors.detectvul import variant_dir
+        present = detectvul_available()
+    except Exception as exc:                                 # noqa: BLE001
+        report(WARN, "pretrained: DetectVul",
+               f"cannot import the detector: {exc} (optional)")
+        return
+    if present:
+        report(OK, "pretrained: DetectVul", str(variant_dir()))
     else:
-        report(WARN, "pretrained: LSTM (VUDENC)",
-               "unavailable -- its word2vec vector array was never published "
-               "by the authors; see src/fetch_models.py (expected)")
+        report(WARN, "pretrained: DetectVul",
+               f"checkpoint missing from {variant_dir()} -- run: python "
+               "src/fetch_models.py --detectvul   (~614 MB) (optional)")
 
 
 def check_cwe_hierarchy() -> None:
@@ -216,6 +208,53 @@ def check_cwe_hierarchy() -> None:
     else:
         report(WARN, "CWE hierarchy",
                "not built; exact CWE matching only. Run: python src/cwe_taxonomy.py")
+
+
+def check_hardware() -> None:
+    """Report the compute profile. Informational -- it can never fail.
+
+    Not a pass/fail check: there is no wrong answer to "what hardware is
+    this". It is here because the two facts it reports are the ones that make
+    a run slow for reasons nothing else in the output explains -- a hybrid CPU
+    whose efficiency cores drag a thread pool down, and a GPU that is present
+    but unreachable by the installed library build.
+    """
+    import hardware
+
+    found = hardware.machine()
+    cpu = found.cpu
+    topology = f"{cpu.physical} physical / {cpu.logical} logical"
+    if cpu.hybrid:
+        topology += f", {cpu.performance} performance"
+    report(OK, "CPU", f"{topology}; {hardware.torch_threads()} threads "
+                      "for torch, TensorFlow left at its own default")
+
+    accelerators = found.accelerators
+    if accelerators:
+        gpu = accelerators[0]
+        memory = f", {gpu.memory_mb} MB" if gpu.memory_mb else ""
+        report(OK, "GPU", f"{gpu.name} ({gpu.vendor}{memory})")
+    elif found.gpus:
+        report(OK, "GPU", f"{found.gpus[0].name} -- integrated, so every "
+                          "stage runs on the CPU")
+    else:
+        report(OK, "GPU", "none detected; every stage runs on the CPU")
+
+    # Only meaningful once torch is installed, and it is the single most
+    # misleading configuration there is: a CPU-only wheel on a CUDA machine
+    # runs correctly and an order of magnitude slower, with nothing to show
+    # why.
+    if importlib.util.find_spec("torch") is not None:
+        torch_report = hardware.configure_torch()
+        device = torch_report.get("device", "cpu")
+        if device != "cpu":
+            report(OK, "torch device", f"{device} "
+                                       f"({torch_report.get('backend')})")
+        elif accelerators:
+            report(WARN, "torch device",
+                   f"cpu -- {torch_report.get('reason')}")
+        else:
+            report(OK, "torch device", "cpu (no accelerator to use)")
 
 
 def check_writable() -> None:
@@ -232,15 +271,13 @@ def check_writable() -> None:
             report(FAIL, f"writable: {d.name}/", str(exc))
 
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
+# --- Main ---
 
 def main() -> int:
     """Run every check, print the checklist, and return 0 only if none failed."""
     for check in (check_python, check_packages, check_static_tools,
                   check_credentials, check_ollama, check_pretrained_models,
-                  check_cwe_hierarchy, check_writable):
+                  check_cwe_hierarchy, check_hardware, check_writable):
         try:
             check()
         except Exception as exc:  # noqa: BLE001 - one broken check must not hide the rest

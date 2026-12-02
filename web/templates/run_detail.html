@@ -242,8 +242,8 @@ async function loadJudgement() {
   table.append(tbody);
 }
 
-const COMPARISON_COLUMNS = ['Detector', 'Arm', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
-       'Recall', 'F1', 'FPR', 'FNR', 'MCC', "Youden J", 'CWE id.'];
+const COMPARISON_COLUMNS = ['Detector', 'Toolset', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
+       'Recall', 'F1', 'MCC', "Youden J", 'CWE id.'];
 
 /* --- comparison blocks -------------------------------------------------
    Renders one earlier result set beneath the current one, with a trailing
@@ -271,10 +271,10 @@ function appendComparisonTable(host, heading, subtitle, rows, currentByName) {
         : (now.f1 - row.f1) < -0.001 ? 'wrong'
         : (now.f1 - row.f1) > 0.001 ? 'ok' : 'muted';
       return [
-        {text: row.name, className: 'strong'}, row.arm,
+        {text: row.name, className: 'strong'}, toolsetLabel(row.toolset),
         row.tp, row.fp, row.fn, row.tn,
         fmt(row.accuracy), fmt(row.precision), fmt(row.recall),
-        fmt(row.f1), fmt(row.fpr), fmt(row.fnr), fmt(row.mcc),
+        fmt(row.f1), fmt(row.mcc),
         fmt(row.youden_j), fmt(row.cwe_accuracy),
         {text: delta, className: cls},
       ];
@@ -361,14 +361,14 @@ async function loadResults() {
     rankingWrap.append(rankingTable);
     current.append(rankingWrap);
     buildTable(rankingTable,
-      ['Detector', 'Arm', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
-       'Recall', 'F1', 'FPR', 'FNR', 'MCC', "Youden J", 'CWE id.'],
+      ['Detector', 'Toolset', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
+       'Recall', 'F1', 'MCC', "Youden J", 'CWE id.'],
       report.ranking.map((row) => [
-        {text: row.name, className: 'strong'}, row.arm,
+        {text: row.name, className: 'strong'}, toolsetLabel(row.toolset),
         row.tp, row.fp, row.fn, row.tn,
         fmt(row.accuracy), fmt(row.precision), fmt(row.recall),
         {text: fmt(row.f1), className: 'strong'},
-        fmt(row.fpr), fmt(row.fnr), fmt(row.mcc), fmt(row.youden_j),
+        fmt(row.mcc), fmt(row.youden_j),
         fmt(row.cwe_accuracy),
       ]));
   }

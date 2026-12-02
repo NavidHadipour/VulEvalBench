@@ -1,53 +1,9 @@
-"""Shared inference pipeline for the two pretrained Python vulnerability models.
+"""Shared inference pipeline for the word2vec + recurrent detector family.
 
-Both detectors in the ML arm -- VUDENC's LSTM and the Passau BiLSTM that
-builds on it -- are *pretrained* sequence models that share one preprocessing
-pipeline. This module owns that pipeline so neither detector reimplements it
-and the two stay strictly comparable: any difference in their scores comes
-from the weights, not from how the code was cut up and embedded.
-
-PROVENANCE
-    The preprocessing below is a port of `myutils.py` from
-
-        L. Wartschinski et al., "VUDENC: Vulnerability Detection with Deep
-        Learning on a Natural Codebase for Python", Information and Software
-        Technology 144 (2022).
-        https://github.com/LauraWartschinski/VulnerabilityDetection
-
-    and the identical copy carried in
-
-        T. Farasat and J. Posegga, "Machine Learning Techniques for Python
-        Source Code Vulnerability Detection", ACM CODASPY 2024.
-        https://github.com/Tf-arch/Python-Source-Code-Vulnerability-Detection
-        (released under the Unlicense)
-
-    It is a port rather than an import: the originals are scripts that print,
-    draw PNGs and read hard-coded paths, and they call gensim 3.x and Keras 1.x
-    APIs that no longer exist. The *algorithm* is unchanged, because changing
-    it would invalidate the pretrained weights -- a model can only be fed the
-    representation it was trained on. Where behaviour had to be preserved
-    exactly, the original is quoted in a comment.
-
-HOW THESE MODELS SEE CODE
-    Neither model classifies a file. Both classify a sliding *context window*
-    of roughly 200 characters, and the paper's unit of prediction is a token
-    within its context. So one benchmark sample produces many windows:
-
-        source -> sliding windows -> tokens -> word2vec vectors
-               -> pad/truncate to 200 -> LSTM -> P(vulnerable) per window
-
-    The benchmark asks a per-sample question, so the window probabilities are
-    aggregated: a sample counts as vulnerable if *any* window crosses the
-    threshold, and the reported confidence is the strongest window. That is
-    the same "anything suspicious anywhere in the file" convention the static
-    analysers already follow here, which keeps the arms comparable.
-
-WHY THE WEIGHTS ARE NOT IN THE REPOSITORY
-    The seven models plus their word2vec table are about 30 MB and belong to
-    their original authors. `fetch_models.py` downloads them on demand into
-    `models/`, which is gitignored. Nothing here trains anything: these are
-    frozen published artefacts, which is exactly why they can be scored under
-    the same protocol as Bandit or an LLM.
+The Passau BiLSTM and any model registered in models.local.json read code the
+same way -- tokenise, embed with a word2vec table, score overlapping windows --
+so that pipeline lives here once and no detector in the family can drift from
+the others. Weights are downloaded by fetch_models.py rather than committed.
 """
 
 from __future__ import annotations
@@ -59,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 import config
+import hardware
 from common import MODELS_DIR
 
 # Keras is noisy on import and the chatter would bury the run log.
@@ -67,17 +24,11 @@ os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 
 
 class ModelUnavailable(RuntimeError):
-    """A pretrained artefact this detector needs is missing or unreadable.
-
-    Raised rather than returning "everything is safe": a model that never
-    loaded has not found the files clean, and scoring its silence as a verdict
-    would quietly credit it with perfect specificity.
-    """
+    """A pretrained artefact this detector needs is missing or unreadable."""
 
 
-# ---------------------------------------------------------------------------
-# Tokenisation -- ported verbatim in behaviour from VUDENC's myutils.py
-# ---------------------------------------------------------------------------
+# --- Tokenisation -- ported verbatim in behaviour from the published
+# myutils.py these weights were trained with ---
 # The exact split character set the word2vec vocabulary was built with.
 # Changing a single entry would produce tokens the embedding has never seen,
 # so this list is frozen by the pretrained weights, not a design choice.
@@ -90,11 +41,6 @@ _SPLIT_SET = frozenset(SPLIT_CHARS)
 
 def get_tokens(change: str) -> list[str]:
     """Split source text into the token stream the word2vec model was built on.
-
-    Mirrors `myutils.getTokens`. The leading `replace` calls glue punctuation
-    back onto the preceding token -- the original's way of normalising the
-    spacing variations found in diffs -- and are kept because the vocabulary
-    was built from their output.
     """
     for old, new in ((" .", "."), (" ,", ","), (" )", ")"), (" (", "("),
                      (" ]", "]"), (" [", "["), (" {", "{"), (" }", "}"),
@@ -134,11 +80,6 @@ def _previous_split(source: str, focus: int) -> int:
 
 def get_context_pos(source: str, focus: int, full_length: int) -> tuple[int, int] | None:
     """Grow a window outwards from `focus` until it exceeds `full_length` chars.
-
-    Mirrors `myutils.getContextPos`. The window grows alternately left and
-    right -- one token at a time, never mid-token -- so the focus stays roughly
-    centred. Returns None when the file is too short to fill a window, which is
-    the original's way of saying "no prediction here".
     """
     if focus > len(source) - 1:
         return None
@@ -162,14 +103,7 @@ def get_context_pos(source: str, focus: int, full_length: int) -> tuple[int, int
 
 
 def context_windows(source: str, step: int, full_length: int) -> list[str]:
-    """Slide over `source` and return every distinct context window.
-
-    Mirrors the traversal in `myutils.getblocks`: advance to the next line
-    break when one is close, otherwise to the next split character `step`
-    positions ahead. Duplicate windows are dropped -- the original does the
-    same, and it matters here because a short benchmark sample produces many
-    identical windows that would otherwise be predicted on repeatedly.
-    """
+    """Slide over `source` and return every distinct context window."""
     windows: list[str] = []
     seen: set[str] = set()
     focus = last_focus = 0
@@ -200,24 +134,10 @@ def context_windows(source: str, step: int, full_length: int) -> list[str]:
     return windows
 
 
-# ---------------------------------------------------------------------------
-# Loading the published artefacts
-# ---------------------------------------------------------------------------
+# --- Loading the published artefacts ---
 
 def _load_word_vectors(path: Path) -> dict[str, np.ndarray]:
-    """Read a gensim 3.x word2vec model into a plain {token: vector} dict.
-
-    gensim 4's backward-compatibility shim cannot load these 2020-era files,
-    and depending on gensim at run time only to read a frozen lookup table
-    would be a heavy dependency for no benefit. So the pickle is read directly
-    and the two fields that matter are extracted.
-
-    Raises:
-        ModelUnavailable: if the file is missing, or if its vector array was
-            saved to a `.npy` sidecar that was never published -- see the
-            VUDENC note in `fetch_models.py`. Both are configuration problems
-            with different fixes, so they get different messages.
-    """
+    """Read a gensim 3.x word2vec model into a plain {token: vector} dict."""
     if not path.exists():
         raise ModelUnavailable(
             f"word2vec model not found at {path}. Run: python src/fetch_models.py"
@@ -237,7 +157,7 @@ def _load_word_vectors(path: Path) -> dict[str, np.ndarray]:
             "sidecar which the authors did not publish. The embedding cannot be "
             "reconstructed by retraining -- a fresh word2vec run produces a "
             "different vector space, which the pretrained LSTM would read as "
-            "noise. See docs/ARCHITECTURE.md, 'The VUDENC embedding gap'."
+            "noise. See docs/ARCHITECTURE.md, 'The embedding gap'."
         )
 
     # gensim 3 stored a Vocab object per token whose `.index` addresses the
@@ -250,18 +170,33 @@ def _load_word_vectors(path: Path) -> dict[str, np.ndarray]:
     return lookup
 
 
-def _keras_load(path: Path):
-    """Load a Keras 2-era `.h5` model for inference only.
+# TensorFlow fixes its thread pools when the first op is built and refuses
+# to change them afterwards, so the one place that must configure them is the
+# only place that touches TensorFlow at all -- here, before the first load.
+_THREADS_SET: dict | None = None
 
-    `tf_keras` is the maintained Keras 2 API; Keras 3 cannot read these files.
-    `compile=False` skips the optimiser and the custom `f1`/`f1_loss` metrics
-    the originals were trained with -- those call TensorFlow 1 functions that
-    no longer exist, and inference never needs them.
+
+def tensorflow_report() -> dict:
+    """Configure TensorFlow's threading once, and report what was done.
+
+    The thread count is not TensorFlow's own default: it scores small context
+    windows, which is bound by op-launch overhead rather than arithmetic, and
+    one thread per logical processor measured 14.3% slower than the
+    performance-core count on a hybrid CPU. See src/hardware.py.
     """
+    global _THREADS_SET
+    if _THREADS_SET is None:
+        _THREADS_SET = hardware.configure_tensorflow()
+    return _THREADS_SET
+
+
+def _keras_load(path: Path):
+    """Load a Keras 2-era `.h5` model for inference only."""
     if not path.exists():
         raise ModelUnavailable(
             f"model weights not found at {path}. Run: python src/fetch_models.py"
         )
+    tensorflow_report()
     try:
         import tf_keras
     except ImportError as exc:  # pragma: no cover - environment problem
@@ -272,24 +207,11 @@ def _keras_load(path: Path):
     return tf_keras.models.load_model(str(path), compile=False)
 
 
-# ---------------------------------------------------------------------------
-# Inference
-# ---------------------------------------------------------------------------
+# --- Inference ---
 
 def _vectorise(windows: list[str], lookup: dict[str, np.ndarray],
                dimensions: int, max_length: int) -> tuple[np.ndarray, list[int]]:
-    """Turn context windows into one padded batch ready for the model.
-
-    Tokens outside the word2vec vocabulary are skipped rather than mapped to a
-    zero vector -- that is what the original does, and the models were trained
-    on sequences built that way.
-
-    Returns:
-        (batch, kept) where `batch` has shape (len(kept), max_length,
-        dimensions) and `kept` indexes the windows that produced at least one
-        known token. Windows with no known tokens yield no prediction at all,
-        rather than a prediction on an all-zero sequence.
-    """
+    """Turn context windows into one padded batch ready for the model."""
     sequences: list[np.ndarray] = []
     kept: list[int] = []
 
@@ -317,21 +239,24 @@ def _vectorise(windows: list[str], lookup: dict[str, np.ndarray],
 
 class PretrainedDetector:
     """One published model family: seven per-vulnerability binary classifiers.
-
-    Neither VUDENC nor the Passau work trains a single multi-class model. Each
-    vulnerability type has its own binary model, so a sample is run through all
-    seven and the strongest responder names the CWE. That is why these
-    detectors can answer the benchmark's second question -- *which* weakness --
-    without a separate classifier: the model that fired is the answer.
     """
 
     def __init__(self, family: str, model_dir: Path, word2vec_file: str,
-                 weight_pattern: str, dimensions: int):
+                 weight_pattern: str, dimensions: int,
+                 vulnerabilities: list[str] | None = None):
         self.family = family
         self.model_dir = model_dir
         self.word2vec_file = word2vec_file
         self.weight_pattern = weight_pattern
         self.dimensions = dimensions
+        # Which heads this family scores with. None means every head in the
+        # catalogue; a subset means the others are on disk and unused, which
+        # `available()` below respects so a family is not called unavailable
+        # for a weight file it will never open.
+        self.vulnerabilities = list(
+            vulnerabilities if vulnerabilities is not None
+            else config.LSTM_VULNERABILITIES
+        )
         self._lookup: dict[str, np.ndarray] | None = None
         self._models: dict[str, object] = {}
 
@@ -355,48 +280,36 @@ class PretrainedDetector:
         return self._models[vulnerability]
 
     def available(self) -> bool:
-        """True if every artefact this family needs is present and readable.
-
-        Used to grey the detector out in the interface instead of letting a
-        user start a run that cannot finish.
-        """
+        """True if every artefact this family needs is present and readable."""
         try:
             self.lookup
         except ModelUnavailable:
             return False
         return all(
             (self.model_dir / self.weight_pattern.format(vulnerability=v)).exists()
-            for v in config.VUDENC_VULNERABILITIES
+            for v in self.vulnerabilities
         )
 
     # -- prediction ---------------------------------------------------------
 
     def scan(self, source: str) -> dict[str, float]:
-        """Score one program against all seven models.
-
-        Returns:
-            {vulnerability_type: highest window probability}. The maximum over
-            windows is the file-level score: these models localise, so a single
-            confident window is the model saying "the weakness is here", and
-            averaging it away with the file's clean majority would discard
-            exactly the signal they were trained to produce.
-        """
+        """Score one program against all seven models."""
         windows = context_windows(
-            source, config.VUDENC_STEP, config.VUDENC_CONTEXT_LENGTH
+            source, config.LSTM_STEP, config.LSTM_CONTEXT_LENGTH
         )
         if not windows:
             return {}
 
         batch, kept = _vectorise(
-            windows, self.lookup, self.dimensions, config.VUDENC_MAX_LENGTH
+            windows, self.lookup, self.dimensions, config.LSTM_MAX_LENGTH
         )
         if not kept:
             return {}
 
         scores: dict[str, float] = {}
-        for vulnerability in config.VUDENC_VULNERABILITIES:
+        for vulnerability in self.vulnerabilities:
             probabilities = self.model_for(vulnerability).predict(
-                batch, verbose=0, batch_size=config.VUDENC_BATCH_SIZE
+                batch, verbose=0, batch_size=config.LSTM_BATCH_SIZE
             )
             scores[vulnerability] = float(np.max(probabilities))
         return scores

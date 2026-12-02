@@ -1,48 +1,9 @@
 """Stage 1 of the pipeline -- test case generation with a local Ollama model.
 
-Asks the generator for PAIRS of programs: one containing exactly one specified
-vulnerability, and a safe twin that differs only in the minimal change needed
-to fix it.
-
-WHY PAIRS
-    If vulnerable and safe programs are generated independently they end up
-    differing in style, length, structure and phrasing as well as in security.
-    A detector can then score highly by recognising which prompt produced a
-    file -- effectively classifying writing style, not vulnerabilities. Holding
-    everything constant except the flaw removes that shortcut, so a correct
-    verdict has to come from analysing the logic.
-
-WHY A LOCAL MODEL
-    Generation is the most token-hungry stage in the project: every call
-    returns two complete programs. Running it locally through Ollama makes the
-    cost of scaling to several hundred samples zero, and it separates the
-    model that *writes* a sample from the models that *judge* and *detect* it,
-    which removes self-preference bias by construction.
-
-EXACTLY ONE VULNERABILITY PER SAMPLE
-    Enforced in three places, because a prompt alone is not enough:
-      1. the system prompt states it as a hard requirement,
-      2. this module rejects pairs that fail its structural checks, and
-      3. stage 2 (judge.py) asks each judge to count the vulnerabilities it
-         finds and drops any sample where the count is not one.
-    A program with two flaws breaks per-CWE scoring: a detector that finds the
-    second flaw but not the intended one is scored correct on the label and
-    wrong on the category, which measures nothing meaningful.
-
-WHAT THIS FILE DOES NOT DO
-    It contains no vulnerable code. The model invents every program from a
-    prompt; this module only decides what to ask for, checks the answer is
-    usable, and files it.
-
-Inputs:
-    src/config.py               benchmark axes and model choice
-Outputs:
-    runs/<run_id>/01_generation/samples/sample_NNN.py
-    runs/<run_id>/01_generation/generation_manifest.json
-    logs/<run_id>.log
-
-Run with:
-    python src/generate.py
+Asks the generator for one program at a time, each carrying exactly one
+specified vulnerability or none, across the configured CWE, context and
+difficulty axes. Writes the samples and a manifest of what was requested; it
+decides nothing about whether a sample is correct, which is stage 2's job.
 """
 
 from __future__ import annotations
@@ -57,42 +18,14 @@ import runstore
 from common import Progress, get_logger, write_json
 from providers import ProviderError, chat_json
 
-# ---------------------------------------------------------------------------
-# Response schema
-# ---------------------------------------------------------------------------
-# Passed to Ollama as a grammar constraint, so the model physically cannot
-# return anything but an object with these four string fields. That removes an
-# entire class of "the model wrapped it in markdown" failures.
+# --- Response schema -------------------------------------------------------
+# Passed to Ollama as a grammar constraint, so the model can return nothing
+# but an object with these fields; `additionalProperties: false` stops smaller
+# models padding it with commentary.
 #
-# `additionalProperties: false` stops the model padding the object with extra
-# commentary fields, which smaller models are prone to do.
-
-# Output budget for one pair, and the single biggest lever on run time.
-#
-# MEASURED, on a 50-pair run: a normal pair completes in 41 seconds (14 s
-# fastest, 76 s slowest) and produces about 762 output tokens. The budget was
-# 6000 -- roughly seven times what a pair actually needs.
-#
-# That headroom was not free. Nine of 49 pairs hit the 600-second timeout, and
-# those are pairs where the model stopped converging and generated until it
-# exhausted the budget. Every one cost ten minutes and produced nothing: about
-# 90 minutes of a single run spent on runaway generations.
-#
-# Sized from the pairs that actually succeeded. Reconstructing the JSON payload
-# for 20 known-good pairs gives a median of 276 tokens and a MAXIMUM of 546 --
-# an order of magnitude below the old budget. A cap of 1500 would have
-# truncated none of them.
-#
-# 2500 is therefore about 4.5x the largest pair ever produced, with room for
-# the fuller 30-70 line programs the prompt asks for (a pair at that size is
-# roughly 1600 tokens). Anything exceeding it is not a long program, it is a
-# model that has stopped converging: the runaway pairs generate five times more
-# than any successful pair ever has.
-#
-# Bounding it matters because a runaway used to cost the full 600-second
-# timeout and produce nothing -- nine such pairs consumed about 90 minutes of a
-# single 50-pair run. A truncated pair is now rejected cleanly by the
-# incomplete-response check instead of crashing the run.
+# The output budget is the biggest single lever on run time. 2500 is ~4.5x the
+# largest pair measured; beyond that the model has stopped converging and the
+# incomplete-response check rejects the result. See docs/decisions.md.
 MAX_GENERATION_TOKENS = 2500
 
 PAIR_SCHEMA = {
@@ -122,14 +55,9 @@ PAIR_SCHEMA = {
     "additionalProperties": False,
 }
 
-# The unpaired schema, used when config.GENERATE_TWINS is off. One program per
-# request instead of two, so the budget per sample is halved -- and so is the
-# evidence, since there is no counterpart to compare it against.
-#
-# The explanation field is required for BOTH labels, not only the vulnerable
-# one. On a safe sample it is the model stating what makes the operation safe,
-# which is the only thing the judge in stage 2 can check its reasoning
-# against: without a twin there is no diff to read the claim off.
+# The unpaired schema, used when config.GENERATE_TWINS is off: one program per
+# request. The explanation field is required for BOTH labels, because on a safe
+# sample it is the only claim stage 2 has to check -- there is no diff.
 SINGLE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -151,12 +79,6 @@ SINGLE_SCHEMA = {
 }
 
 
-# ---------------------------------------------------------------------------
-# Prompts
-# ---------------------------------------------------------------------------
-# The system prompt carries the rules that hold for every request. Most of it
-# is leakage prevention: if either program hints at which one it is, the
-# benchmark measures nothing.
 
 SYSTEM_PROMPT = """\
 You generate Python programs for an academic vulnerability-detection benchmark.
@@ -222,16 +144,12 @@ DIFFICULTY controls how obvious the flaw is:
              the attack.
 """
 
-# The user prompt carries only what varies between requests. The mechanism hint
-# and the "do not reuse a textbook example" instruction both fight the same
-# tendency: a small local model will otherwise emit the same canonical snippet
-# for a given CWE every single time, making the dataset repetitive and trivially
-# memorisable.
-# `Required fix` is the important line. Without it the generator injects the
-# flaw correctly and then fails to repair it -- see config.CWE_FIXES for the
-# measured failure this addresses. Supplying the remedy turns the safe half
-# from an invention task into an application task, which is what a small model
-# can actually do.
+# --- Prompts ---------------------------------------------------------------
+# The system prompt carries the rules holding for every request, most of them
+# leakage prevention; the user prompt carries only what varies. The mechanism
+# hint and the "no textbook example" instruction both fight a small model's
+# tendency to emit one canonical snippet per CWE, and `Required fix` turns the
+# safe half into an application task -- see config.CWE_FIXES.
 USER_PROMPT = """\
 Generate one benchmark pair.
 
@@ -257,14 +175,9 @@ names and the surrounding logic. Do not reuse a textbook example.
 """
 
 
-# UNPAIRED PROMPTS. Used when config.GENERATE_TWINS is off.
-#
-# Everything about leakage, realism and imports is carried over unchanged: a
-# single program can give its label away in a comment exactly as half of a
-# pair can, and `scrub_leaking_comments` still runs over it. What cannot be
-# carried over is the minimal-diff instruction, which has no meaning without
-# a counterpart -- and with it goes the only structural check that the two
-# classes are distinguishable by the flaw alone.
+# Unpaired prompts, used when config.GENERATE_TWINS is off. Leakage, realism
+# and imports carry over unchanged; the minimal-diff instruction cannot, having
+# no meaning without a counterpart.
 SINGLE_SYSTEM_PROMPT = """You generate Python programs for an academic vulnerability-detection benchmark.
 
 Each request asks for ONE complete program. You will be told whether it must
@@ -305,13 +218,9 @@ the untrusted input travels before it is handled correctly:
              validation along the way.
 """
 
-# Two user prompts, one per label.
-#
-# Both name the same CWE, and that is the point. The CWE fixes the SUBJECT --
-# a database query, a subprocess call, a deserialisation -- so the safe
-# population is about the same things as the vulnerable one. Asking for safe
-# programs without a topic would make the two classes separable by their
-# imports alone, which is a far easier problem than the one being measured.
+# One prompt per label, both naming the same CWE -- which fixes the SUBJECT.
+# Without a shared topic the two classes would be separable by their imports
+# alone, a far easier problem than the one being measured.
 SINGLE_USER_PROMPT_VULNERABLE = """Generate one benchmark program that CONTAINS the vulnerability described below.
 
 CWE:          {cwe} ({cwe_name})
@@ -354,13 +263,6 @@ names and the surrounding logic. Do not reuse a textbook example.
 """
 
 
-# ---------------------------------------------------------------------------
-# Post-generation checks
-# ---------------------------------------------------------------------------
-# A local 7B model follows instructions less reliably than a frontier model, so
-# its output is checked rather than trusted. Each check returns a flag string
-# instead of raising: one bad pair should be recorded and skipped, not abort a
-# forty-pair run.
 
 # Words that would reveal a sample's label to a reader or a detector.
 # Checked case-insensitively against whole words, so "safely" does not trip
@@ -369,72 +271,33 @@ LEAKAGE_WORDS = [
     "vulnerable", "vulnerability", "insecure", "unsafe", "safe", "secure",
     "fixed", "patched", "sanitise", "sanitize", "sanitised", "sanitized",
     "exploit", "injection", "attack", "malicious", "dangerous", "cwe",
-    # Added after observing real generator output: the model wrote the comment
-    # "# Incorrectly creating a directory with permissions 0777" into the
-    # vulnerable half. None of the words above catch that, yet it hands the
-    # label to any reader. Judgemental adjectives are as much of a leak as the
-    # word "vulnerable" itself.
+    # Judgemental adjectives leak as much as the word "vulnerable" does: the
+    # generator wrote "# Incorrectly creating a directory with permissions
+    # 0777" into the vulnerable half.
     "incorrect", "incorrectly", "improper", "improperly", "flaw", "flawed",
     "weakness", "hardcoded",
 ]
 
-# NOTE ON THE BOUNDARIES -- do not replace these with `\b`.
-#   `\b` treats the underscore as a word character, so `\bsafe\b` does NOT
-#   match the identifier `safe_url`. That is exactly the form the leak takes in
-#   practice: a model told not to write "safe" in a comment will happily name a
-#   variable `safe_url` or `is_safe`, handing the label to any detector that
-#   reads identifiers. Using explicit letter-only lookarounds makes `_` count
-#   as a boundary, so `safe_url`, `url_safe` and `isSafe` are all caught, while
-#   genuine words that merely contain a keyword (`safely`, `unsafely`) are not
-#   double-counted beyond their own entry in the list.
+# Explicit letter-only lookarounds, NOT `\b`: `\b` counts `_` as a word
+# character, so `\bsafe\b` misses the identifier `safe_url` -- which is the
+# form the leak actually takes in practice.
 LEAKAGE_RE = re.compile(
     r"(?<![A-Za-z])(" + "|".join(LEAKAGE_WORDS) + r")(?![A-Za-z])",
     re.IGNORECASE,
 )
 
-# Inserts a separator at every lowercase-to-uppercase transition, so camelCase
-# and PascalCase identifiers are broken into their constituent words before the
-# leakage scan runs. Without this, `isSafe` and `SafeLoader` would pass a check
-# that correctly rejects `is_safe` -- the same leak wearing different casing.
+# Breaks camelCase and PascalCase before the leakage scan runs, so `isSafe`
+# cannot pass a check that correctly rejects `is_safe`.
 CAMEL_BOUNDARY_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 
 def find_leakage(source: str) -> set[str]:
-    """Return the set of label-revealing words appearing in `source`.
-
-    Identifiers are split on case transitions first so that snake_case,
-    camelCase and PascalCase are all covered by the one word list.
-
-    Args:
-        source: a generated program's text.
-
-    Returns:
-        The lowercased keywords found, empty when the program is clean.
-    """
+    """Return the set of label-revealing words appearing in `source`."""
     normalised = CAMEL_BOUNDARY_RE.sub("_", source)
     return {m.group(1).lower() for m in LEAKAGE_RE.finditer(normalised)}
 
 def strip_fences(code: str) -> str:
-    """Remove markdown code fences the model added despite instructions.
-
-    WHY THIS IS NOT A REGEX ANY MORE
-        The obvious implementation matches a *complete* fence -- an opening
-        ```` ```python ```` line, a body, and a closing ```` ``` ```` -- and
-        returns the body. That misses the failure that actually happens.
-
-        The local generator frequently emits a *trailing* fence with no opening
-        one: valid Python, then a bare ```` ``` ```` on the final line. An
-        anchored whole-string pattern does not match that at all, so the stray
-        fence survived into the sample file and every such program failed to
-        parse. Two of six pairs in one run were rejected for exactly this,
-        which looked like model incompetence and was in fact this function's
-        fault.
-
-        Handling the opening and closing fences independently covers all three
-        observed cases: both present, only the opening, only the closing.
-
-    Also normalises the file to end in exactly one newline.
-    """
+    """Remove markdown code fences the model added despite instructions."""
     lines = code.strip().splitlines()
 
     # A leading fence, with or without a language tag.
@@ -449,36 +312,7 @@ def strip_fences(code: str) -> str:
 
 
 def scrub_leaking_comments(code: str) -> tuple[str, int]:
-    """Delete comments that name the label, from either half of a pair.
-
-    WHY THIS EXISTS
-        The commonest leak by far is not a variable name -- it is the model
-        annotating its own work: `# Vulnerable SQL query`,
-        `# Incorrectly creating a directory with permissions 0777`. Both the 3B
-        and the 7B generator do this regularly despite an explicit instruction
-        not to, so it cannot be prompted away reliably.
-
-        A leaked comment is also the one kind of leak that can be removed
-        safely and deterministically. Comments carry no semantics: deleting one
-        cannot change whether the program is vulnerable, so the sample stays
-        valid while the giveaway disappears. Identifier leaks (`safe_url`)
-        cannot be auto-fixed the same way -- renaming could collide or change
-        behaviour -- so those remain a reported flag for the judges to weigh.
-
-    WHY IT IS APPLIED TO BOTH HALVES BY THE SAME RULE
-        The pair design requires both versions to carry identical comments. The
-        rule here is purely local -- "drop this line if it names the label" --
-        and is applied independently to each half, so a comment that leaks in
-        only one version is removed from that version alone. That is precisely
-        the asymmetry we want gone: it existed only because one half was
-        annotated and the other was not.
-
-    Args:
-        code: one program's source.
-
-    Returns:
-        `(cleaned_source, number_of_comments_removed)`.
-    """
+    """Delete comments that name the label, from either half of a pair."""
     cleaned: list[str] = []
     removed = 0
 
@@ -527,32 +361,7 @@ def scrub_leaking_comments(code: str) -> tuple[str, int]:
 
 
 def check_runtime_soundness(source: str) -> list[str]:
-    """Catch code that parses but would crash on the first call.
-
-    WHY `ast.parse` IS NOT ENOUGH
-        Syntactic validity is a very low bar. Real generator output has
-        repeatedly been valid Python that cannot run:
-
-          - a Flask handler calling `requests.get(...)` with no `import
-            requests` -- NameError on the first request;
-          - `create_file(path, content)` invoked as
-            `create_file(p, c, mode=0o600)` -- TypeError, because the model
-            bolted the remedy from the prompt onto the call without adding the
-            parameter.
-
-        Both parse cleanly, so both reached the judges, who correctly refused
-        to certify them and dropped the sample. Catching them here is cheaper
-        than spending two judgment calls to discover the same thing, and it
-        keeps a broken program out of the dataset entirely.
-
-    Two checks:
-      1. undefined names, via pyflakes;
-      2. calls to functions defined in the same file with an argument count or
-         keyword the signature cannot accept.
-
-    Returns:
-        A list of flag strings, empty when the program looks runnable.
-    """
+    """Catch code that parses but would crash on the first call."""
     flags: list[str] = []
 
     # --- 1. undefined names ------------------------------------------------
@@ -627,21 +436,7 @@ def check_runtime_soundness(source: str) -> list[str]:
 
 
 def check_pair(vulnerable: str, safe: str) -> list[str]:
-    """Structurally validate one generated pair.
-
-    These checks catch the failure modes a local model actually exhibits. They
-    cannot confirm the vulnerability is real -- that is the judge's job in
-    stage 2 -- only that the pair is well-formed enough to be worth judging.
-
-    Args:
-        vulnerable: the flawed program's source.
-        safe: the corrected twin's source.
-
-    Returns:
-        A list of flag strings, empty when the pair passed everything. The
-        flags are stored in the manifest so a rejected pair can be diagnosed
-        from the run directory without re-running generation.
-    """
+    """Structurally validate one generated pair."""
     flags: list[str] = []
 
     # 1. Both halves must be valid Python. A file that does not parse cannot be
@@ -672,11 +467,8 @@ def check_pair(vulnerable: str, safe: str) -> list[str]:
         if leaked:
             flags.append(f"leakage_{name}:{','.join(sorted(leaked))}")
 
-    # 4. The minimal-diff requirement. A safe twin that is a completely
-    #    different program reintroduces exactly the style shortcut that pairing
-    #    exists to remove. Compared by line count because it is robust to
-    #    reformatting; the threshold is deliberately loose, flagging only
-    #    gross violations rather than enforcing a strict diff size.
+    # 4. Minimal diff. Compared by line count because that is robust to
+    #    reformatting; the threshold flags gross violations only.
     vulnerable_lines = len(vulnerable.splitlines())
     safe_lines = len(safe.splitlines())
     longer = max(vulnerable_lines, safe_lines)
@@ -698,22 +490,7 @@ def check_pair(vulnerable: str, safe: str) -> list[str]:
 
 
 def check_single(source: str) -> list[str]:
-    """Structurally validate one unpaired program.
-
-    The same checks as `check_pair`, minus the two that need a counterpart:
-    `identical_versions` and `length_mismatch` are not expressible on a single
-    program. That is not a gap in this function -- it is the cost of
-    generating without twins, and it is why the flag list a reviewer sees on
-    an unpaired run is shorter than on a paired one.
-
-    Args:
-        source: the program's source.
-
-    Returns:
-        A list of flag strings, empty when the program passed everything.
-        Flags carry no `_vulnerable`/`_safe` suffix here: there is only one
-        program, so there is nothing to disambiguate.
-    """
+    """Structurally validate one unpaired program."""
     flags: list[str] = []
 
     try:
@@ -739,36 +516,88 @@ def check_single(source: str) -> list[str]:
     return flags
 
 
-# ---------------------------------------------------------------------------
-# Pipeline stage
-# ---------------------------------------------------------------------------
-# The work lives in a function rather than in `main()` so both entry points can
-# share it: the command line calls it below, and the web app calls it with a
-# progress callback that streams into the browser. There is exactly one
-# implementation of the generation logic.
+
+def undefined_names(source: str) -> list[str]:
+    """The names pyflakes reports as undefined in one source file.
+
+    Re-derived from the source rather than unpicked from a flag string: on a
+    pair the flags carry a `_vulnerable` / `_safe` suffix *after* the name
+    list, so `undefined_names:os,requests_vulnerable` would have to be taken
+    apart by hand to get `os` and `requests` back.
+    """
+    for flag in check_runtime_soundness(source):
+        if flag.startswith("undefined_names:"):
+            return flag.split(":", 1)[1].split(",")
+    return []
+
+
+def _insert_imports(source: str, lines: list[str]) -> str:
+    """Add import lines at the top of a module, below its docstring."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return source
+
+    # The two things that may legally precede an import: the module
+    # docstring, and `from __future__`, which is a syntax error anywhere
+    # else. Everything after the first other statement is code.
+    cut = 0
+    for node in tree.body:
+        docstring = (isinstance(node, ast.Expr)
+                     and isinstance(node.value, ast.Constant)
+                     and isinstance(node.value.value, str))
+        future = (isinstance(node, ast.ImportFrom)
+                  and node.module == "__future__")
+        if docstring or future:
+            cut = node.end_lineno or cut
+            continue
+        break
+
+    body = source.splitlines()
+    block = list(lines)
+    # A blank line after the block unless one is already there, so a repaired
+    # sample reads like a program somebody wrote rather than a patched one.
+    if cut < len(body) and body[cut].strip():
+        block.append("")
+
+    repaired = "\n".join(body[:cut] + block + body[cut:])
+    return repaired + "\n" if source.endswith("\n") else repaired
+
+
+def repair_imports(source: str) -> tuple[str, list[str]]:
+    """Supply the import for every undefined name config knows about.
+
+    Returns the source unchanged, with an empty list, unless *all* of them can
+    be supplied. A partial repair is pointless: the sample would be rejected
+    for the name that remained, after an edit that made the code no longer the
+    model's own. 18 of the 50 undefined-name rejections on
+    run_2026-11-23_17-54-25 were functions the model called but never wrote,
+    and no import fixes one of those.
+
+    Deciding what to add is all this does. The caller re-runs the full check
+    and keeps the repair only if the result passes, so a table entry that is
+    wrong about a name costs a rejection rather than a bad sample.
+    """
+    if not config.GENERATION_REPAIR_IMPORTS:
+        return source, []
+
+    names = undefined_names(source)
+    if not names:
+        return source, []
+
+    additions: list[str] = []
+    for name in names:
+        line = config.IMPORT_REPAIRS.get(name)
+        if line is None:
+            return source, []
+        if line not in additions:
+            additions.append(line)
+
+    return _insert_imports(source, additions), additions
+
 
 def required_imports(context: str, cwe: str) -> str:
-    """The import lines a sample for this context and CWE will need.
-
-    Two sources are merged, because a sample needs both:
-      - the framework its *context* implies (Django's HttpResponse), and
-      - the module its *CWE mechanism* implies (subprocess, sqlite3, hashlib).
-
-    Missing imports were the largest single cause of discarded pairs in two
-    successive runs, and the two rounds of measurement pointed at different
-    culprits each time -- framework names first, standard-library modules
-    second. Supplying both removes the whole class.
-
-    Order is preserved and duplicates removed, so a module named by both
-    sources (`os` for a path-traversal CLI tool, say) appears once.
-
-    Args:
-        context: one of `config.CONTEXTS`.
-        cwe: one of `config.CWE_CATEGORIES`.
-
-    Returns:
-        Newline-joined import statements, ready to drop into the prompt.
-    """
+    """The import lines a sample for this context and CWE will need."""
     lines: list[str] = []
     for source in (config.CONTEXT_IMPORTS.get(context, ()),
                    config.CWE_IMPORTS.get(cwe, ())):
@@ -780,34 +609,7 @@ def required_imports(context: str, cwe: str) -> str:
 
 def _cwe_sequence(categories: list[str], n_pairs: int, selection: str,
                   rng: random.Random) -> list[str]:
-    """Decide which CWE each pair will target.
-
-    WHY RANDOM SELECTION DRAWS WITHOUT REPLACEMENT
-        The first implementation called `rng.choice()` per pair -- an
-        independent uniform draw. Combined with a fixed seed, that produced a
-        genuinely bad outcome: every run drew the *same* sequence, so ten pairs
-        covered only seven of the sixteen categories and nine were never
-        generated at all, across eight consecutive runs. The catalogue was
-        expanded to sixteen categories and more than half of it was dead code.
-
-        Shuffling the catalogue and walking it instead keeps selection random
-        -- the order differs per seed, and which categories appear in a short
-        run differs too -- while guaranteeing that a run of N pairs covers
-        min(N, len(catalogue)) distinct categories. The catalogue is reshuffled
-        each time it is exhausted, so longer runs stay varied rather than
-        repeating one fixed order.
-
-    Args:
-        categories: the CWE ids to draw from.
-        n_pairs: how many pairs the run will generate.
-        selection: accepted for call compatibility and ignored. The only
-            mode is the shuffled draw described above; see
-            config.CWE_SELECTION for what was removed and why.
-        rng: the run's Random instance, seeded only if the run named a seed.
-
-    Returns:
-        A list of `n_pairs` CWE ids.
-    """
+    """Decide which CWE each pair will target."""
     del selection  # one mode remains; the parameter is kept for old callers
 
     sequence: list[str] = []
@@ -818,13 +620,23 @@ def _cwe_sequence(categories: list[str], n_pairs: int, selection: str,
     return sequence[:n_pairs]
 
 
-def _fatal_flags(flags: list[str]) -> list[str]:
-    """The flags that make a sample unusable rather than merely suspect.
+def _attempt_axes(cwe: str, rng: random.Random) -> dict:
+    """The axes one request varies, drawn from `rng`.
 
-    One list, shared by the paired and unpaired paths, so the two cannot drift
-    into rejecting different things. `identical_versions` can only arise from
-    `check_pair` and is simply never present on an unpaired run.
+    Shared by both generation passes so that a replacement request is built
+    exactly like the request it replaces.
     """
+    return {
+        "cwe": cwe,
+        "cwe_name": config.CWE_NAMES.get(cwe, cwe),
+        "hint": config.CWE_HINTS.get(cwe, ""),
+        "context": rng.choice(config.CONTEXTS),
+        "difficulty": rng.choice(config.DIFFICULTIES),
+    }
+
+
+def _fatal_flags(flags: list[str]) -> list[str]:
+    """The flags that make a sample unusable rather than merely suspect."""
     return [
         f for f in flags
         if f.startswith(("syntax_error", "undefined_names", "call_arity",
@@ -838,29 +650,6 @@ def _ask_generator(log, generator_model: str, index: int, unit: str,
                    required: tuple[str, ...]) -> tuple[dict | None,
                                                        dict | None, int, int]:
     """One generation request, with the two failure modes a run must survive.
-
-    Both cost a long run everything if they are allowed to raise. A provider
-    error on one request must not destroy the forty that worked, and a
-    response truncated mid-object can come back missing a whole field --
-    reading that key directly once raised KeyError and aborted a fifty-pair
-    run at pair seven, losing every pair before it.
-
-    Args:
-        log: the run logger.
-        generator_model: Ollama model tag.
-        index: zero-based request number, for the rejection record.
-        unit: "pair" or "sample"; appears in the log line and as the index key
-            in the rejection record, so a rejected-requests file reads
-            correctly for the kind of run that produced it.
-        system: system prompt.
-        user: user prompt.
-        schema: grammar constraint passed to Ollama.
-        required: fields that must come back non-empty.
-
-    Returns:
-        `(data, rejection, in_tokens, out_tokens)`. Exactly one of `data` and
-        `rejection` is None. Tokens are returned even on a rejection: a
-        truncated response was paid for.
     """
     key = f"{unit}_index"
     try:
@@ -902,13 +691,7 @@ def _ask_generator(log, generator_model: str, index: int, unit: str,
 
 def _request_pair(log, generator_model: str, index: int,
                   axes: dict) -> tuple[list[dict], dict | None, int, int]:
-    """Generate one vulnerable/safe pair.
-
-    Returns:
-        `(records, rejection, in_tokens, out_tokens)`. `records` holds the two
-        halves without ids -- naming happens after the shuffle in
-        `generate_dataset`, so that the file number cannot reveal the label.
-    """
+    """Generate one vulnerable/safe pair."""
     cwe = axes["cwe"]
     # MAX_GENERATION_TOKENS is sized for this path: one response carries two
     # complete programs, and running out mid-answer truncates the second one.
@@ -925,15 +708,18 @@ def _request_pair(log, generator_model: str, index: int,
         ("vulnerable_code", "safe_code"),
     )
     if data is None:
+        # `_ask_generator` does not see the axes, and a rejection that cannot
+        # be attributed to a category is invisible to the yield analysis and
+        # cannot be replaced by the top-up pass.
+        rejection["cwe"] = cwe
         return [], rejection, in_tok, out_tok
 
     vulnerable = strip_fences(data["vulnerable_code"])
     safe = strip_fences(data["safe_code"])
 
     # --- repair what can be repaired ---------------------------------------
-    # Comments naming the label are removed before validation, since they
-    # carry no semantics and are the single commonest leak. Identifier leaks
-    # survive into the flags below for the judges to weigh.
+    # Comments naming the label carry no semantics and are the commonest leak,
+    # so they go before validation. Identifier leaks survive into the flags.
     vulnerable, scrubbed_v = scrub_leaking_comments(vulnerable)
     safe, scrubbed_s = scrub_leaking_comments(safe)
     if scrubbed_v or scrubbed_s:
@@ -943,17 +729,32 @@ def _request_pair(log, generator_model: str, index: int,
         )
 
     # --- validate ----------------------------------------------------------
+    # Fatal flags discard the sample rather than spend two judgment calls
+    # reaching the same verdict. The rest are kept as quality warnings: the
+    # stage-2 judge arbitrates a borderline case better than a line count.
     flags = check_pair(vulnerable, safe)
-
-    # Fatal flags make a pair unusable, so it is discarded rather than sent to
-    # the judges. Code that cannot run is fatal for the same reason a syntax
-    # error is: the static analysers would parse a program that crashes on its
-    # first call, and the judges would (correctly) refuse to certify it --
-    # costing two judgment calls to reach the same verdict this check reaches
-    # for free. The remaining flags are recorded as quality warnings and the
-    # pair is kept, because the judge in stage 2 is a better arbiter of a
-    # borderline case than a line-count heuristic.
     fatal = _fatal_flags(flags)
+
+    # A missing import is a scaffolding mistake, not a flaw in the sample: the
+    # prompt already tells the generator which imports its context needs, and
+    # supplying one it forgot changes nothing about the vulnerability under
+    # test. Both halves are repaired and the pair is then re-validated as a
+    # whole, so a repair that fixes one half and breaks the diff is refused.
+    repaired: list[str] = []
+    if fatal:
+        candidate_vulnerable, added_vulnerable = repair_imports(vulnerable)
+        candidate_safe, added_safe = repair_imports(safe)
+        if added_vulnerable or added_safe:
+            candidate_flags = check_pair(candidate_vulnerable, candidate_safe)
+            if not _fatal_flags(candidate_flags):
+                vulnerable, safe = candidate_vulnerable, candidate_safe
+                flags, fatal = candidate_flags, []
+                repaired = added_vulnerable + [
+                    line for line in added_safe
+                    if line not in added_vulnerable
+                ]
+                log.info(f"      repaired: added {', '.join(repaired)}")
+
     if fatal:
         log.warning(f"      rejected: {', '.join(fatal)}")
         return [], {
@@ -966,8 +767,7 @@ def _request_pair(log, generator_model: str, index: int,
 
     # --- record both halves ------------------------------------------------
     # `pair_id` links the two halves so later analysis can ask pair-level
-    # questions, e.g. "did the detector get BOTH versions right, or did it
-    # just label everything vulnerable?"
+    # questions. Absent on an unpaired run.
     shared = {
         "pair_id": f"pair_{index + 1:03d}",
         "cwe": cwe,
@@ -976,6 +776,9 @@ def _request_pair(log, generator_model: str, index: int,
         "difficulty": axes["difficulty"],
         "generator_model": generator_model,
         "quality_flags": flags,
+        # Present only when something was added, so the manifest states a fact
+        # about the sample rather than carrying an empty list on every row.
+        **({"repaired_imports": repaired} if repaired else {}),
     }
     return [
         {
@@ -995,24 +798,7 @@ def _request_pair(log, generator_model: str, index: int,
 
 def _request_single(log, generator_model: str, index: int, axes: dict,
                     want: str) -> tuple[list[dict], dict | None, int, int]:
-    """Generate one standalone program, with no twin.
-
-    Carries NO `pair_id`, and that absence is what every later stage reads to
-    know the sample has no control: balance.py counts it as an orphan, and the
-    review page's split-pair warning cannot fire on it because there is no
-    pair to split.
-
-    Args:
-        log: the run logger.
-        generator_model: Ollama model tag.
-        index: zero-based request number.
-        axes: this request's cwe, cwe_name, hint, context and difficulty.
-        want: `config.LABEL_VULNERABLE` or `config.LABEL_SAFE`; chooses the
-            prompt, and becomes the sample's ground-truth label.
-
-    Returns:
-        `(records, rejection, in_tokens, out_tokens)`, with one record.
-    """
+    """Generate one standalone program, with no twin."""
     cwe = axes["cwe"]
     template = (SINGLE_USER_PROMPT_VULNERABLE
                 if want == config.LABEL_VULNERABLE
@@ -1031,6 +817,10 @@ def _request_single(log, generator_model: str, index: int, axes: dict,
         ("code", "explanation"),
     )
     if data is None:
+        # See the note in _request_pair: the axes are known here and nowhere
+        # upstream, so they are attached here.
+        rejection["cwe"] = cwe
+        rejection["label"] = want
         return [], rejection, in_tok, out_tok
 
     source = strip_fences(data["code"])
@@ -1040,6 +830,20 @@ def _request_single(log, generator_model: str, index: int, axes: dict,
 
     flags = check_single(source)
     fatal = _fatal_flags(flags)
+
+    # See _request_pair: a forgotten import is scaffolding, and the repair is
+    # kept only if the full check passes on the repaired source.
+    repaired: list[str] = []
+    if fatal:
+        candidate, added = repair_imports(source)
+        if added:
+            candidate_flags = check_single(candidate)
+            if not _fatal_flags(candidate_flags):
+                source = candidate
+                flags, fatal = candidate_flags, []
+                repaired = added
+                log.info(f"      repaired: added {', '.join(repaired)}")
+
     if fatal:
         log.warning(f"      rejected: {', '.join(fatal)}")
         return [], {
@@ -1060,6 +864,8 @@ def _request_single(log, generator_model: str, index: int, axes: dict,
         "label": want,
         "code": source,
         "note": data["explanation"],
+        # Present only when something was added; see _request_pair.
+        **({"repaired_imports": repaired} if repaired else {}),
     }], None, in_tok, out_tok
 
 
@@ -1075,50 +881,8 @@ def generate_dataset(
     on_count=None,
     should_stop=None,
 ) -> dict:
-    """Generate a benchmark dataset into a fresh run directory.
-
-    Args:
-        n_samples: total samples to produce. Must be even when `twins` is
-            on, since samples then come in pairs; any count is accepted
-            without twins. Defaults to `config.N_SAMPLES`.
-        seed: seeds axis sampling and the pre-naming shuffle, making the run
-            *configuration* reproducible. Defaults to `config.SEED`; pass None
-            explicitly for fresh randomness.
-        generator_model: Ollama model tag. Defaults to
-            `config.GENERATOR_MODEL`.
-        cwe_selection: accepted and ignored; see config.CWE_SELECTION for the
-            trade-off between independent draws and guaranteed balance.
-        cwe_subset: restrict generation to these CWE ids. Defaults to the full
-            catalogue. Used by the web interface when a user ticks a subset.
-        twins: generate each sample together with its minimally-different
-            counterpart. Defaults to `config.GENERATE_TWINS`, which explains
-            what the alternative costs. Off, each sample is an independent
-            program asked for as vulnerable or as safe, the labels are dealt
-            out half and half, and no `pair_id` is written.
-        label: free-text note stored in the run metadata.
-        on_progress: callable taking one string; receives every log line.
-        on_count: optional progress sink -- see common.Progress. Built with no
-            logger of its own, because this stage already prints a line per
-            request; the counter exists only to drive the browser's bar, which
-            is where "how much of the 1000 is left" is actually readable.
-        should_stop: callable taking nothing, consulted before each request.
-            Once it returns True, generation stops and everything produced so
-            far is written as a smaller but complete dataset -- a run stopped
-            at request 40 of 1000 is a usable 40-request run, not a loss. It
-            is checked between requests rather than during one, because an
-            abandoned request would leave a half-read HTTP response behind.
-
-    Returns:
-        A summary dict including the new `run_id`, which the caller needs in
-        order to run any later stage against this dataset, and `stopped`:
-        True when `should_stop` cut the run short.
-
-    Raises:
-        SystemExit: on an odd `n_samples` with twins on, or an empty CWE
-            subset -- both are configuration errors, reported readably rather
-            than as tracebacks.
-    """
-    # `or` is deliberately not used for these defaults: n_samples=0 and seed=0
+    """Generate a benchmark dataset into a fresh run directory."""
+    # `or` is not used for these defaults: n_samples=0 and seed=0
     # are falsy but legitimate, and would be silently replaced by the config
     # value. An explicit `is None` test treats them correctly.
     n_samples = config.N_SAMPLES if n_samples is None else n_samples
@@ -1154,9 +918,8 @@ def generate_dataset(
             "cwe_selection": cwe_selection,
             "cwe_categories": categories,
             # Recorded because it changes what the dataset can support, not
-            # merely how it was built: a number measured on an unpaired run
-            # has no control behind it, and the snapshot is where a later
-            # reader finds that out.
+            # merely how it was built: a number measured on an unpaired run has
+            # no control behind it.
             "twins": twins,
         },
     )
@@ -1173,11 +936,9 @@ def generate_dataset(
     units = n_samples // 2 if twins else n_samples
     cwe_sequence = _cwe_sequence(categories, units, cwe_selection, rng)
 
-    # Which label each unpaired request asks for, dealt out half and half and
-    # then shuffled. Decided here rather than per request so the composition
-    # is exact rather than binomial: 11 samples give 6 vulnerable and 5 safe,
-    # not "about half" with a tail that can reach 9/2 on a small run. An
-    # intact paired run is 50/50 by construction and needs none of this.
+    # Dealt out half and half and then shuffled, so the composition is exact
+    # rather than binomial: 11 samples give 6 vulnerable and 5 safe, not
+    # "about half" with a tail that can reach 9/2 on a small run.
     labels: list[str] = []
     if not twins:
         labels = (
@@ -1188,6 +949,10 @@ def generate_dataset(
 
     records: list[dict] = []
     rejected: list[dict] = []
+    # The (category, label) of every unit the first pass failed to produce.
+    # Not derived from `rejected` afterwards, because a request that failed at
+    # the provider is logged by a function that never saw the axes.
+    shortfall: list[tuple[str, str]] = []
     in_tokens = out_tokens = 0
 
     log.info(f"Run {run.run_id}")
@@ -1226,17 +991,12 @@ def generate_dataset(
 
         # --- choose this request's axes ------------------------------------
         cwe = cwe_sequence[index]
-
-        cwe_name = config.CWE_NAMES.get(cwe, cwe)
-        axes = {
-            "cwe": cwe,
-            "cwe_name": cwe_name,
-            "hint": config.CWE_HINTS.get(cwe, ""),
-            "context": rng.choice(config.CONTEXTS),
-            "difficulty": rng.choice(config.DIFFICULTIES),
-        }
+        axes = _attempt_axes(cwe, rng)
 
         if twins:
+            # A pair has no single label; the empty string keeps the shortfall
+            # entries one shape for both modes.
+            want = ""
             log.info(
                 f"  [{index + 1}/{units}] {cwe:<9} "
                 f"{axes['difficulty']:<7} {axes['context']}"
@@ -1264,12 +1024,114 @@ def generate_dataset(
         progress.tick()
         if rejection is not None:
             rejected.append(rejection)
+            # What the dataset is now short of, recorded as the combination
+            # this slot was dealt rather than as a bare count.
+            shortfall.append((cwe, want))
             continue
         records.extend(new)
 
     progress.close()
 
     unit = "pair" if twins else "sample"
+
+    # --- second pass: replace what the first pass lost ---------------------
+    # `n_samples` is a target, not an attempt budget. The first pass sends
+    # exactly one request per unit, so every rejection leaves the dataset one
+    # sample short: 1000 requested produced 747 on run_2026-11-23_17-54-25.
+    # This pass re-requests what was lost until the target is met or the
+    # budget runs out.
+    #
+    # It replays the lost (category, label) combinations instead of drawing
+    # fresh ones, and that is the point of doing it as a second pass at all:
+    # _cwe_sequence deals the catalogue out evenly, the rejections were not
+    # spread evenly over it, and topping up with random draws would restore
+    # the count while leaving the composition skewed.
+    attempts = units
+    topup_requests = 0
+    budget = max(units, int(units * config.GENERATION_ATTEMPT_BUDGET))
+
+    if shortfall and not stopped and budget > units:
+        # A separate stream from `rng`, so the first pass's draws do not
+        # depend on whether this pass runs: with a seed, setting the budget to
+        # 1.0 reproduces a one-request-per-sample run exactly.
+        topup_rng = random.Random((0 if seed is None else seed) + 1)
+        queue = list(shortfall)
+        log.info(
+            f"Topping up {len(queue)} {unit}(s) lost to rejection; "
+            f"{budget - units} further request(s) allowed"
+        )
+        topup = Progress(
+            generator_model, len(queue), on_count=on_count,
+            unit="replacements",
+        )
+        consecutive_failures = 0
+
+        while queue and attempts < budget:
+            if should_stop is not None and should_stop():
+                stopped = True
+                log.warning(
+                    f"  Stop requested; {len(queue)} replacement(s) not "
+                    "generated. What has been generated is kept."
+                )
+                break
+            if consecutive_failures >= config.GENERATION_TOPUP_PATIENCE:
+                log.warning(
+                    f"  Top-up abandoned after {consecutive_failures} "
+                    "consecutive failures: the generator is not returning "
+                    f"usable code. Still {len(queue)} {unit}(s) short."
+                )
+                break
+
+            cwe, want = queue.pop(0)
+            # Indices continue past the first pass rather than restarting:
+            # `pair_id` is built from one, and two pairs must not share an id.
+            index = units + topup_requests
+            axes = _attempt_axes(cwe, topup_rng)
+            log.info(
+                f"  [top-up {topup_requests + 1}] {cwe:<9} "
+                f"{axes['difficulty']:<7} {axes['context']}"
+                + (f"  ({want})" if want else "")
+            )
+
+            if twins:
+                new, rejection, in_tok, out_tok = _request_pair(
+                    log, generator_model, index, axes
+                )
+            else:
+                new, rejection, in_tok, out_tok = _request_single(
+                    log, generator_model, index, axes, want
+                )
+
+            in_tokens += in_tok
+            out_tokens += out_tok
+            attempts += 1
+            topup_requests += 1
+
+            if rejection is not None:
+                rejected.append(rejection)
+                # To the back of the queue, not retried at once: one category
+                # the generator cannot handle would otherwise spend the whole
+                # budget before the others got a second chance.
+                queue.append((cwe, want))
+                consecutive_failures += 1
+                continue
+
+            consecutive_failures = 0
+            records.extend(new)
+            topup.tick()
+
+        topup.close()
+
+        if queue and attempts >= budget:
+            log.warning(
+                f"  Attempt budget of {budget} request(s) reached with "
+                f"{len(queue)} {unit}(s) still short. Raise "
+                "config.GENERATION_ATTEMPT_BUDGET to allow more."
+            )
+        log.info(
+            f"Top-up sent {topup_requests} request(s) and recovered "
+            f"{len(shortfall) - len(queue)} of {len(shortfall)} {unit}(s)"
+        )
     if not records and stopped:
         # Distinguished from the failure below, because nothing is wrong: the
         # user stopped the run before the first usable result.
@@ -1289,25 +1151,15 @@ def generate_dataset(
         )
 
     # --- shuffle, then name -------------------------------------------------
-    # Shuffling BEFORE assigning filenames is a leakage control. Without it,
-    # sample_001/sample_002 would always be a vulnerable/safe pair, so the file
-    # number and the directory order would both reveal the label to anyone --
-    # or anything -- listing the directory.
-    #
-    # It runs on an unpaired run too. The labels were dealt out and shuffled
-    # before generation, so the order is already not alternating, but the
-    # requests were still issued in that order and a reader who knows the seed
-    # could reconstruct it from the sequence alone.
+    # Shuffling BEFORE assigning filenames is a leakage control: otherwise the
+    # file number and the directory order would both reveal the label.
     rng.shuffle(records)
 
     manifest: list[dict] = []
     for position, record in enumerate(records, start=1):
-        # Neutral, zero-padded ids. Three digits so a 500-sample run still
-        # sorts correctly in a file listing.
-        #
-        # These filenames stay deliberately uninformative -- see the note in
-        # runstore.py. Everything else in a run is descriptively named; sample
-        # files cannot be, because detectors read them.
+        # Neutral, zero-padded ids, three digits so a 500-sample run still
+        # sorts correctly. Sample filenames stay uninformative because
+        # detectors read them -- see runstore.py.
         sample_id = f"sample_{position:03d}"
         filename = f"{sample_id}.py"
 
@@ -1345,15 +1197,43 @@ def generate_dataset(
         generated_pairs=(len(manifest) // 2) if twins else 0,
         paired=twins,
         rejected_pairs=len(rejected),
+        # Requests sent, which is no longer the same number as samples asked
+        # for. Two separate facts: what the run cost is the attempts, what the
+        # run is is the samples.
+        generation_attempts=attempts,
+        topup_requests=topup_requests,
+        attempt_budget=budget,
+        met_target=len(manifest) >= n_samples,
+        repaired_samples=sum(
+            1 for entry in manifest if entry.get("repaired_imports")
+        ),
         cwes_present=cwes_present,
         tokens={"input": in_tokens, "output": out_tokens},
     )
 
     log.info(f"Wrote {len(manifest)} samples to {run.samples_dir}")
+    log.info(
+        f"Yield: {len(manifest)}/{n_samples} sample(s) from {attempts} "
+        f"request(s) ({100 * len(manifest) / max(1, attempts):.0f}%)"
+    )
+    repaired_count = sum(
+        1 for entry in manifest if entry.get("repaired_imports")
+    )
+    if repaired_count:
+        log.info(
+            f"  {repaired_count} sample(s) had a missing import supplied; "
+            "each one records it as `repaired_imports` in the manifest"
+        )
     if stopped:
         log.warning(
             f"  Stopped early: {len(manifest)} of the {n_samples} sample(s) "
             "asked for. The run is complete and usable at this size."
+        )
+    elif len(manifest) < n_samples:
+        log.warning(
+            f"  Short of the target: {len(manifest)} of {n_samples} after "
+            f"{attempts} request(s). The run is complete and usable at this "
+            "size."
         )
     log.info(
         f"Composition: {vulnerable_count} vulnerable / "
@@ -1379,23 +1259,21 @@ def generate_dataset(
         "paired": twins,
         "stopped": stopped,
         "rejected": len(rejected),
+        "requested": n_samples,
+        "attempts": attempts,
+        "topup_requests": topup_requests,
+        "met_target": len(manifest) >= n_samples,
+        "repaired": repaired_count,
         "generator_model": generator_model,
         "cwes_present": cwes_present,
         "tokens": {"input": in_tokens, "output": out_tokens},
     }
 
 
-# ---------------------------------------------------------------------------
-# Command-line entry point
-# ---------------------------------------------------------------------------
+# --- Command-line entry point ---
 
 def main() -> None:
-    """Usage: python src/generate.py [--twins | --no-twins] [N]
-
-    Everything else comes from config.py. The two flags override
-    `config.GENERATE_TWINS` for one run without editing the file, so the
-    committed defaults stay the reproducible ones.
-    """
+    """Usage: python src/generate.py [--twins | --no-twins] [N]"""
     args = sys.argv[1:]
     twins = None
     if "--no-twins" in args:

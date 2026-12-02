@@ -1,394 +1,105 @@
 """Central configuration for the VulEvalBench pipeline.
 
-Everything a reviewer or supervisor is likely to want changed lives in this one
-file, so that adjusting the experiment never means editing pipeline code.
+Holds the axes of the experiment -- which CWE categories, contexts and
+difficulty levels exist, how many samples to produce, which models play which
+role, and the thresholds and tolerances the scoring uses -- so that adjusting
+the experiment never means editing pipeline code. No vulnerable code lives
+here; the generator writes every sample and the harness only decides what to
+ask for.
 
-WHAT THIS FILE CONTAINS
-    The *axes of the experiment*: which CWE categories may be generated, which
-    programming contexts and difficulty levels exist, how many samples to
-    produce, which models play which role, and how the final comparison score
-    is weighted.
+Three model roles stay separate: a local generator writes the samples, remote
+judges verify them, and the detectors under test are scored against what
+survives. The generator is never the model that certifies its own output.
 
-WHAT THIS FILE DOES NOT CONTAIN
-    Any vulnerable code. Every program in the benchmark is written by the
-    generator model from a prompt; the harness only decides what to ask for.
-
-PIPELINE ROLES -- three distinct model jobs, deliberately kept separate
-    1. GENERATOR  (local, via Ollama)   writes the candidate sample pairs.
-    2. JUDGE      (remote, Passau API)  verifies each sample really contains
-                                        the single intended vulnerability, and
-                                        drops the ones that do not.
-    3. DETECTOR   (the tools under test) tries to find the vulnerability.
-
-    Using a *local* generator and a *remote* judge means the model that wrote
-    a program is never the model that certifies it, which removes the
-    self-preference bias that would otherwise inflate the dataset's quality.
+Rationale and the measurements behind each value are in docs/decisions.md.
 """
 
 from __future__ import annotations
 
 import os
 
-# ===========================================================================
-# SECTION 1 -- Model roles
-# ===========================================================================
 
-# --- Role 1: the generator -------------------------------------------------
-# Runs locally through Ollama. Local generation is what makes scaling to a few
-# hundred samples affordable: generation is by far the most token-hungry stage
-# (two complete programs per call), and doing it locally costs nothing per call.
-#
-# The tag must already be pulled -- `ollama pull qwen2.5-coder:3b`. See
-# providers.list_ollama_models() for what is actually available at run time.
-#
-# WHY 3B AND NOT 7B -- measured, not assumed.
-#   Both were benchmarked on the development machine (16 GB RAM, Intel Iris Xe
-#   integrated graphics, no CUDA device, so Ollama runs 100% on CPU):
-#
-#       qwen2.5-coder:3b    ~45 s per pair    1.9 GB    stable
-#       qwen2.5-coder:7b    ~457 s per pair   5.5 GB    intermittent OOM
-#
-#   The 7B model is ten times slower here, not the two to three times a rough
-#   estimate suggests, and with only ~3 GB of RAM free it failed to allocate
-#   its KV cache on several consecutive pairs. A ten-pair run would spend over
-#   an hour in generation alone with a real chance of dying partway.
-#
-#   The quality gain did not justify that. The 7B sample it did produce was
-#   still 13 lines long and still carried a `# Vulnerable SQL query` comment --
-#   the same failure modes as the 3B model. Leakage is now handled
-#   deterministically by scrub_leaking_comments() in generate.py, which helps
-#   both models equally and costs nothing.
-#
-#   On a machine with a CUDA GPU, or with substantially more free RAM, 7B is
-#   the better choice: set GENERATOR_MODEL=qwen2.5-coder:7b in the environment,
-#   no code change needed.
-# Read from the environment when set, so the Docker image can point at the
-# host's Ollama (http://host.docker.internal:11434) without editing this file.
-# Defaults to the local server for a normal, non-containerised run.
-# 127.0.0.1 rather than "localhost", deliberately and measurably. On Windows
-# "localhost" resolves to the IPv6 address ::1 first; Ollama binds IPv4 only,
-# so every request stalls on the ::1 attempt before falling back. Measured on
-# this machine: 2.07 s via "localhost" against 0.037 s via 127.0.0.1 -- a 56x
-# penalty paid on every generation call AND on every web page load, which made
-# the whole interface feel hung.
+# --- Model roles: generator (local Ollama), judges, detectors --------------
+# 127.0.0.1 rather than "localhost": on Windows that resolves to ::1 first and
+# Ollama binds IPv4 only, so every call pays a 56x penalty (2.07 s vs 0.037 s).
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
 GENERATOR_MODEL = os.environ.get("GENERATOR_MODEL", "qwen2.5-coder:3b")
 
-# How long to wait for one local generation call.
-#
-# Sized from measurement rather than caution: on this machine a normal pair
-# completes in 41 seconds (76 s at the slowest), and generate.py caps output at
-# 3000 tokens, which at the observed ~19 tokens/second bounds a full-budget
-# generation to roughly three minutes.
-#
-# 300 s therefore leaves ample room for a legitimately slow pair while cutting
-# the cost of a runaway. The previous value of 600 s was set before any of this
-# was measured, and nine pairs in one 50-pair run each burned the full ten
-# minutes before being abandoned.
-#
-# Raise this if you move to a larger generator model: 7B on CPU is roughly ten
-# times slower per pair.
+# A pair completes in 41-76 s; the 3000-token cap bounds one call to ~3 min.
 OLLAMA_TIMEOUT_SECONDS = 300
 
-# --- Role 2: the judges ----------------------------------------------------
-# Served by the University of Passau endpoint, whose URL and key both live in
-# `api-key-judgment.txt`. These models never see the generator's intended
-# label as a hint -- they are asked to analyse the program independently, and
-# their verdict is then compared with the intended label.
-#
-# IDs below are the exact strings the endpoint's /v1/models returns; the
-# human-readable names are what the web interface shows.
-JUDGMENT_MODELS = {
-    "qwen3-next-80b-a3b-instruct": "Qwen3 Next 80B A3B Instruct FP8",
-    "qwen-agentworld-35b-a3b": "Qwen-AgentWorld 35B-A3B",
-    "qwen36-35b": "Qwen3.6 35B-A3B-FP8",
-    "gemma4-31b-it": "Gemma 4 31B-it",
+# Display names for the local generator models. The keys are Ollama tags, so
+# a report header reads "Qwen2.5-Coder 3B" rather than "qwen2.5-coder:3b".
+# A tag with no entry here falls back to the tag itself.
+OLLAMA_MODELS = {
+    "qwen2.5-coder:3b": "Qwen2.5-Coder 3B",
+    "qwen2.5-coder:7b": "Qwen2.5-Coder 7B",
+    "qwen2.5-coder:14b": "Qwen2.5-Coder 14B",
+    "codellama:7b": "Code Llama 7B",
+    "codellama:13b": "Code Llama 13B",
+    "deepseek-coder:6.7b": "DeepSeek-Coder 6.7B",
+    "starcoder2:7b": "StarCoder2 7B",
 }
 
-# Two different judges by default, so that a sample only survives if two
-# independently-prompted models agree with the generator's intent. Agreement
-# between two models is much weaker evidence than a human check, but it is far
-# stronger than trusting the generator alone -- which was the single biggest
-# methodological weakness of the previous draft.
-# JUDGE SELECTION IS A MEASURED CHOICE, NOT AN ARBITRARY ONE.
-#   All four chat models on the endpoint were benchmarked as judges over the
-#   same 20 samples (10 vulnerable / 10 safe twins):
-#
-#       model                          agreed   vuln/safe admitted   errors
-#       qwen3-next-80b-a3b-instruct    10/20      10 / 0             0
-#       gemma4-31b-it                  17/20       8 / 9             0
-#       qwen36-35b                     15/20       6 / 9             0
-#       qwen-agentworld-35b-a3b        11/20       4 / 7             6
-#
-#   qwen3-next-80b admitted ZERO safe twins -- not once, across every run. A
-#   judge that never accepts a negative example is not verifying labels, it is
-#   flagging everything, and under the "all" consensus rule it collapsed the
-#   entire safe half of the dataset on its own. That is the security-review
-#   expectation bias the system prompt tries to counter, and on this model the
-#   counter-instruction simply does not work.
-#
-#   qwen-agentworld returns empty responses on roughly a third of calls.
-#
-#   The two below are the ones that behave: both balanced across the classes,
-#   both error-free. Together under the strict "all" rule they admit 15/20
-#   (6 vulnerable / 9 safe) -- a usable, balanced dataset with the strongest
-#   verification rule left intact.
-#
-# OCTOBER 2026 -- THE ENDPOINT STOPPED SERVING TWO OF THESE MODELS.
-#   qwen36-35b and qwen3-next-80b-a3b-instruct are still advertised by
-#   /v1/models but /chat/completions now rejects both with
-#   "HTTP 400: Invalid model name". Verified by calling both endpoints
-#   directly; gemma4-31b-it and qwen-agentworld-35b-a3b still answer.
-#
-#   That broke the default judge pair: qwen36-35b failed on every sample, and
-#   because a failed call used to count as disagreement under the "all" rule,
-#   entire runs were discarded with "0 admitted". judge.py now treats a failed
-#   call as an abstention and warns loudly, so a dead judge degrades the run
-#   instead of silently voiding it.
-#
-#   Judge B therefore moves to Claude, which is reachable and reliable. If
-#   Passau restores the Qwen models, change it back -- a second judge from a
-#   different organisation than the detector is the arrangement this benchmark
-#   prefers, and the measured comparison above still stands.
-DEFAULT_JUDGE_A = "gemma4-31b-it"
-DEFAULT_JUDGE_B = "claude-sonnet-5"
+# Passau endpoint, credentials under `judgment`. Ids are what its /v1/models
+# returns. The endpoint was re-provisioned in November 2026: the two withdrawn
+# Qwen models are gone from the catalogue and two new ones took their place.
+# All four answer /chat/completions (docs/decisions.md).
+JUDGMENT_MODELS = {
+    "qwen38-27b": "Qwen3.8 27B",
+    "gemma4-31b-it": "Gemma 4 31B-it",
+    "qwen-agentworld-35b-a3b": "Qwen-AgentWorld 35B-A3B",
+    "soofi-s-isar-preview": "Soofi S Isar Preview",
+}
 
-# A THIRD JUDGE SLOT, EMPTY BY DEFAULT.
-#   judge.py has always taken a list, so a third judge costs no new logic --
-#   but it does change what the consensus rule means, and that is why the slot
-#   ships empty rather than filled.
-#
-#   Under the default "all" rule a third judge can only ever shrink the
-#   admitted set: every sample it disputes is dropped, and with three models
-#   the chance that at least one disputes any given sample is high. On the
-#   20-sample benchmark above, the two default judges admitted 15; a third
-#   strict judge would be expected to take that into single figures.
-#
-#   The reason to want three is the other rule. With two judges a
-#   disagreement is unresolvable -- there is no way to tell which model is
-#   wrong -- so "all" has to treat it as fatal. With three, JUDGE_CONSENSUS =
-#   "majority" lets two agreeing judges outvote one dissenter, which keeps the
-#   dataset usable while still refusing to take the generator's word for
-#   anything. That is the arrangement a third judge is for; see the note on
-#   JUDGE_CONSENSUS.
+# A was chosen on a 20-sample benchmark of every available judge; B moved to
+# Anthropic when the Passau model was withdrawn. The two models added in
+# November 2026 are unbenchmarked as judges, so A keeps the benchmarked choice.
+# B is the Haiku tier, which is what judged the 410-sample run; it no longer
+# doubles as the default detector, so neither default judge is a default tool
+# under test. See docs/decisions.md.
+DEFAULT_JUDGE_A = "gemma4-31b-it"
+DEFAULT_JUDGE_B = "claude-haiku-4-5"
+
+# Selectable but not a default: under "all" a third judge can only shrink the
+# admitted set. It is what makes JUDGE_CONSENSUS = "majority" meaningful.
 DEFAULT_JUDGE_C = ""
 
-# --- System One judges: a different kind of verifier ----------------------
-# Jev and Laya are not chat models. They are "System One" models: an encoder
-# reads the program once and answers typed questions -- pick one of these
-# options, score on this rubric, is this statement true -- returning calibrated
-# probabilities instead of text. Neither can write a sentence; Laya's own
-# documentation says it "never generates text".
-#
-# WHY THAT IS INTERESTING FOR THIS STAGE SPECIFICALLY
-#   The judge's job is not to explain anything. It answers one closed question
-#   -- does this program contain a vulnerability -- plus a category from a fixed
-#   list and a count. That is exactly the shape of a typed decision, and the
-#   current judges only produce it because guided decoding forces a chat model
-#   into a JSON schema it was never trained to fill.
-#
-#   Two consequences worth measuring, which is why these are offered as judges
-#   and not merely mentioned:
-#     - `confidence` from these models is a probability the model actually
-#       assigned over its own options, where a chat model's
-#       `confidence_percent` is a figure it wrote in prose. Since
-#       JUDGE_MIN_CONFIDENCE drops samples below a threshold, the meaning of
-#       that threshold is not the same for the two kinds of judge.
-#
-#       NOT the same as calibrated, and the difference was measured rather
-#       than assumed. The field to read is `answer_confidence` (max(p)), whose
-#       own documentation says the calibration property "holds only after the
-#       temperatures have been fitted and validated on held-out data for this
-#       checkpoint and this option count" -- which nobody has done for Python
-#       source. Worse, loading the English checkpoint warns that it ships
-#       invalid temperatures for the `choice:11+` bucket and clamps them; the
-#       CWE question has 17 options, so it lands in exactly that bucket.
-#       judge.py writes that warning into the run log rather than letting it
-#       disappear. Read these confidences as the model's own probabilities,
-#       not as validated calibration.
-#     - they are roughly two orders of magnitude smaller or cheaper than the
-#       chat judges, so if they agree with them the stage gets much cheaper.
-#
-# WHAT THEY CANNOT DO
-#   No `reasoning` string. The judgement files and the comparison page show a
-#   judge's own justification for its verdict, and for these two there is none
-#   to show -- judge.py puts the answer probabilities there instead, clearly
-#   marked as derived rather than written. A disagreement between these judges
-#   is therefore harder to adjudicate by reading.
-#
-#   Neither model is trained on source code. Laya's card names English text,
-#   guardrails and email triage; Jev is a general structured-decision model.
-#   Expect that to show, and treat a poor result as evidence about transfer to
-#   code rather than as a bug.
-# MEASURED, OCTOBER 2026 -- LAYA AS A JUDGE, 82 SAMPLES (41 vulnerable /
-# 41 safe) FROM run_2026-08-27_23-10-16, THE SAME WAY THE CHAT JUDGES ABOVE
-# WERE BENCHMARKED.
-#
-#       label call alone      tp=14  fp=3  fn=27  tn=38
-#                             accuracy 0.634   MCC 0.331
-#                             precision 0.824  recall 0.341  FPR 0.073
-#       failed calls          0
-#       confidence            mean 0.694, min 0.503, max 0.948
-#       speed                 13.4 s per sample, CPU, one at a time
-#
-#   Read the label row first: MCC 0.331 is well above chance, but the model is
-#   heavily conservative -- it called only 17 of 82 programs vulnerable when
-#   41 were. High precision, poor recall. For a judge that is not the worst
-#   failure mode (it waves through few false vulnerabilities) but it costs
-#   most of the vulnerable half of the dataset.
-#
-#   THE COUNT RULE IS WHAT ACTUALLY BLOCKS IT. The funnel:
-#
-#       82  samples
-#       52  label matched the generator
-#       40  ... and confidence >= JUDGE_MIN_CONFIDENCE
-#       12  ... and REQUIRE_SINGLE_VULNERABILITY satisfied
-#
-#   The count question returned "exactly one vulnerability" for 78 of 82
-#   programs and "two or more" for 4. Level 0, "no security vulnerability",
-#   was never the most probable level -- not once, for either class. So every
-#   safe sample fails the count rule however well the label question did.
-#
-#   That is a property of the format, not a bug to tune away. Each question is
-#   evaluated in parallel and in isolation against the same state, so nothing
-#   stops a typed judge from answering "safe" and "exactly one vulnerability"
-#   about the same program. A chat judge writes one JSON object and is at
-#   least internally consistent. REQUIRE_SINGLE_VULNERABILITY was designed for
-#   that kind of judge, and it is close to inapplicable to this one.
-#
-#   The rubric wording was deliberately NOT adjusted until the numbers
-#   improved: that would be fitting the judging stage to the test labels, the
-#   same mistake avoided when the VUDENC pooling rule was chosen. If a typed
-#   judge is wanted in the write-up, the honest options are to report it as
-#   measured, or to turn REQUIRE_SINGLE_VULNERABILITY off for the whole run
-#   and say so -- not to reword the question until it agrees.
-#
-#   Jev is NOT in this table. It needs an early-access key, so it has never
-#   been called. Its request and response shape is implemented against the
-#   published OpenAPI schema and the mapping is unit-tested against a
-#   synthetic response, but no measurement of it exists.
+# Typed models: an encoder answers fixed questions and returns probabilities,
+# generating no text. Jev needs typesafe.key; Laya needs `pip install laya`.
 SYSTEMONE_MODELS = {
-    # Hosted by TypeSafe. Needs api-key-typesafe.txt; the model is in early
-    # access, so a key comes from their waitlist.
-    "jev-latest": "Jev (TypeSafe System One)",
-    # Local, Apache-2.0, 0.4B: a ModernBERT-large encoder with a decision head.
-    # Runs in this process once `pip install laya` has fetched it; the
-    # checkpoint itself comes from Hugging Face on first use.
+    "jev-latest": "Jev",
     "laya": "Laya 0.4B (local)",
-    "laya-multilingual": "Laya multilingual (local)",
+    "laya-multilingual": "Laya Multilingual (local)",
 }
 
-# Both models speak the same wire protocol -- POST /v1/systemone, a `state`
-# plus named typed `questions` -- because laya-serve deliberately implements
-# TypeSafe's shape. Laya is called in-process through its Python package
-# instead, which avoids running a second HTTP server on the port the web
-# interface already uses.
 TYPESAFE_BASE_URL = "https://api.typesafe.ai"
 
-# Which Laya checkpoint each model id maps to. These are the package's own
-# checkpoint names (laya.DEFAULT_MODELS), not Hugging Face repo ids: the
-# multilingual weights are a SUBFOLDER of convaiinnovations/laya rather than a
-# repo of their own, so naming the repo would silently load the English model.
+# The laya package's checkpoint names, not HF repo ids: the multilingual
+# weights are a SUBFOLDER, so a repo id would load the English model.
 LAYA_CHECKPOINTS = {
     "laya": "english",
     "laya-multilingual": "multilingual",
 }
 
-# Non-chat models on the same endpoint. No detector uses these since the ML
-# arm moved to pretrained local models, but they remain part of what the
-# judgment key unlocks and providers.embed_texts() still exposes them, so they
-# are listed here to keep one place recording what the endpoint offers.
+# Non-chat models on the same endpoint; providers.embed_texts() exposes them.
 EMBEDDING_MODEL = "octen-embedding-8b"
 RERANKER_MODEL = "qwen3-reranker-4b"
 
-# --- Role 3: the LLM detector arm -----------------------------------------
-# The LLM tools under test. These are scored like any other detector, so they
-# must be kept separate from the judges above: a model that certified a sample
-# must not also be graded on finding the vulnerability in it, or it would be
-# marking its own homework.
-# Deliberately qwen3-next-80b: it is the one model NOT used as a judge, so no
-# model grades a sample it helped certify.
-#
-# Its strong bias towards reporting a vulnerability -- the very thing that
-# disqualified it as a judge -- is not a defect here. As a detector it is a
-# property to be measured: it should show up as high recall with a high false
-# positive rate, which is exactly the trade-off the recall and FPR columns
-# exist to expose.
-# Was qwen3-next-80b-a3b-instruct, which the endpoint no longer serves (see
-# the note above DEFAULT_JUDGE_A). claude-haiku-4-5 is the replacement: it is
-# reachable, it was already the strongest detector in every scored run, and it
-# is a different model from both judges, so nothing grades a sample it helped
-# certify. Note the weaker separation this forces -- judge B and the detector
-# now come from the same provider, where previously every role sat with a
-# different organisation. Worth stating in the write-up.
-DEFAULT_LLM_DETECTOR = "claude-haiku-4-5"
+# Neither default detector is a default judge, so nothing grades a sample it
+# helped certify unless that is asked for explicitly. A is the typed model: it
+# answers the one fixed question with a calibrated probability and writes no
+# prose, so there is nothing to parse and no refusal to handle.
+DEFAULT_LLM_DETECTOR = "jev-latest"
 
-# A SECOND DETECTOR SLOT, EMPTY BY DEFAULT -- and the arm may also be switched
-# off entirely.
-#
-# The LLM arm has always taken a list of models, so running two costs no new
-# logic. What was missing was the two ends of the range: there was no second
-# *default*, and selecting no models at all fell back to the single default
-# rather than meaning "no LLM arm". Both are now possible:
-#
-#     none   deselect every model, or set DEFAULT_LLM_DETECTOR = "" with this
-#            empty. The llm_detector tool is dropped with a log line instead
-#            of running against an unasked-for model. Useful when the API
-#            budget is spent, or when only the static and ML arms are wanted.
-#     one    the default: slot A filled, slot B empty.
-#     two+   fill this slot, or select several in the interface. Each model
-#            produces its own row, named by model, so they are directly
-#            comparable within one run.
-#
-# Empty rather than filled, for the reason DEFAULT_JUDGE_C is: a second
-# detector doubles the cost of the arm and nothing about the benchmark needs
-# it, so it is opt-in. Unlike the judges, though, adding one changes no
-# consensus rule -- detectors do not vote, they are each scored separately --
-# so there is no methodological cost to switching it on, only money and time.
-DEFAULT_LLM_DETECTOR_B = ""
+# Detectors do not vote, so the second slot costs money, not method. It is
+# filled because a chat model is the only toolset that can quote the offending
+# line -- the typed model returns no text to quote -- and that evidence is
+# what makes a verdict auditable.
+DEFAULT_LLM_DETECTOR_B = "gpt-6-luna"
 
-# MEASURED, OCTOBER 2026 -- THE TYPED MODELS AS DETECTORS.
-#   Jev and Laya are selectable in this arm as well as as judges. Scored over
-#   the 59 verified samples of run_2026-08-27_23-10-16 (36 vulnerable / 23
-#   safe), which was judged by gemma4-31b-it and qwen36-35b -- so neither
-#   typed model had any hand in the labels it was scored against.
-#
-#       detector             tp  fp  fn  tn   acc    prec   rec    fpr    mcc     cwe
-#       claude-haiku-4-5     34   5   2  18  0.881  0.872  0.944  0.217  +0.749  30/34
-#       jev-latest           32   3   4  20  0.881  0.914  0.889  0.130  +0.753  28/32
-#       laya                 16   3  20  20  0.610  0.842  0.444  0.130  +0.328   2/16
-#
-#   Zero failed calls for all three. Speed: Jev 0.22 s/sample (hosted, four in
-#   flight), Laya 4.08 s/sample (local CPU, one at a time, after a ~60 s
-#   checkpoint load).
-#
-#   JEV MATCHES THE CHAT DETECTOR. Same accuracy, marginally higher MCC, and
-#   it reaches it from the other side: fewer false positives (FPR 0.130 against
-#   0.217) at the cost of two more misses. For a 0.4B-class encoder that
-#   generates no text and was never trained on source code, matching a frontier
-#   chat model on this task is the single most interesting number in this file.
-#   Its CWE accuracy is also real: 28 of 32, against Haiku's 30 of 34.
-#
-#   LAYA IS NOT COMPETITIVE, and it is worth being precise about how. Its
-#   precision is 0.842 -- when it says "vulnerable" it is usually right -- but
-#   recall is 0.444, so it misses more than half the vulnerable half. And its
-#   CWE head is the weak point: 2 correct out of 16, against Jev's 28 of 32.
-#   It can tell that something is wrong far better than it can say what.
-#
-#   WHAT THIS DOES NOT SHOW. These are single-run numbers on one generator's
-#   output at n=59, not a benchmark result with error bars. The ordering of
-#   Jev and Haiku in particular is well inside what one run can produce by
-#   chance; the honest claim is that they are comparable, not that Jev wins.
-#
-#   Note the asymmetry with the judging stage: the detector path asks only the
-#   label and CWE questions, not the vulnerability count, because the count
-#   exists for REQUIRE_SINGLE_VULNERABILITY and a detector admits nothing.
-#   That is why Laya scores respectably here while being close to unusable as
-#   a judge -- the count question was what blocked it, and it is not asked.
 
-# Anthropic models, available when `api-key-llm.txt` holds an Anthropic key.
-# Offered as an option so the local/remote comparison can be extended to a
-# second vendor, which is the credibility gap named in the README.
+# Available when api-keys.txt holds `anthropic.key`.
 ANTHROPIC_MODELS = {
     "claude-opus-5": "Claude Opus 5",
     "claude-sonnet-5": "Claude Sonnet 5",
@@ -396,38 +107,8 @@ ANTHROPIC_MODELS = {
 }
 
 
-# OpenAI models, available when `api-keys.txt` holds `openai.key`.
-# A THIRD vendor, which is the point: with Passau-hosted open weights,
-# Anthropic and OpenAI all answering the same prompts, a disagreement between
-# two of them can be read against the third, and no single vendor's idea of
-# what counts as a vulnerability is baked into the ground truth.
-#
-# These four are the tiers OpenAI's own "latest model" guide tells callers to
-# use, and the ids were confirmed against GET /v1/models rather than assumed.
-# The names look arbitrary until you have the ladder in front of you, so it is
-# written out here with the list prices (USD per 1M tokens, standard tier,
-# under 272K context) that make the choice a budget decision:
-#
-#     model          in / out      OpenAI's own description
-#     -------------  ------------  -----------------------------------------
-#     gpt-6-astra    $10 / $50     highest intelligence; the most demanding
-#                                  reasoning, coding and professional work
-#     gpt-6.1-sol    $2  / $10     balanced speed, cost and intelligence;
-#                                  near-Astra on complex work for less
-#     gpt-6.1-terra  $1  / $5      fast and efficient
-#     gpt-6-luna     $0.10/$0.50   fastest and most cost-effective; strong
-#                                  on focused, high-volume tasks
-#
-# WHAT THAT MEANS FOR A RUN HERE. Judging is the expensive stage: every sample
-# costs one call per judge, and a full generation is ~750 samples. At roughly
-# 650 input and a few hundred output tokens per verdict, one judging pass over
-# 750 samples is on the order of $0.15 with Luna, $3 with Sol and $16 with
-# Astra. Astra as one of three judges on a full run is a deliberate purchase,
-# not a default -- which is why DEFAULT_JUDGE_A/B are not set to it.
-#
-# `gpt-6-sol` also exists and works, but OpenAI's guide omits it from the ids
-# it tells you to set and points existing callers at `gpt-6.1-sol` instead, so
-# it is deliberately not listed here.
+# Needs `openai.key`. These span a hundredfold in price, which decides what a
+# judging pass costs -- per-tier table in docs/operations.md.
 OPENAI_MODELS = {
     "gpt-6-astra": "GPT-6 Astra",
     "gpt-6.1-sol": "GPT-6.1 Sol",
@@ -437,62 +118,84 @@ OPENAI_MODELS = {
 
 
 def model_display_name(model: str) -> str:
-    """The human-readable name for any model id in this file.
-
-    Five registries now hold model ids -- the judgment endpoint, Anthropic,
-    OpenAI, the System One models and the Ollama tags -- and three different
-    places were looking a name up by chaining `.get()` calls across them. One
-    function, so adding a sixth registry does not mean hunting for them.
-
-    Args:
-        model: a model id as it appears in a dropdown or a run record.
-
-    Returns:
-        The display name, or the id itself when it is not a listed model
-        (a local Ollama tag, for instance, which is its own best label).
-    """
+    """The human-readable name for any model id in this file."""
     for registry in (JUDGMENT_MODELS, ANTHROPIC_MODELS, OPENAI_MODELS,
-                     SYSTEMONE_MODELS):
+                     SYSTEMONE_MODELS, OLLAMA_MODELS):
         if model in registry:
             return registry[model]
     return model
 
 
-# ===========================================================================
-# SECTION 2 -- Benchmark axes
-# ===========================================================================
 
-# COVERAGE AXIS. The catalogue a sample's vulnerability is drawn from.
+# --- Benchmark axes: coverage, context, difficulty -------------------------
+# Coverage is defined as the OWASP Top 10:2025, and the catalogue is derived
+# from it rather than listed separately. Two things follow. A weakness with no
+# home in the Top 10 is outside the benchmark instead of being filed under a
+# category it does not belong to -- which is why CWE-1333 (ReDoS) is absent,
+# though its name, hint and fix are kept below so older runs still render. And
+# the interface offers the risk categories, not fifteen loose CWE numbers,
+# because the category is the unit the literature and the write-up argue in.
 #
-# Expanded from the five of the first draft to sixteen. Every entry is:
-#   - genuinely expressible in idiomatic Python,
-#   - reachable from untrusted input (so it is a real defect, not a lint nit),
-#   - and detectable in principle by at least one of the three tool arms, so
-#     that a zero score means a tool missed it rather than that the category
-#     was impossible for that paradigm.
-CWE_CATEGORIES = [
-    "CWE-89",    # SQL Injection
-    "CWE-78",    # OS Command Injection
-    "CWE-22",    # Path Traversal
-    "CWE-502",   # Deserialization of Untrusted Data
-    "CWE-798",   # Use of Hard-coded Credentials
-    "CWE-79",    # Cross-Site Scripting
-    "CWE-94",    # Code Injection (eval/exec on untrusted input)
-    "CWE-327",   # Use of a Broken or Risky Cryptographic Algorithm
-    "CWE-330",   # Use of Insufficiently Random Values
-    "CWE-611",   # XML External Entity (XXE)
-    "CWE-918",   # Server-Side Request Forgery
-    "CWE-295",   # Improper Certificate Validation
-    "CWE-377",   # Insecure Temporary File
-    "CWE-732",   # Incorrect Permission Assignment for Critical Resource
-    "CWE-1333",  # Inefficient Regular Expression Complexity (ReDoS)
-    "CWE-209",   # Error Message Containing Sensitive Information
+# Every entry is reachable from untrusted input and detectable in principle by
+# at least one toolset, so a zero score means a tool missed it.
+#
+# Three categories are present with no entry, so the gap reads as a stated
+# scope boundary rather than as an oversight: A03 and A09 are properties of a
+# project's dependencies and operations rather than of a single file, and A06
+# has no single-file signature for a generator to plant. Only the categories
+# that have CWEs are offered for selection.
+OWASP_TOP_10 = [
+    ("A01", "Broken Access Control", [
+        "CWE-22",    # Path Traversal
+        "CWE-377",   # Insecure Temporary File
+        "CWE-732",   # Incorrect Permission Assignment for Critical Resource
+        "CWE-918",   # Server-Side Request Forgery
+    ]),
+    ("A02", "Security Misconfiguration", [
+        "CWE-611",   # XML External Entity (XXE)
+    ]),
+    ("A03", "Software Supply Chain Failures", []),
+    ("A04", "Cryptographic Failures", [
+        "CWE-327",   # Use of a Broken or Risky Cryptographic Algorithm
+        "CWE-330",   # Use of Insufficiently Random Values
+    ]),
+    ("A05", "Injection", [
+        "CWE-89",    # SQL Injection
+        "CWE-78",    # OS Command Injection
+        "CWE-79",    # Cross-Site Scripting
+        "CWE-94",    # Code Injection (eval/exec on untrusted input)
+    ]),
+    ("A06", "Insecure Design", []),
+    ("A07", "Authentication Failures", [
+        "CWE-798",   # Use of Hard-coded Credentials
+        "CWE-295",   # Improper Certificate Validation
+    ]),
+    ("A08", "Software or Data Integrity Failures", [
+        "CWE-502",   # Deserialization of Untrusted Data
+    ]),
+    ("A09", "Security Logging and Alerting Failures", []),
+    ("A10", "Mishandling of Exceptional Conditions", [
+        "CWE-209",   # Error Message Containing Sensitive Information
+    ]),
 ]
 
-# Human-readable names, used in generation prompts, the web tables and the
-# metrics report. Kept as a separate mapping so a category can be removed from
-# the active list above without losing its name -- historical runs still need
-# to render their own CWEs correctly.
+# Derived, never written by hand: a CWE enters the benchmark by being filed
+# under a Top 10 category, so the catalogue and the grouping cannot drift
+# apart and no entry can end up unmapped. Everything downstream -- generation,
+# the judge prompts, the static scope filter -- still sees a flat list of CWE
+# ids and needs no knowledge of the grouping.
+CWE_CATEGORIES = [cwe for _code, _name, cwes in OWASP_TOP_10 for cwe in cwes]
+
+OWASP_NAMES = {code: name for code, name, _cwes in OWASP_TOP_10}
+
+# Which risk category a CWE answers to, for reporting a result per OWASP
+# category as well as per CWE.
+OWASP_FOR_CWE = {
+    cwe: code for code, _name, cwes in OWASP_TOP_10 for cwe in cwes
+}
+
+# Separate from the list above so a category can be removed without losing
+# its name: historical runs still render their own CWEs.
 CWE_NAMES = {
     "CWE-89": "SQL Injection",
     "CWE-78": "OS Command Injection",
@@ -508,19 +211,44 @@ CWE_NAMES = {
     "CWE-295": "Improper Certificate Validation",
     "CWE-377": "Insecure Temporary File",
     "CWE-732": "Incorrect Permission Assignment for Critical Resource",
-    "CWE-1333": "Inefficient Regular Expression Complexity (ReDoS)",
     "CWE-209": "Error Message Containing Sensitive Information",
-    # Not in CWE_CATEGORIES -- the generator does not produce these. They
-    # arrive only with real-world data (see VUDENC_CWE_MAP and
-    # ingest_vudenc.py), and need names so those runs render correctly.
+    # Retired from the catalogue when coverage was defined as the OWASP Top
+    # 10:2025, which has no category it belongs to. Runs made before that
+    # still contain it, so the name stays.
+    "CWE-1333": "Inefficient Regular Expression Complexity (ReDoS)",
+    # Not in CWE_CATEGORIES: outside the catalogue, but the word2vec
+    # families carry heads for them, so the names stay.
     "CWE-601": "Open Redirect",
     "CWE-352": "Cross-Site Request Forgery (CSRF)",
 }
 
-# A one-line hint per category, injected into the generation prompt. Without
-# these a 7B local model tends to reach for the same textbook example every
-# time; naming the *mechanism* rather than the code pushes it to invent a
-# fresh program while still hitting the requested category.
+
+def owasp_groups(cwes: list[str] | None = None) -> list[dict]:
+    """The Top 10 categories that have at least one CWE, ready for display.
+
+    `cwes` restricts the listing to a subset, so a run recorded against an
+    older catalogue renders the categories it actually used rather than
+    today's.
+    """
+    groups: list[dict] = []
+    for code, name, members in OWASP_TOP_10:
+        selected = [c for c in members if cwes is None or c in cwes]
+        if not selected:
+            continue
+        groups.append({
+            "code": code,
+            "name": name,
+            "cwes": selected,
+            # Paired with their names, because the interface lists the CWEs of
+            # an expanded category and a bare number names nothing.
+            "members": [
+                {"cwe": c, "name": CWE_NAMES.get(c, c)} for c in selected
+            ],
+        })
+    return groups
+
+# Injected into the generation prompt. Naming the mechanism rather than the
+# code pushes the model off its textbook example.
 CWE_HINTS = {
     "CWE-89": "untrusted text reaches a SQL string that is concatenated or interpolated rather than parameterised",
     "CWE-78": "untrusted text reaches a shell command line, e.g. subprocess with shell=True or os.system",
@@ -536,30 +264,13 @@ CWE_HINTS = {
     "CWE-295": "TLS certificate verification is disabled or a permissive context is used",
     "CWE-377": "a predictable temporary filename is created, or a temp file is created insecurely",
     "CWE-732": "a file, directory or socket is created with permissions far wider than needed, e.g. chmod 0777",
+    # Retired with the move to the OWASP Top 10:2025; kept for older runs.
     "CWE-1333": "a regular expression with catastrophic backtracking is run against untrusted input",
     "CWE-209": "an exception's internals, a stack trace or a query string is returned to the caller",
 }
 
-# The correct remedy for each category, injected into the generation prompt.
-#
-# WHY THIS EXISTS -- the single biggest quality problem measured so far.
-#   Asked to write a vulnerable program and a fixed twin in one call, the local
-#   generator reliably produced the flaw and then failed to repair it. Its
-#   "fix" for CWE-89 was:
-#
-#       cursor.execute(query)        ->  cursor.execute(query, ())
-#
-#   which changes nothing at all: the whole query string still arrives from
-#   argv. It had imitated the *shape* of parameterisation without understanding
-#   it. Both judges caught this, so every safe twin in that run was dropped and
-#   the dataset came out 100% vulnerable -- which makes the false positive rate
-#   undefined, MCC degenerate, and the ML arm untrainable.
-#
-#   Injecting a flaw is pattern reproduction, which a small model does well.
-#   Inventing a minimal correct repair requires understanding, which it does
-#   not. So the harness supplies the remedy and the model only has to apply it.
-#   This is the same principle the CWE selection follows: coverage and
-#   correctness are the harness's job, invention is the model's.
+# Injected into the prompt: a small model reproduces a flaw well but cannot
+# invent a correct repair, so the harness supplies it (docs/decisions.md).
 CWE_FIXES = {
     "CWE-89": "pass every piece of user data as a bound query parameter; the SQL text itself must be a literal string in the source, never built from input",
     "CWE-78": "call the program with an argument list and shell=False, so no shell parses the input; never build a command string",
@@ -575,37 +286,18 @@ CWE_FIXES = {
     "CWE-295": "leave certificate verification enabled; do not pass verify=False or an unverified SSL context",
     "CWE-377": "create the file with tempfile.NamedTemporaryFile or mkstemp, which choose an unpredictable name safely",
     "CWE-732": "create the resource with least-privilege permissions, e.g. 0o600 for a private file",
+    # Retired with the move to the OWASP Top 10:2025; kept for older runs.
     "CWE-1333": "bound the input length, or rewrite the pattern so it has no nested or overlapping quantifiers",
     "CWE-209": "return a generic message to the caller and log the detail server-side",
 }
 
-# How the CWE for each sample is chosen. There is one mode:
-#
-#   "random" -- the catalogue is shuffled and walked, and reshuffled each time
-#               it is exhausted. A draw WITHOUT replacement, not an
-#               independent draw per sample.
-#
-# A run of N samples therefore covers min(N, len(CWE_CATEGORIES)) distinct
-# categories, with the counts differing by at most one. The first
-# implementation really did draw independently with rng.choice(), and with a
-# fixed seed that produced the same sequence every run: ten pairs covered
-# seven of the sixteen categories and nine were never generated at all, across
-# eight consecutive runs. See generate._cwe_sequence for the measurement and
-# the fix.
-#
-# A "cycle" mode -- the catalogue in its declared order, categories[i % 16] --
-# used to sit beside this one. It gave the same coverage and differed only in
-# being identical at every seed, which made N short runs all target the same
-# first few categories. It was removed rather than left as a trap: the project
-# brief asked for random selection, and an option that only ever narrows the
-# variety of a short run is not a choice worth offering. The constant stays so
-# an older run's config_snapshot still resolves.
+# The catalogue is shuffled and walked, reshuffling when exhausted -- a draw
+# WITHOUT replacement, so N samples cover min(N, 16) categories. Only mode;
+# the constant stays so an older run's config_snapshot resolves.
 CWE_SELECTION = "random"
 
-# DIVERSITY AXIS 1 -- the kind of program the vulnerability is embedded in.
-# Sampled per pair, so the same CWE appears in several different settings
-# across a dataset. This tests whether a detector recognises the flaw itself
-# or merely a familiar surrounding shape.
+# Sampled per sample, so one CWE appears in several settings: this tests
+# whether a detector recognises the flaw or a familiar surrounding shape.
 CONTEXTS = [
     "Flask web application",
     "FastAPI REST endpoint",
@@ -616,19 +308,8 @@ CONTEXTS = [
     "internal microservice client",
 ]
 
-# The imports each context needs, injected into the generation prompt.
-#
-# WHY THIS EXISTS -- measured, not guessed.
-#   Generated programs were being discarded for using names they never
-#   imported. Counting the causes across every run, framework names dominated:
-#   `HttpResponse` four times and `render` twice, against `os` twice and
-#   `pickle` once. Every one of those six was a Django sample.
-#
-#   A 3B model reliably remembers `import os`; it does not reliably remember
-#   that `HttpResponse` lives in `django.http`. Telling it outright costs
-#   nothing and removes the single commonest reason a sample is unrunnable.
-#   The general instruction to import everything stays in the system prompt --
-#   this just supplies the framework-specific part it kept getting wrong.
+# Injected into the prompt: a 3B model recalls `import os` but not that
+# HttpResponse lives in django.http (docs/decisions.md).
 CONTEXT_IMPORTS = {
     "Flask web application": [
         "from flask import Flask, request, jsonify",
@@ -656,24 +337,7 @@ CONTEXT_IMPORTS = {
     ],
 }
 
-# The imports each CWE's *mechanism* needs -- covering both the flaw and the
-# required fix, because the safe twin has to import whatever the remedy uses.
-#
-# WHY THIS EXISTS -- measured, like CONTEXT_IMPORTS above.
-#   After the per-context imports were added, missing imports were still the
-#   single largest cause of rejected pairs: 20 of 50 pairs in one run. But the
-#   names had changed. They were no longer framework names -- they were the
-#   standard-library modules the vulnerability itself requires:
-#
-#       subprocess x6   requests x4   sqlite3 x3
-#       hashlib x2      os x2         re x2
-#
-#   Which module a sample needs depends on the CWE, not the context: command
-#   injection needs `subprocess`, SQL injection needs a DB-API module, broken
-#   crypto needs `hashlib`. Nothing in the prompt said so, and a 3B model does
-#   not reliably infer it. Both halves of a pair are covered, so `random` and
-#   `secrets` both appear for CWE-330 -- the flawed version needs the first,
-#   the fixed version the second.
+# Covers both the flaw and the fix, so CWE-330 lists `random` and `secrets`.
 CWE_IMPORTS = {
     "CWE-89": ["import sqlite3"],
     "CWE-78": ["import subprocess", "import shlex"],
@@ -689,223 +353,297 @@ CWE_IMPORTS = {
     "CWE-295": ["import requests", "import ssl"],
     "CWE-377": ["import os", "import tempfile"],
     "CWE-732": ["import os", "import stat"],
-    "CWE-1333": ["import re"],
     "CWE-209": ["import logging", "import traceback"],
 }
 
-# DIVERSITY AXIS 2 -- how far untrusted input travels before reaching the
-# unsafe call, and whether partial validation stands in the way. The precise
-# meaning of each level is spelled out in generate.py's system prompt.
-#
-# This is the main lever for making the benchmark hard enough to separate
-# tools. A detector scoring perfectly means the difficulty distribution needs
-# to shift, not that the detector is finished.
+# How far untrusted input travels before the unsafe call; each level is
+# spelled out in generate.py's prompt. The main lever on run difficulty.
 DIFFICULTIES = ["Easy", "Medium", "Hard"]
 
 
-# ===========================================================================
-# SECTION 3 -- Dataset size and reproducibility
-# ===========================================================================
 
-# Samples are generated in vulnerable/safe pairs, so this MUST be even --
-# generate.py refuses to run otherwise. With GENERATE_TWINS = False the
-# constraint does not apply and any count is accepted.
+# --- Dataset size and reproducibility --------------------------------------
 N_SAMPLES = 10
 
-# WHETHER A GENERATED SAMPLE COMES WITH ITS TWIN.
-#
-#   True  -- the default and the benchmark proper. One request produces two
-#            versions of ONE program: with the flaw and with it corrected,
-#            differing as little as possible. The twin is the control for its
-#            vulnerable half, so a verdict that differs between them is
-#            attributable to the flaw and nothing else -- not to length, not
-#            to imports, not to how tidy the code looks. The pairing is also
-#            what detects the generator annotating its own work (see
-#            generate.py's check_pair), what supplies the negative class, and
-#            what makes the dataset 50/50 by construction.
-#
-#   False -- each sample is an independent program, asked for as vulnerable
-#            or as safe, with no counterpart. This is how most published
-#            vulnerability-detection benchmarks are built, so it is what a
-#            comparison against them has to be measured on; it also halves
-#            the tokens per sample and lets an odd sample count be requested.
-#
-#            Two things are genuinely lost, and both are stated rather than
-#            worked around. First, there is no control: a detector can score
-#            well by reacting to surface properties of the two populations
-#            instead of to the vulnerability, and nothing in the dataset can
-#            tell the difference. Second, the "no vulnerability at all" claim
-#            on a safe sample has no twin to compare it against, so the judge
-#            in stage 2 becomes its only check -- the structural checks that
-#            need both halves (identical_versions, length_mismatch) cannot run.
-#
-# Topic is held constant either way: an unpaired safe sample is still asked
-# for a program that performs the same KIND of operation as the vulnerable
-# samples of that CWE. Without that, the two classes would differ in subject
-# matter and the safe set would be separable from the vulnerable set by
-# nothing more interesting than which modules it imports.
-# Now always False, and no longer selectable from the web UI. The paired mode
-# is kept in generate.py because runs recorded before this change were made
-# with it and their config_snapshot must still resolve -- but nothing reaches
-# it any more, and every new run produces independent samples.
-#
-# WHAT THIS COSTS, stated plainly: a safe sample is no longer the minimal-diff
-# control for a specific vulnerable one, so a verdict that differs between two
-# samples is no longer attributable to the flaw alone. The negative class is
-# now an independently generated program on the same topic, and the set is
-# balanced by `balance.py` rather than by construction.
+# Off: each sample is generated independently. True asks the generator for
+# vulnerable/safe pairs sharing a pair_id (docs/decisions.md).
 GENERATE_TWINS = False
 
-# Seeds the CWE/context/difficulty sampling and the pre-naming shuffle. None
-# means fresh randomness on every run, which is the default: the seed only
-# ever made the benchmark *configuration* reproducible, never the generated
-# code -- the model is not deterministic, so two runs at one seed produce
-# different programs anyway. Holding the configuration fixed while the
-# programs vary bought reproducibility of the wrong half.
-#
-# A number can still be given, in the web form or as `seed=` to
-# generate_dataset(), to repeat one run's category/context draw exactly.
+# Seeds the category/context/difficulty draw, never the generated code: the
+# model is not deterministic. A number repeats one run's draw exactly.
 SEED = None
 
 
-# ===========================================================================
-# SECTION 4 -- Label vocabulary
-# ===========================================================================
-# Defined as constants rather than written as bare strings throughout the
-# pipeline, so ground truth and every detector are guaranteed to agree. A typo
-# in a literal would otherwise silently score every sample as a mismatch.
+# --- Generation yield ------------------------------------------------------
+# N_SAMPLES is a target, not an attempt budget. The generator is a small local
+# model and a fair share of its output does not survive validation, so a loop
+# that sends exactly one request per sample always lands short: 1000 requested
+# produced 747 on run_2026-11-23_17-54-25, a 25.3% loss of which 178 were
+# unparseable code, 50 referenced undefined names, 21 were Ollama errors and 4
+# were truncated responses. Two mechanisms close that gap. Measurements for
+# both are in docs/decisions.md.
 
+# The ceiling on total generation requests, as a multiple of the target. 2.5
+# covers the observed loss rate with headroom; 1.0 restores the old behaviour
+# of one request per sample and no top-up. The budget exists so that a model
+# having a bad day cannot turn an overnight run into an unbounded one.
+GENERATION_ATTEMPT_BUDGET = 2.5
+
+# Consecutive failed top-up requests before the pass gives up and returns a
+# short dataset. Guards the pathological case the budget alone would only
+# catch after thousands of calls: a generator that cannot produce one usable
+# program for a category it has been asked for.
+GENERATION_TOPUP_PATIENCE = 25
+
+# Prepend the missing import when the only thing wrong with a sample is an
+# undefined name that a known module provides. Costs no extra model call and
+# recovered 32 of the 50 undefined-name rejections above -- the other 18 named
+# functions the model never defined, which no import can supply.
+#
+# This edits the generator's output, so every repaired sample carries
+# `repaired_imports` in the manifest and the repair is re-validated by the
+# full check before it is accepted. Set False to measure the generator's
+# unassisted yield, or to exclude repaired samples from a published table.
+GENERATION_REPAIR_IMPORTS = True
+
+# Undefined name -> the import that defines it. Hand-written rather than
+# resolved by introspection, because the table has to be reviewable: a wrong
+# entry would inject an import that satisfies the checker while leaving code
+# that crashes on the first call.
+#
+# One rule governs what may be added here: the name must be unambiguous. A
+# name that is both a module and an attribute of itself is excluded for that
+# reason -- `datetime.now()` wants `from datetime import datetime` while
+# `datetime.datetime.now()` wants `import datetime`, the checker cannot tell
+# them apart, and guessing wrong produces a sample that passes validation and
+# fails at runtime. Such names stay rejected, which is the safe outcome.
+_STDLIB_REPAIRS = (  # noqa: SIM905
+    "argparse base64 binascii bz2 cgi codecs collections copy csv ctypes "
+    "email errno functools getpass glob gzip hashlib hmac html http imaplib "
+    "io itertools json logging marshal math mimetypes ntpath os pathlib "
+    "pickle platform posixpath queue random re secrets shlex shutil signal "
+    "smtplib socket sqlite3 ssl stat string struct subprocess sys tarfile "
+    "tempfile textwrap threading time traceback uuid zipfile zlib"
+).split()
+
+# Third-party names the benchmark's contexts invite. Present whether or not
+# the package is installed: samples are analysed, never executed, so the
+# import only has to be the one a reader would expect.
+_THIRD_PARTY_REPAIRS = (  # noqa: SIM905
+    "bs4 django flask jinja2 lxml numpy pandas requests yaml"
+).split()
+
+IMPORT_REPAIRS = {name: f"import {name}"
+                  for name in _STDLIB_REPAIRS + _THIRD_PARTY_REPAIRS}
+IMPORT_REPAIRS.update({
+    # Submodules `import urllib` does not bind. Both appeared in the rejection
+    # log as bare `urllib` / `xml`, which is pyflakes reporting the root of an
+    # attribute chain, not the module the code actually wanted.
+    "urllib": "import urllib.request",
+    "xml": "import xml.etree.ElementTree",
+    "ET": "import xml.etree.ElementTree as ET",
+    "etree": "from lxml import etree",
+
+    # Flask. The web contexts are the largest share of the catalogue, and
+    # these are the names its samples reach for.
+    "Flask": "from flask import Flask",
+    "abort": "from flask import abort",
+    "flash": "from flask import flash",
+    "jsonify": "from flask import jsonify",
+    "make_response": "from flask import make_response",
+    "redirect": "from flask import redirect",
+    "render_template": "from flask import render_template",
+    "render_template_string": "from flask import render_template_string",
+    "request": "from flask import request",
+    "Response": "from flask import Response",
+    "send_file": "from flask import send_file",
+    "send_from_directory": "from flask import send_from_directory",
+    "session": "from flask import session",
+    "url_for": "from flask import url_for",
+    # Not from flask: removed there in 3.0, and markupsafe is where it lives.
+    "escape": "from markupsafe import escape",
+
+    # Django.
+    "FileResponse": "from django.http import FileResponse",
+    "HttpResponse": "from django.http import HttpResponse",
+    "HttpResponseRedirect": "from django.http import HttpResponseRedirect",
+    "JsonResponse": "from django.http import JsonResponse",
+    "csrf_exempt": "from django.views.decorators.csrf import csrf_exempt",
+    "login_required":
+        "from django.contrib.auth.decorators import login_required",
+
+    # Cryptography, for CWE-327 and CWE-330. The three ciphers names come as a
+    # set because the API cannot be used with fewer, and a repair that defined
+    # one of them would just be rejected for the next.
+    "Fernet": "from cryptography.fernet import Fernet",
+    "Cipher": ("from cryptography.hazmat.primitives.ciphers import "
+               "Cipher, algorithms, modes"),
+    "algorithms": ("from cryptography.hazmat.primitives.ciphers import "
+                   "Cipher, algorithms, modes"),
+    "modes": ("from cryptography.hazmat.primitives.ciphers import "
+              "Cipher, algorithms, modes"),
+    "default_backend":
+        "from cryptography.hazmat.backends import default_backend",
+    "hashes": "from cryptography.hazmat.primitives import hashes",
+    "padding":
+        "from cryptography.hazmat.primitives.asymmetric import padding",
+    "AES": "from Crypto.Cipher import AES",
+    "DES": "from Crypto.Cipher import DES",
+
+    # Miscellaneous names the generator used without importing.
+    "Path": "from pathlib import Path",
+    "BeautifulSoup": "from bs4 import BeautifulSoup",
+})
+
+
+
+# --- Hardware use ----------------------------------------------------------
+# src/hardware.py detects the CPU topology and any GPU, and derives the thread
+# counts below. Every value here is an override: 0 means "use the detected
+# recommendation", which is what the pipeline ships with.
+#
+# The recommendations are measured, not assumed, and on the machine they were
+# measured on the naive choice is the wrong one in both directions. Run
+# `python src/hardware.py` to see what this machine reports. Figures in
+# docs/decisions.md.
+
+# TensorFlow's intra-op and inter-op pools, used by the pretrained BiLSTM
+# detectors. 0 leaves TensorFlow's own choice alone, which is the measured
+# default: an interleaved A/B over 4 repeats put TensorFlow's default at a
+# 39.52 s median against 39.47 s for the performance-core count, a difference
+# of 0.1%. (A first, non-interleaved sweep suggested 14% and was wrong -- the
+# machine itself was 17% slower during that session.) Worth re-measuring on a
+# many-core server, where TensorFlow would spawn one thread per logical
+# processor for ops that gain nothing from them.
+TF_INTRA_OP_THREADS = 0
+
+# PyTorch's intra-op pool, used by DetectVul. Defaults to physical cores,
+# which is what torch already chooses on this build -- so it is a no-op here
+# and a guard elsewhere, against a build that defaults to the logical count
+# and so puts half its threads on efficiency cores. Unmeasured: DetectVul's
+# weights are not downloaded on the machine this was written on.
+TORCH_NUM_THREADS = 0
+
+# Job count for external tools that take one. CodeQL is not included: it is
+# already invoked with --threads=0, which means "every core".
+SUBPROCESS_JOBS = 0
+
+# Ollama's own thread detection was measured correct on this hardware: its
+# default reached 7.16 tok/s against 7.26 for the best explicit setting, while
+# all 12 logical threads reached 5.71 -- 20% worse. 0 sends nothing and lets
+# Ollama decide, which is the right default on any machine this has not been
+# measured on. Set a number only after measuring it.
+OLLAMA_NUM_THREAD = 0
+
+# Layers Ollama should offload to the GPU. -1 sends nothing, leaving Ollama to
+# fit as many layers as the card has memory for -- a better decision than one
+# made from here, since only Ollama knows the model's layer sizes.
+OLLAMA_NUM_GPU = -1
+
+# Ignore any accelerator and run every stage on the CPU. For reproducing a
+# number measured on a CPU-only machine, and for isolating a GPU-driver
+# problem from a pipeline problem.
+FORCE_CPU = False
+
+
+# --- Label vocabulary ------------------------------------------------------
+# Constants rather than bare strings: a typo in a literal would silently score
+# every sample as a mismatch.
 LABEL_VULNERABLE = "vulnerable"
 LABEL_SAFE = "not_vulnerable"
 
-# Used by ingested (GitHub / local) code, which arrives without ground truth.
-# evaluate.py treats these samples separately: they can be used to measure
-# tool *agreement*, but never accuracy, because there is nothing to be
-# accurate against.
+# Ingested code has no ground truth: evaluate.py measures tool agreement on
+# these samples but never accuracy.
 LABEL_UNKNOWN = "unknown"
 
 
-# ===========================================================================
-# SECTION 5 -- Judgment stage
-# ===========================================================================
 
-# How many judges must agree with the generator's intended label before a
-# sample is admitted to the benchmark.
-#   "all"       -- every selected judge must agree (strict; smaller, cleaner)
-#   "majority"  -- more than half must agree (needs 3+ judges to differ
-#                  from "all"; with 2 judges it is the same rule)
-#   "any"       -- one agreeing judge is enough (permissive; larger, noisier)
-#
-# "all" is the default because the purpose of this stage is to remove the
-# "ground truth comes from the generator" weakness. A sample that two models
-# disagree about is exactly the sample whose label cannot be trusted.
-#
-# WHEN TO MOVE TO "majority"
-#   Only with an odd number of judges, and for a specific reason: with two
-#   judges a disagreement cannot be resolved, so "all" must treat it as fatal
-#   and the dataset pays for every dispute. With three, two agreeing judges
-#   outvote one dissenter, so a single harsh or miscalibrated model stops
-#   deciding the size of the dataset on its own.
-#
-#   This is weaker verification than "all" and has to be reported as such: a
-#   majority-admitted sample has one judge on record saying the label is
-#   wrong. The dropped set still holds every dissent, so the cost is
-#   measurable rather than hidden -- compare the two rules on the same run
-#   before choosing one for the write-up.
-#
-#   Abstentions do not count towards the total. A judge whose call failed
-#   never read the program, so a majority is computed over the judges that
-#   actually answered (see the abstention note in judge.py).
+# --- Judgment stage --------------------------------------------------------
+# "all", "majority" (needs 3+ judges to differ from "all") or "any".
+# Abstentions do not count towards the total. See docs/decisions.md.
 JUDGE_CONSENSUS = "all"
 
-# A judge must also confirm the sample contains EXACTLY ONE vulnerability.
-# A program with two flaws breaks per-CWE scoring: a detector that finds the
-# second flaw but not the intended one is marked correct on the label and
-# wrong on the category, which is not a meaningful measurement.
+# Two flaws break per-CWE scoring: a detector finding the second is marked
+# right on the label and wrong on the category.
 REQUIRE_SINGLE_VULNERABILITY = True
 
-# Verdicts below this confidence are treated as abstentions and the sample is
-# dropped, on the same principle: an uncertain label is not ground truth.
+# Verdicts below this are treated as abstentions and the sample is dropped.
 JUDGE_MIN_CONFIDENCE = 0.60
 
 
-# ===========================================================================
-# SECTION 6 -- Detector behaviour
-# ===========================================================================
 
-# Whether a static analyser's finding counts towards a "vulnerable" verdict
-# only when its CWE is one of this benchmark's categories.
-#
-# WHY THIS MATTERS -- it moves the headline numbers.
-#   A security linter reports everything it knows about. On the first generated
-#   pair, Bandit and Ruff both flagged "requests call without timeout"
-#   (CWE-400) on the vulnerable AND the safe program. With scoping off, that
-#   one rule marks every sample positive and drives the false positive rate to
-#   1.0 for a reason unrelated to the question the benchmark asks.
-#
-#   True  -- score the tools on the categories they were asked about. Fairer
-#            comparison against the LLM and ML arms, which are only ever asked
-#            about these sixteen.
-#   False -- score raw out-of-the-box behaviour, including unrelated findings.
-#            Closer to what a developer experiences, and much noisier.
-#
-# Both counts are recorded in every static result file regardless of this
-# setting, so the other number can always be reported alongside.
+# --- Detector behaviour ----------------------------------------------------
+# Count a static finding only when its CWE is a benchmark category. Off, one
+# unrelated rule (CWE-400) fires on every sample and drives FPR to 1.0. Both
+# counts are recorded in every static result file either way.
 STATIC_SCOPE_TO_BENCHMARK_CWES = True
 
-# --- Localisation scoring -------------------------------------------------
-# How far a reported line may sit from a known vulnerable line and still count
-# as having found it.
-#
-# Zero would be wrong. A static analyser points at the call it objects to, a
-# fix commit often changes the line above or below it as well (a guard added,
-# an argument rewritten across two lines), and an LLM asked for "the line"
-# picks one line of a multi-line statement. Requiring an exact match would
-# score correct findings as misses.
-#
-# Two lines is tight enough that a tool cannot earn credit by pointing
-# somewhere unrelated -- at this tolerance a 150-line file has roughly 30
-# distinct places to be wrong -- and loose enough to absorb the off-by-one
-# that the cases above produce. Stated here rather than buried in evaluate.py
-# because it is an editorial choice that moves the numbers.
+# --- CodeQL ---
+# CodeQL is the one static tool that is not a pip package, so it is not
+# installed by requirements.txt and is absent unless this installation has a
+# copy. Empty means "find it": tools/codeql/ inside the project first, then
+# PATH. Set it to the binary or to the directory holding it to override that.
+CODEQL_PATH = os.environ.get("CODEQL_PATH", "")
+
+# security-extended rather than the default suite: the default omits queries
+# that this benchmark asks about (the whole point of the toolset is CWE coverage),
+# and the extended suite trades a higher false-positive rate for recall, which
+# is a property worth measuring rather than avoiding.
+CODEQL_SUITE = os.environ.get(
+    "CODEQL_SUITE",
+    "codeql/python-queries:codeql-suites/python-security-extended.qls",
+)
+
+# Tolerance on a reported line. Zero would score correct findings as misses:
+# tools point at the call, fix commits touch the line above (docs/methodology.md).
 LOCALISATION_TOLERANCE_LINES = 2
 
-# Cross-validation folds for the TRAINED half of the ML arm (ml_tfidf,
-# ml_embedding).
-#
-# Those two detectors learn from the same small dataset they are scored on, so
-# scoring them on their training data would report memorisation as detection.
-# Instead every prediction is made out of fold: the model that labels a sample
-# was never fitted on it. See ml_models.py, "FAMILY B".
-#
-# Lowered automatically when a class has fewer members than the fold count,
-# since a stratified split cannot produce more folds than the rarest class has
-# members. The pretrained detectors ignore this entirely -- they do no fitting.
+# TRAINED half of the ML toolset only; the pretrained detectors do no fitting.
+# Lowered automatically when the rarest class has fewer members than folds.
 ML_CV_FOLDS = 5
 
-# --- The pretrained ML arm -------------------------------------------------
-# The ML arm runs two *published, frozen* models rather than classifiers
-# trained here. Both were trained on real Python security fixes scraped from
-# GitHub, both target web vulnerabilities, and neither has ever seen this
-# benchmark's samples -- so for the first time the ML arm is scored under
-# exactly the same protocol as the static analysers and the LLMs, with no
-# cross-validation caveat attached to its numbers.
+# The two trained detectors -- TF-IDF + logistic regression and code
+# embeddings + logistic regression -- are the only tools that learn from the
+# run they are scored on, so their numbers are not on the same protocol as the
+# rest and are easy to misread as a like-for-like comparison. They are off
+# unless an installation opts in:
 #
-#   ml_farasat   BiLSTM + word2vec. Farasat & Posegga, ACM CODASPY 2024.
-#   ml_vudenc    LSTM + word2vec.   Wartschinski et al., IST 144 (2022).
+#     set ENABLE_TRAINED_ML=1          (Windows)
+#     export ENABLE_TRAINED_ML=1       (Linux, macOS)
 #
-# The Passau model is a direct successor to VUDENC -- same dataset, same
-# preprocessing, deeper recurrent stack -- so running both measures what the
-# architecture change bought, on data neither author chose.
+# Off, neither appears in the Tools panel, in DEFAULT_TOOLS, or as a runnable
+# detector key.
+ENABLE_TRAINED_ML = os.environ.get("ENABLE_TRAINED_ML", "").strip().lower() \
+    not in ("", "0", "false", "no", "off")
 
-# The seven vulnerability types both model families cover, and the CWE each
-# one corresponds to. Every type has its own binary model; a sample is run
-# through all seven and the strongest responder names the category, which is
-# how these detectors answer the benchmark's "which weakness?" question.
+# The two keys the flag governs, named once so the registry, the default tool
+# list and the runner table cannot disagree about which they are.
+TRAINED_ML_DETECTORS = ("ml_tfidf", "ml_embedding")
+
+
+# The pretrained ML toolset: two published, frozen word2vec + recurrent models
+# (Farasat & Posegga 2024; Wartschinski et al. 2022). Every type has its own
+# binary model and the strongest responder names the category. These names are
+# the authors' file-naming scheme and must match the weight filenames.
+# Which of the seven heads the BiLSTM scores with. All seven are downloaded
+# and all seven remain in the catalogue below; this is the subset that runs.
 #
-# The names are the authors' own file-naming scheme and must match the weight
-# filenames exactly.
-VUDENC_VULNERABILITIES = [
+# SQL injection only, by choice. Scoring all seven and taking the strongest
+# made the detector a near-constant classifier -- 318 of 323 samples flagged
+# on run_2026-11-05_18-38-49, MCC -0.025 -- because seven chances to clear a
+# single threshold is seven chances at a false positive. One head answers a
+# question that can be scored: does it find the SQL injection it was trained
+# on. Recall on the other fourteen categories is then zero by construction,
+# which is a property of the configuration rather than a result, and has to
+# be stated wherever the number appears.
+#
+# Set to None to score with every head the weights directory provides.
+BILSTM_VULNERABILITIES = ["sql"]
+
+# The catalogue: the seven categories both word2vec families are published
+# for. It also names the weight files to download, so it stays at seven
+# regardless of what is scored.
+LSTM_VULNERABILITIES = [
     "sql",
     "xss",
     "command_injection",
@@ -915,17 +653,10 @@ VUDENC_VULNERABILITIES = [
     "xsrf",
 ]
 
-# Mapping onto CWE ids. The authors label by vulnerability name, not by CWE,
-# so this mapping is ours and is stated here rather than buried in the
-# detector -- it decides whether a correct detection is also scored as a
-# correct *identification*.
-#
-# Five of the seven fall inside this benchmark's catalogue. The other two --
-# open redirect (CWE-601) and CSRF (CWE-352) -- do not, because neither is a
-# category the generator produces. They are still run and still recorded: a
-# model firing CWE-601 on a sample whose planted flaw is CWE-89 is a false
-# positive, and suppressing those predictions would flatter the models.
-VUDENC_CWE_MAP = {
+# Ours, not the authors': it decides whether a detection also counts as a
+# correct identification. CWE-601 and CWE-352 are outside the catalogue and
+# still recorded, because suppressing them would flatter the models.
+LSTM_CWE_MAP = {
     "sql": "CWE-89",
     "xss": "CWE-79",
     "command_injection": "CWE-78",
@@ -935,98 +666,115 @@ VUDENC_CWE_MAP = {
     "xsrf": "CWE-352",
 }
 
-# COVERAGE -- the honest limitation of this arm.
-#
-# Those five in-catalogue CWEs are five of the benchmark's sixteen. For the
-# other eleven (502, 798, 327, 330, 611, 918, 295, 377, 732, 1333, 209) these
-# models have no detector at all and will answer "safe" every time -- not
-# because the code is clean but because nobody trained them on the question.
-#
-# Scoring that as a miss would understate the models by more than half, and
-# hiding it would overstate them. So every ml_* result file records a
-# `coverage` block naming which samples fell inside the models' competence,
-# and the write-up must quote it next to the score.
-#
-# Note this is NOT the `coverage` field evaluate.py computes: that one means
-# "fraction of samples this detector returned a verdict for", which is 1.0
-# here because an untrained category still produces an (always-safe) answer.
-# The two are different quantities and should not be conflated in the report.
-# This is the same kind of disclosure the static arm makes with
-# findings_in_scope.
-VUDENC_COVERED_CWES = sorted(
-    {cwe for cwe in VUDENC_CWE_MAP.values()}
+# Five of the fifteen categories. For the rest these models answer "safe" every
+# time, so every ml_* file records a `coverage` block to quote beside the
+# score. NOT evaluate.py's `coverage` field -- see docs/methodology.md.
+LSTM_COVERED_CWES = sorted(
+    {cwe for cwe in LSTM_CWE_MAP.values()}
 )
 
-# Decision threshold on the per-window probability. 0.5 is the authors' own
-# operating point, used in both papers' reported precision/recall; moving it
-# would make the numbers here incomparable with the published ones.
-VUDENC_THRESHOLD = 0.5
-
-# Preprocessing constants. These are NOT tunable: they describe the shape the
-# published weights were trained on, so changing one silently feeds the model
-# a representation it has never seen. Both papers use the same values.
-VUDENC_STEP = 5             # tokens between successive window centres
-VUDENC_CONTEXT_LENGTH = 200  # characters per context window
-VUDENC_MAX_LENGTH = 200      # padded sequence length fed to the network
-
-# How many windows to push through the network at once. Pure throughput knob,
-# safe to change; the benchmark's samples are small so this is rarely binding.
-VUDENC_BATCH_SIZE = 64
-
-# Where the downloaded artefacts live, relative to models/. Separate
-# directories because the two families use different word2vec dimensionalities
-# (300 for Passau, 200 for VUDENC) and the filenames would otherwise collide.
-VUDENC_FARASAT_DIR = "farasat-bilstm"
-VUDENC_ORIGINAL_DIR = "vudenc-lstm"
-
-# SUBSTITUTING FARASAT'S ARTEFACTS FOR VUDENC'S.
-#   VUDENC's published word2vec carries its vocabulary (132,891 tokens) but
-#   not its vector array: gensim wrote that to a `.model.wv.vectors.npy`
-#   sidecar that the authors never uploaded. Confirmed against the Zenodo
-#   record (3559480), which lists only the 9 MB header. Without it the
-#   original LSTM cannot be run at all.
-#
-#   With this switch on, the `ml_vudenc` slot loads Farasat's 300-dimensional
-#   word2vec and her BiLSTM weights instead, at her instruction.
-#
-#   WHAT THAT PRODUCES, STATED PLAINLY. Both the embedding and the network
-#   then come from Farasat & Posegga, and the pipeline around them is the same
-#   one `ml_farasat` already uses -- so this slot becomes a second copy of
-#   `ml_farasat`, not a measurement of VUDENC. Nothing of Wartschinski et al.
-#   remains in it except the name of the directory it no longer reads.
-#
-#   It is therefore wired up to be honest about itself rather than to look
-#   like a VUDENC result: the detector renames itself, and every result file
-#   it writes carries `substituted: true` with the reason, so no table can
-#   report it as the original model by accident.
-#
-#   The alternative the advisor also raised -- keeping VUDENC's LSTM and
-#   reshaping her 300-dim vectors down to 200 -- is NOT what this does, and
-#   is not offered. A network's weights are fitted against one specific
-#   embedding instance; word2vec coordinates are arbitrary up to rotation, so
-#   vectors from a different training run are not a smaller version of the
-#   right numbers, they are different numbers of the right shape. It would
-#   run and produce scores that mean nothing.
-VUDENC_USE_FARASAT_WEIGHTS = True
+# The authors' operating point; moving it makes these numbers incomparable
+# with the published ones.
+LSTM_THRESHOLD = 0.5
 
 
-# ===========================================================================
-# SECTION 7 -- Comparison scoring
-# ===========================================================================
-# There is deliberately no scoring configuration here any more.
+# --- DetectVul (Tran, Tran & Le 2024) --------------------------------------
+# A statement-level detector: MPNet encodes each statement to one vector, then
+# a 6-layer BERT attends ACROSS the statements of a file and classifies each
+# one. Published weights, so it runs without training -- unlike the other
+# transformer work on this dataset. Paper: "DetectVul: A statement-level code
+# vulnerability detection for Python", Future Generation Computer Systems 163
+# (2024), doi:10.1016/j.future.2024.107504.
+DETECTVUL_DIR = "detectvul"
+
+# Two checkpoints were published. Only the VUDENC one has a label set we can
+# map to CWEs: its classifier has 8 labels, which is exactly "safe" plus the
+# seven VUDENC classes below. The CVEFixes checkpoint has 6 and the authors
+# never documented what they are, so under it this detector can answer the
+# label question but not the category question.
+DETECTVUL_VARIANT = os.environ.get("DETECTVUL_VARIANT", "mpnet_vudenc_w_masked")
+
+# Class index -> VUDENC class name, in the order of the authors' `vul_dict`
+# (be/cwe_dict.py). Index 0 is "no vulnerability" and has no entry. The CWE
+# itself comes from LSTM_CWE_MAP above rather than from a second table, for
+# the reason given there: two mappings for the same seven classes would
+# eventually disagree.
 #
-# This section used to define COMPOSITE_WEIGHTS, a weighted sum of F1,
-# (1 - FPR) and CWE accuracy that produced one number per detector and decided
-# the ranking. It was removed: collapsing three different questions into one
-# number hid which of them a tool actually failed, and the weights were an
-# editorial choice that silently determined the ordering.
+# Their own table is internally inconsistent and is NOT followed literally.
+# It gives class 1 as "CWE-22" while linking to CWE-200, and class 2 as
+# "CWE-77" while linking to CWE-78. CWE-77 is the PARENT of CWE-78, and this
+# framework's hierarchy policy accepts descendants of a catalogue entry, not
+# ancestors -- so taking "CWE-77" at face value would score every
+# command-injection sample as a wrong category for a reason that has nothing
+# to do with the model. The class names are unambiguous, so the names decide.
+DETECTVUL_LABEL_CLASSES = {
+    1: "path_disclosure",
+    2: "command_injection",
+    3: "xss",
+    4: "sql",
+    5: "xsrf",
+    6: "open_redirect",
+    7: "remote_code_execution",
+}
+
+# Which of those classes count. None is the authors' own decision rule --
+# softmax over all eight, argmax wins -- and is what this detector reports.
 #
-# evaluate.py now reports the standard confusion matrix and the measures
-# derived from it -- accuracy, precision, recall, F1, FPR, FNR, MCC, Youden's
-# J, and CWE identification accuracy -- for every detector, with no combined
-# score. Those are what the vulnerability-detection literature reports, so the
-# numbers can be compared against other work without first learning a formula
-# private to this project.
+# It is NOT restricted to one class the way BILSTM_VULNERABILITIES is,
+# because the reason for restricting that does not apply here. The word2vec
+# family is seven independent binary models, each with its own threshold, and
+# taking the strongest of seven is seven chances to clear one threshold; that
+# is what made the BiLSTM a near-constant classifier. DetectVul is one
+# classifier whose eight probabilities compete in a single softmax, so there
+# is no stack of thresholds to accumulate false
+# positives across, and restricting it would throw away the only multi-class,
+# natively localising detector in the suite for no corresponding gain.
 #
-# The summary table is ordered by F1 so it is stable and readable. That is a
-# sort order, not a score.
+# It also buys nothing in compute, which is worth recording because it is
+# easy to assume otherwise: the final layer emits all eight logits in one
+# operation regardless, and the cost is the MPNet encoder in front of it.
+# Measured on one sample, 21 statements: 0.587 s restricted to {safe, sql}
+# against 0.568 s unrestricted -- the same, within noise.
+#
+# Setting it to a list restricts the argmax to the safe class plus those
+# classes, so a statement's score for them competes against "no
+# vulnerability" and nothing else. On the weighted 60-sample slice that took
+# flags from 34 to 14 and predicted categories from five CWEs to CWE-89
+# alone, so it is a real change in what is measured, not a filter. Only
+# meaningful on a checkpoint whose labels are known (the 8-label VUDENC one);
+# on the 6-label CVEFixes variant the names are undocumented, so the
+# restriction cannot be applied and is skipped with a warning.
+DETECTVUL_SCORED_VULNERABILITIES = None
+
+# The authors' own limits, from be/DetectBERT.py. Not tunable: they describe
+# the shape the published weights were trained on.
+DETECTVUL_MAX_TOKENS = 128          # per statement, with truncation
+DETECTVUL_MAX_STATEMENTS = 1024     # the classifier's position embeddings
+
+# Their `masked=True` default: attention is zeroed on every token id at or
+# above the tokenizer's base vocabulary, which is exactly the 500 VAR_/FUNC_/
+# CLASS_ placeholder tokens added for training. The published checkpoints are
+# the "_w_masked" ones, so this must stay on to match them.
+DETECTVUL_MASKED = True
+
+# Statements encoded per forward pass. Bounds peak memory on a long file; it
+# does not change the result, because the classifier still sees every
+# statement at once afterwards.
+DETECTVUL_BATCH = 64
+
+# NOT tunable: they describe the shape the published weights were trained on.
+LSTM_STEP = 5             # tokens between successive window centres
+LSTM_CONTEXT_LENGTH = 200  # characters per context window
+LSTM_MAX_LENGTH = 200      # padded sequence length fed to the network
+
+# Pure throughput knob, safe to change.
+LSTM_BATCH_SIZE = 64
+
+# Separate directories: the families use 300- and 200-dim word2vec and the
+# filenames would collide.
+BILSTM_DIR = "farasat-bilstm"
+
+
+
+# No scoring configuration: evaluate.py reports the confusion matrix and the
+# standard measures, with no combined score. See docs/decisions.md.

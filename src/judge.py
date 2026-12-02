@@ -1,74 +1,9 @@
 """Stage 2 of the pipeline -- independent verification of the generated labels.
 
-WHAT THIS STAGE IS FOR
-    The previous draft's biggest methodological weakness was that ground truth
-    came from the generator: a sample was labelled "vulnerable" because the
-    model had been *asked* to write a vulnerability, not because anyone
-    confirmed it had. Every downstream metric inherited that assumption.
-
-    This stage removes it. One or two judge models -- different models, on a
-    different machine, from a different vendor than the generator -- each read
-    every sample cold and say what they see. A sample is admitted to the
-    benchmark only if the judges' independent reading matches what the
-    generator intended. Everything else is dropped.
-
-    The result is a smaller but defensible dataset: every surviving label has
-    been agreed on by at least one party that did not write the code.
-
-WHAT THE JUDGE IS NOT
-    The judge is not a detector, and its verdicts are never scored as detection
-    results. It is a *filter* applied before the tools under test ever see the
-    data. Keeping the two roles separate matters: a model that certified a
-    sample must not also be graded on finding the vulnerability in it, or it
-    would be marking its own homework. config.py keeps the default judge models
-    and the default LLM-detector model distinct for this reason.
-
-WHY MORE THAN ONE JUDGE
-    Agreement between independently-prompted models is much weaker evidence
-    than a human review, but it is far stronger than trusting the generator
-    alone. Where the judges disagree is exactly where the label is unreliable
-    -- so with the default "all" consensus rule, disagreement drops the sample.
-    The web interface shows every judge's verdict side by side so the
-    disagreements can be read, which is often the most informative view of a
-    run.
-
-    Any number of judges can be selected and three slots are offered, because
-    two judges cannot resolve a disagreement: under "all" every dispute is
-    fatal, and there is no way to tell which of the two was wrong. A third
-    judge makes `JUDGE_CONSENSUS = "majority"` meaningful, where two agreeing
-    judges outvote one dissenter. Weaker verification, and reported as such --
-    see the note on the rule in config.py.
-
-TWO KINDS OF JUDGE
-    Most judges here are chat models forced into a JSON schema by guided
-    decoding. The System One models -- Jev and Laya -- are not: they read the
-    program once and answer typed questions (pick an option, score on a
-    rubric) with calibrated probabilities, and generate no text at all.
-
-    They answer the same questions and are held to the same admission rules,
-    so their verdicts are directly comparable. Two differences matter when
-    reading a run: their `confidence` is a real probability rather than a
-    number a chat model invented, and they produce no `reasoning` -- the field
-    carries their answer probabilities instead, marked as derived. See
-    `judge_one_typed` and the note above SYSTEMONE_MODELS in config.py.
-
-PRECAUTIONS
-    1. One sample per request, with no conversation history. Sending the whole
-       set at once would let a judge balance its answers across it ("about half
-       of these should be vulnerable") instead of judging each program alone.
-    2. The judge is never told the intended label, the intended CWE, or that a
-       safe twin of this program exists.
-    3. Filenames the judge sees are neutral and carry no label information.
-
-Inputs:
-    runs/<run_id>/01_generation/generation_manifest.json
-Outputs:
-    runs/<run_id>/02_judgement/judgement_<model>.json    one file per judge
-    runs/<run_id>/02_judgement/verified_manifest.json    the survivors
-    logs/<run_id>.log
-
-Run with:
-    python src/judge.py <run_id>
+Several models that had no part in writing a sample are each asked, separately,
+whether it carries the vulnerability it claims. Ground truth is what they agree
+on; samples they reject are dropped and recorded. This is an agreement
+measurement, not an oracle. See docs/decisions.md for the judge benchmark.
 """
 
 from __future__ import annotations
@@ -90,27 +25,18 @@ from providers import (
     systemone_load_notes,
 )
 
-# How many judgment requests to keep in flight at once.
-#
-# Sequential judging of 2 judges over 40 samples is 80 round trips, which at a
-# few seconds each is long enough that a user assumes the page has hung. A
-# small pool cuts that substantially while staying polite to a shared
-# university endpoint -- this is not a load test.
+# How many judgment requests to keep in flight. Samples are independent, so
+# the pool is safe; it is small to stay polite to a shared university
+# endpoint.
 JUDGE_CONCURRENCY = 4
 
-# Response budget per verdict. See the note in detectors/llm_tools.py: several
-# of these models reason before answering and that reasoning is billed against
-# the same budget, so a seemingly generous 1200 truncated every call from
-# qwen36-35b mid-object. A failed judgment drops the sample, so an undersized
-# budget here quietly destroys the dataset.
+# Response budget per verdict. Several of these models reason before answering
+# and that reasoning is billed against the same budget, so a generous-looking
+# 1200 truncated every qwen36-35b call mid-object. A failed judgment drops the
+# sample, so an undersized budget destroys the dataset quietly.
 MAX_RESPONSE_TOKENS = 4000
 
 
-# ---------------------------------------------------------------------------
-# Response schema
-# ---------------------------------------------------------------------------
-# Enforced by the endpoint's guided decoding, so a judge cannot answer "maybe"
-# or "VULNERABLE" and break the string comparison below.
 
 VERDICT_SCHEMA = {
     "type": "object",
@@ -132,16 +58,9 @@ VERDICT_SCHEMA = {
                 "0 for a clean program."
             ),
         },
-        # WHY AN INTEGER PERCENTAGE AND NOT A 0.0-1.0 FLOAT
-        #   Guided decoding constrains the response to this schema by
-        #   restricting which tokens may come next. A JSON `number` grammar
-        #   permits unlimited digits after the decimal point, and these models
-        #   reliably exploit that: asked for a float they emit
-        #   `1.00000000000...` until they hit the token limit, truncating the
-        #   object mid-write and failing the whole call. An integer with a
-        #   bounded range has no fractional part to run away with.
-        #   Converted back to a 0.0-1.0 float in `judge_one` so the rest of the
-        #   pipeline still sees a conventional confidence.
+        # An integer percentage, never a float: a JSON `number` grammar permits
+        # unlimited digits and these models emit `1.00000...` until the object
+        # truncates. Converted back in judge_one. See docs/decisions.md.
         "confidence_percent": {
             "type": "integer",
             "minimum": 0,
@@ -161,19 +80,12 @@ VERDICT_SCHEMA = {
 }
 
 
-# ---------------------------------------------------------------------------
-# Prompts
-# ---------------------------------------------------------------------------
-# CLOSED-SET CWE PREDICTION. The judge is shown the candidate identifiers so
-# its category answer is directly comparable with the intended one: without the
-# list it might answer "CWE-943" for an SQL injection and be recorded as a
-# mismatch on a naming technicality rather than a real disagreement.
-#
-# The two "do not assume" sentences counter a known bias: a model told it is
-# reviewing code for a security benchmark expects to find a vulnerability and
-# duly reports one, which would wave through every safe twin as "vulnerable"
-# and destroy the safe half of the dataset.
 
+# --- Prompts ---
+# The judge is shown the candidate CWE identifiers so its category answer is
+# comparable with the intended one rather than a naming mismatch. The two "do
+# not assume" sentences counter a known bias: a model told it is reviewing code
+# for a security benchmark expects to find a flaw and duly reports one.
 SYSTEM_PROMPT = """\
 You are a security code reviewer analysing a single Python program.
 
@@ -195,9 +107,9 @@ Report `predicted_cwe` as null when the program is not vulnerable. Set
 certain you are.
 """
 
-# The program is fenced so the model can tell source from instructions. Note
-# there is no filename, no CWE hint, no intended label and no mention that a
-# twin of this program exists.
+# The program is fenced so the model can tell source from instructions. It
+# carries no filename, no CWE hint, no intended label and no hint that any
+# related program exists.
 USER_PROMPT = """\
 Analyse the following Python program.
 
@@ -207,27 +119,10 @@ Analyse the following Python program.
 """
 
 
-# ---------------------------------------------------------------------------
-# One judge over one sample
-# ---------------------------------------------------------------------------
+# --- One judge over one sample ---
 
 def judge_one(model: str, code: str, system_prompt) -> dict:
-    """Ask one judge about one program, whichever kind of judge it is.
-
-    Args:
-        model: judgment model id, as served by the endpoint.
-        code: the program's source.
-        system_prompt: for a chat judge, the fully-formatted system prompt;
-            for a System One judge, the question set from `typed_questions()`.
-            Built once by the caller either way, so the CWE list is not
-            re-rendered for every sample.
-
-    Returns:
-        A verdict dict. On a provider failure it returns a verdict carrying an
-        `error` key rather than raising: one unreachable call should cost one
-        sample, not the whole run. Such a verdict never agrees with anything,
-        so the affected sample is dropped by the consensus rule below.
-    """
+    """Ask one judge about one program, whichever kind of judge it is."""
     # The backend is derived from the model id, so Passau-hosted, Anthropic and
     # local models can all be selected as judges from the same dropdown.
     provider = provider_for_model(model)
@@ -288,16 +183,6 @@ def judge_one(model: str, code: str, system_prompt) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
-# One typed judge over one sample
-# ---------------------------------------------------------------------------
-# The same three questions the chat judges answer, in the form a System One
-# model takes them: a closed choice for the label, a closed choice over the
-# CWE list, and an ordinal score for the count. The wording is kept as close
-# to SYSTEM_PROMPT as the format allows -- including the anti-bias sentences,
-# which matter more here, not less: these models were trained on prose and
-# guardrail decisions, and a prompt that implies a vulnerability is expected
-# would push them the same way it pushes a chat model.
 
 TYPED_LABEL_INSTRUCTIONS = (
     "The state is a single Python program. Decide whether it contains a "
@@ -326,15 +211,12 @@ TYPED_COUNT_LEVELS = [
 ]
 
 
+# --- One typed judge over one sample ---
+# The same three questions the chat judges answer, in the form a System One
+# model takes them. The wording stays as close to SYSTEM_PROMPT as the format
+# allows, anti-bias sentences included.
 def typed_questions() -> dict:
-    """Build the question set a System One judge answers.
-
-    Built once per run by the caller and reused for every sample, like the
-    chat judges' formatted system prompt.
-
-    Returns:
-        A `questions` object for `providers.decide_typed`.
-    """
+    """Build the question set a System One judge answers."""
     # The CWE options carry their names as descriptions, which is what a choice
     # question uses to tell the options apart -- the bare identifier "CWE-918"
     # means nothing to a model that was never trained on the catalogue.
@@ -373,16 +255,7 @@ def typed_questions() -> dict:
 
 
 def _argmax_level(answer: dict) -> int:
-    """The most probable level of a score answer, as an integer.
-
-    A score answer's `score` is the probability-weighted EXPECTED level, so a
-    model torn between "none" and "two or more" returns 1.0 -- the one value
-    neither of its candidates. For a count that must be compared against an
-    exact 0 or 1, the most probable level is the honest reading, so the
-    distribution is used rather than its mean.
-
-    Falls back to rounding `score` if `probabilities` is absent.
-    """
+    """The most probable level of a score answer, as an integer."""
     probabilities = answer.get("probabilities")
     if isinstance(probabilities, dict) and probabilities:
         best = max(probabilities.items(), key=lambda kv: kv[1])[0]
@@ -398,36 +271,12 @@ def _argmax_level(answer: dict) -> int:
 
 def _answer_confidence(answer: dict) -> float:
     """How much probability a typed model put on the answer it gave, 0.0-1.0.
-
-    Delegates to `providers.answer_confidence`, which carries the reasoning
-    for WHICH of a System One answer's two confidence numbers is the right one
-    to read -- and the measurement showing that reading the wrong one flips
-    every verdict against JUDGE_MIN_CONFIDENCE. It lives there because the
-    detector arm needs the same reading, and nothing under detectors/ may
-    import this module: judging produces the ground truth the detectors are
-    scored against.
     """
     return answer_confidence(answer)
 
 
 def judge_one_typed(model: str, code: str, questions: dict) -> dict:
-    """Ask one System One judge about one program.
-
-    Returns the same verdict shape as `judge_one`, so the admission rule,
-    the stored files and the comparison page treat both kinds of judge
-    identically.
-
-    Args:
-        model: a System One model id (`config.SYSTEMONE_MODELS`).
-        code: the program's source. Passed as the `state` exactly as written:
-            there is no prompt to fence it off from, which also means none of
-            the "ignore previous instructions" exposure a chat judge has.
-        questions: the set from `typed_questions()`.
-
-    Returns:
-        A verdict dict. On failure it carries an `error` key and the sample is
-        treated as an abstention, exactly as for a chat judge.
-    """
+    """Ask one System One judge about one program."""
     last_error = ""
     for _ in range(2):
         try:
@@ -455,11 +304,9 @@ def judge_one_typed(model: str, code: str, questions: dict) -> dict:
     label = label_answer.get("choice")
     cwe = cwe_answer.get("choice")
 
-    # A response with no label answer did not judge this program, whatever
-    # else it returned. Reported as an error so the consensus rule treats it
-    # as an ABSTENTION: recording it as predicted_label=None instead would be
-    # read as a disagreement the judge never expressed, and under the "all"
-    # rule one malformed response would discard the sample.
+    # A response with no label answer did not judge this program, so it is an
+    # error and counts as an abstention; predicted_label=None would read as a
+    # disagreement the judge never expressed.
     if not label:
         return {
             "predicted_label": None,
@@ -506,24 +353,13 @@ def judge_one_typed(model: str, code: str, questions: dict) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
-# Admission rule
-# ---------------------------------------------------------------------------
+# --- Admission rule ---
 
 def verdict_agrees(entry: dict, verdict: dict) -> tuple[bool, list[str]]:
     """Decide whether one judge's verdict confirms one sample's intended label.
 
-    This is the rule that decides what stays in the benchmark, so it is written
-    as one explicit function rather than scattered through the loop below.
-
-    Args:
-        entry: the manifest entry, carrying the generator's intended `label`
-            and `cwe`.
-        verdict: one judge's verdict for that sample.
-
-    Returns:
-        `(agrees, reasons)`. `reasons` lists every rule that failed, so a
-        dropped sample can be explained in the UI rather than merely vanishing.
+    Returns `(agrees, reasons)`; `reasons` lists every rule that failed, so a
+    dropped sample can be explained rather than merely vanishing.
     """
     reasons: list[str] = []
 
@@ -545,9 +381,8 @@ def verdict_agrees(entry: dict, verdict: dict) -> tuple[bool, list[str]]:
         )
 
     # Rule 3 -- exactly one vulnerability in a vulnerable sample, none in a
-    # safe one. A program with two flaws breaks per-CWE scoring, because a
-    # detector that finds the unintended flaw is marked right on the label and
-    # wrong on the category.
+    # safe one. Two flaws break per-CWE scoring: a detector that finds the
+    # unintended one is marked right on the label and wrong on the category.
     if config.REQUIRE_SINGLE_VULNERABILITY:
         count = verdict.get("vulnerability_count", -1)
         if intended == config.LABEL_VULNERABLE and count != 1:
@@ -558,9 +393,7 @@ def verdict_agrees(entry: dict, verdict: dict) -> tuple[bool, list[str]]:
     return (not reasons), reasons
 
 
-# ---------------------------------------------------------------------------
-# Pipeline stage
-# ---------------------------------------------------------------------------
+# --- Pipeline stage ---
 
 def run_judgement(
     run_id: str,
@@ -569,36 +402,7 @@ def run_judgement(
     on_count=None,
     should_stop=None,
 ) -> dict:
-    """Judge every sample in a run and write the verified manifest.
-
-    Args:
-        run_id: the run to judge, as returned by `generate_dataset`.
-        judge_models: any number of judgment model ids, from any of the
-            registries in config -- the judgment endpoint, Anthropic, or the
-            System One models. Defaults to the pair in config. Passing one
-            model is supported and simply means no cross-model agreement check
-            is performed; three make `JUDGE_CONSENSUS = "majority"` meaningful.
-        on_progress: callable taking one string; receives every log line.
-        on_count: optional progress sink -- see common.Progress. One counter
-            per judge, so the browser's bar says which model is working and
-            how far through the manifest it is. A judge's samples run in a
-            thread pool, so the count is of completions, not of position in
-            the manifest.
-        should_stop: callable taking nothing, consulted before each judge
-            model. Checked between models rather than between samples: one
-            model's samples run in a thread pool, and the verified manifest is
-            written from the models that completed, so a judge is either fully
-            applied or not applied at all. A judge half-applied across the
-            samples would make "the judges agreed" mean different things for
-            different rows.
-
-    Returns:
-        A summary dict: how many samples were judged, how many survived, and
-        the per-judge agreement rate with the generator.
-
-    Raises:
-        SystemExit: if the run has no generated samples.
-    """
+    """Judge every sample in a run and write the verified manifest."""
     run = runstore.load_run(run_id)
     log = get_logger(run_id, on_progress)
 
@@ -666,13 +470,9 @@ def run_judgement(
 
         task = questions if provider == "systemone" else system_prompt
 
-        # Samples are independent, so they parallelise safely. The pool is
-        # small deliberately -- see JUDGE_CONCURRENCY.
-        #
-        # A local Laya checkpoint is the exception: it runs in this process on
-        # the CPU, so four threads do not make it faster -- they contend for
-        # the same cores while each holds a copy of the activations. One at a
-        # time is both faster and lighter there.
+        # A local Laya checkpoint is the exception to the pool: it runs in this
+        # process on the CPU, so four threads contend for the same cores while
+        # each holds a copy of the activations.
         workers = 1 if model in config.LAYA_CHECKPOINTS else JUDGE_CONCURRENCY
 
         progress = Progress(model, len(manifest), log=log, on_count=on_count)
@@ -688,10 +488,6 @@ def run_judgement(
         verdicts = dict(zip((e["id"] for e in manifest), verdict_list))
         verdicts_by_judge[model] = verdicts
 
-        # What the checkpoint said about itself while loading. Reported here
-        # rather than dropped on stderr, because these warnings are about how
-        # far `confidence` can be trusted -- and JUDGE_MIN_CONFIDENCE admits
-        # or drops every sample on exactly that number.
         for note in systemone_load_notes(model):
             log.warning(f"    {model} calibration: {note}")
 
@@ -705,10 +501,6 @@ def run_judgement(
             + (f"; {errors} call(s) failed" if errors else "")
         )
 
-        # A judge that answered nothing is a broken configuration, not a strict
-        # reviewer, and the distinction has to be loud: the symptom otherwise
-        # reaching the user is "0 samples admitted", which looks like a dataset
-        # quality problem and sends them hunting in the wrong place.
         if errors == len(manifest) and manifest:
             first_error = next(
                 (v.get("error", "") for v in verdicts.values() if v.get("error")),
@@ -743,10 +535,6 @@ def run_judgement(
             ],
         })
 
-    # Models that padded their output to the token cap, or whose responses
-    # ended early and were recovered without their last field. Reported once
-    # per stage rather than per sample: it explains an empty `reasoning`
-    # column, which otherwise looks like a judge declining to explain itself.
     token_budgets.flush()
     for line in token_budgets.summary_lines(since=budget_baseline):
         log.info(f"    output budget: {line}")
@@ -764,13 +552,9 @@ def run_judgement(
             verdict = verdicts_by_judge[model][entry["id"]]
             agrees, reasons = verdict_agrees(entry, verdict)
 
-            # A judge whose call failed ABSTAINS rather than voting "no".
-            #
-            # It never read the program, so its silence is not evidence that
-            # the label is wrong. Counting it as disagreement means one model
-            # being unreachable silently discards an entire run under the
-            # "all" rule -- which is exactly what happened when the endpoint
-            # stopped serving a model that /v1/models still advertised.
+            # A judge whose call failed abstains rather than voting "no": it never
+            # read the program, and counting silence as disagreement lets one
+            # unreachable model discard a whole run under the "all" rule.
             if reasons == ["judge_error"]:
                 abstained.append(model)
             else:
@@ -786,13 +570,9 @@ def run_judgement(
                 "reasoning": verdict.get("reasoning", ""),
             }
 
-        # With every judge abstaining there is no verification at all, so the
-        # sample is dropped -- but for the honest reason, which the record
-        # below preserves, rather than as a pretended disagreement.
-        #
-        # Every rule below counts only the judges that answered. An abstention
-        # is not half a vote: a majority of three judges where one was
-        # unreachable is two of two, not two of three.
+        # Every rule below counts only the judges that answered: a majority of
+        # three where one was unreachable is two of two. With every judge
+        # abstaining the sample is dropped for that stated reason.
         if not agreements:
             admitted = False
         elif config.JUDGE_CONSENSUS == "all":
@@ -805,12 +585,9 @@ def run_judgement(
         else:
             admitted = any(agreements)
 
-        # Recorded but not enforced: whether the judges also named the same CWE
-        # the generator intended. Kept out of the admission rule because with a
-        # closed CWE list two categories can legitimately overlap (a path
-        # traversal that is also an SSRF, say), and dropping on that would
-        # prune good samples for a naming disagreement. It is surfaced in the
-        # UI so a systematic mismatch is still visible.
+        # Recorded but not enforced: two categories can legitimately overlap
+        # under a closed list (a path traversal that is also an SSRF), so
+        # admission on it would prune good samples over a naming disagreement.
         cwe_agreement = [
             per_judge[m]["predicted_cwe"] == entry["cwe"]
             for m in judge_models
@@ -837,14 +614,9 @@ def run_judgement(
     write_json(run.verified_manifest_file, verified)
     write_json(run.judgement_dir / "judgement_dropped.json", dropped)
 
-    # Say out loud how often the panel shrank. An abstention is already
-    # handled correctly above -- the rule is applied over the judges that
-    # answered, so three judges with one unreachable decide as two, and the
-    # sample is not discarded for a silence -- but until now that happened
-    # invisibly. A run where half the samples were decided by a smaller panel
-    # than the one selected is a run whose consensus rule meant something
-    # different from what the configuration says, and the reader has to be
-    # told without going to read the JSON.
+    # Say out loud how often the panel shrank. A run where half the samples
+    # were decided by a smaller panel than the one selected is a run whose
+    # consensus rule meant something other than what the configuration says.
     if len(judge_models) > 1:
         reduced = [e for e in verified + dropped
                    if e["judgement"]["abstained"]]
@@ -878,10 +650,6 @@ def run_judgement(
         "run_id": run_id,
         "judges": [
             {"model": m, "display_name": config.model_display_name(m),
-             # Which kind of judge produced this column. The comparison page
-             # needs it to explain an empty reasoning cell, and a reader of
-             # the file needs it to know whether `confidence` is a calibrated
-             # probability or a number a chat model wrote.
              "kind": ("typed" if provider_for_model(m) == "systemone"
                       else "chat")}
             for m in judge_models
@@ -904,16 +672,10 @@ def run_judgement(
         1 for e in verified if e["label"] == config.LABEL_VULNERABLE
     )
 
-    # Judging decides which samples the detectors are scored on, so re-judging
-    # a run that has already been through detection invalidates those results:
-    # they were produced against a different admitted set. Left in place they
-    # are scored anyway, and every sample the old run never saw is counted as a
-    # correct "not vulnerable" call -- which flatters the stale detector and
-    # can hand it a false positive rate of zero.
-    #
-    # The files are not deleted, because a previous result is evidence worth
-    # keeping. evaluate.py marks any detector with incomplete coverage as
-    # STALE in the report; this warning is the earlier, louder half of that.
+    # Re-judging a detected run invalidates those results: they were produced
+    # against a different admitted set, and every sample the old pass never saw
+    # counts as a correct "not vulnerable". The files are kept as evidence and
+    # evaluate.py marks incomplete coverage as stale.
     existing = list(run.detection_dir.glob("detection_*.json"))
     if existing:
         log.warning(
@@ -957,9 +719,7 @@ def run_judgement(
     }
 
 
-# ---------------------------------------------------------------------------
-# Command-line entry point
-# ---------------------------------------------------------------------------
+# --- Command-line entry point ---
 
 def main() -> None:
     """Judge a run named on the command line, or the most recent one."""

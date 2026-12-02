@@ -42,11 +42,6 @@
       mean.
     </li>
     <li>
-      <strong>FPR</strong> &mdash; the false-alarm rate on the safe samples. A
-      detector that flags everything scores well on recall and is useless in
-      practice; this is the column that exposes it.
-    </li>
-    <li>
       <strong>MCC</strong> &mdash; a correlation over the whole confusion
       matrix, &minus;1 to +1 with 0 meaning chance. Unlike accuracy it cannot
       be inflated by always answering with the majority class, which matters
@@ -60,7 +55,7 @@
   </ul>
   <p class="hint">
     There is deliberately no combined score. An earlier version ranked tools
-    by a weighted sum of F1, (1&nbsp;&minus;&nbsp;FPR) and CWE accuracy; it was
+    by a weighted sum of F1, precision and CWE accuracy; it was
     removed because collapsing three different questions into one number hid
     which of them a tool actually failed, and the weights silently decided the
     ordering. Tables are sorted by F1 so they are stable and readable, but that
@@ -114,8 +109,8 @@ async function loadComparison() {
     for (const row of run.ranking) {
       if (!totals.has(row.name)) {
         totals.set(row.name, {
-          name: row.name, arm: row.arm, runs: 0,
-          accuracy: 0, precision: 0, recall: 0, f1: 0, mcc: 0, fpr: 0, cwe: 0,
+          name: row.name, toolset: row.toolset, runs: 0,
+          accuracy: 0, precision: 0, recall: 0, f1: 0, mcc: 0, cwe: 0,
         });
       }
       const entry = totals.get(row.name);
@@ -125,7 +120,6 @@ async function loadComparison() {
       entry.recall += row.recall;
       entry.f1 += row.f1;
       entry.mcc += row.mcc;
-      entry.fpr += row.fpr;
       entry.cwe += row.cwe_accuracy;
     }
   }
@@ -138,22 +132,21 @@ async function loadComparison() {
       recall: entry.recall / entry.runs,
       f1: entry.f1 / entry.runs,
       mcc: entry.mcc / entry.runs,
-      fpr: entry.fpr / entry.runs,
       cwe: entry.cwe / entry.runs,
     }))
     .sort((a, b) => b.f1 - a.f1);
 
   buildTable(
     document.getElementById('aggregate-table'),
-    ['Detector', 'Arm', 'Runs', 'Mean accuracy', 'Mean precision',
-     'Mean recall', 'Mean F1', 'Mean FPR', 'Mean MCC', 'Mean CWE id.'],
+    ['Detector', 'Toolset', 'Runs', 'Mean accuracy', 'Mean precision',
+     'Mean recall', 'Mean F1', 'Mean MCC', 'Mean CWE id.'],
     aggregated.map((entry) => [
       {text: entry.name, className: 'strong'},
-      entry.arm,
+      toolsetLabel(entry.toolset),
       entry.runs,
       fmt(entry.accuracy), fmt(entry.precision), fmt(entry.recall),
       {text: fmt(entry.f1), className: 'strong'},
-      fmt(entry.fpr), fmt(entry.mcc), fmt(entry.cwe),
+      fmt(entry.mcc), fmt(entry.cwe),
     ]),
   );
 
@@ -180,15 +173,15 @@ async function loadComparison() {
     wrap.append(table);
     block.append(wrap);
     buildTable(table,
-      ['Detector', 'Arm', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
-       'Recall', 'F1', 'FPR', 'MCC', 'CWE id.'],
+      ['Detector', 'Toolset', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
+       'Recall', 'F1', 'MCC', 'CWE id.'],
       run.ranking.map((row) => [
         {text: row.name, className: 'strong'},
-        row.arm,
+        toolsetLabel(row.toolset),
         row.tp, row.fp, row.fn, row.tn,
         fmt(row.accuracy), fmt(row.precision), fmt(row.recall),
         {text: fmt(row.f1), className: 'strong'},
-        fmt(row.fpr), fmt(row.mcc), fmt(row.cwe_accuracy),
+        fmt(row.mcc), fmt(row.cwe_accuracy),
       ]));
 
     container.append(block);

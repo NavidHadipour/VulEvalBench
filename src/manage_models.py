@@ -1,59 +1,8 @@
 """Add, remove, hide or list models, per installation.
 
-The framework ships the models this thesis was measured with. It does not ship
-anyone else's endpoint or keys, so every installation needs its own list. This
-is the command-line face of `model_registry`; the web interface has the same
-thing on its /models page, and both write the same gitignored
-`models.local.json`.
-
-Nothing here edits config.py. A shipped model is never deleted -- `remove`
-hides it -- so an old run's `config_snapshot` still resolves and a published
-number stays explicable.
-
-Usage:
-    python src/manage_models.py list
-    python src/manage_models.py list --role judge
-
-    # a chat model on the university endpoint, usable as judge and detector
-    python src/manage_models.py add --id qwen3-32b --name "Qwen3 32B" \\
-        --provider passau --roles judge,llm_detector
-
-    # an aggregator model whose id is namespaced, with a budget of its own.
-    # The id stays filename-safe; --api-model is what goes on the wire.
-    python src/manage_models.py add --id llama4-scout --name "Llama 4 Scout" \
-        --provider nvidia --roles judge \
-        --api-model meta/llama-4-scout-17b-16e-instruct --max-tokens 4000
-
-    # a local Ollama tag for writing the benchmark pairs
-    python src/manage_models.py add --id "codellama:13b" \\
-        --name "CodeLlama 13B" --provider ollama --roles generator
-
-    # a pretrained word2vec + recurrent family under models/
-    python src/manage_models.py add --id mylstm --name "My LSTM" --roles ml \\
-        --directory my-lstm --word2vec word2vec_withString10-100-200.model \\
-        --dimensions 200
-
-    python src/manage_models.py remove --id qwen3-32b
-    python src/manage_models.py disable --id claude-haiku-4-5
-    python src/manage_models.py enable --id claude-haiku-4-5
-
-Credentials live in one file, api-keys.txt, and are managed with the same
-script -- or on the Models page, which is the better route because a value
-typed here lands in the shell history:
-
-    python src/manage_models.py keys
-    python src/manage_models.py keys --set anthropic.key --value sk-ant-...
-    python src/manage_models.py keys --set openrouter.url \
-        --value https://openrouter.ai/api
-    python src/manage_models.py keys --delete openrouter
-    python src/manage_models.py keys --import
-
-What each model's output actually looks like is measured at run time rather
-than configured -- which models pad their responses to the token cap, and how
-long their useful answers are. See src/token_budgets.py:
-
-    python src/manage_models.py budgets
-    python src/manage_models.py budgets --reset gemma4-31b-it
+The command-line face of model_registry.py: the framework ships the models this
+thesis was measured with and no one else's endpoints or keys, so every
+installation edits its own overlay. Writes models.local.json, never config.py.
 """
 
 from __future__ import annotations
@@ -147,16 +96,7 @@ def _do_add(args: list[str]) -> int:
 
 
 def _do_budgets(args: list[str]) -> int:
-    """`budgets` -- inspect or clear what the padding guard has learned.
-
-        budgets                     show every model's measured output shape
-        budgets --reset             forget everything
-        budgets --reset <model>     forget one model
-
-    Resetting matters when a model is upgraded behind the same id: the old
-    evidence would otherwise keep a budget capped for a model that no longer
-    pads, or keep reduction disabled for one that now does.
-    """
+    """`budgets` -- inspect or clear what the padding guard has learned."""
     import token_budgets
 
     if "--reset" in args:
@@ -195,18 +135,7 @@ def _do_budgets(args: list[str]) -> int:
 
 
 def _do_keys(args: list[str]) -> int:
-    """`keys` -- inspect and edit the unified credential store.
-
-    The same operations the Models page offers, for a headless install:
-
-        keys                                   list, masked
-        keys --set <name>.<field> --value <v>  add or replace
-        keys --delete <name>[.<field>]         remove
-        keys --import                          fold in the legacy files
-
-    A value is taken from the command line, so on a shared machine it lands
-    in the shell history. The page is the better route where there is one.
-    """
+    """`keys` -- inspect and edit the unified credential store."""
     if "--import" in args:
         for line in common.import_legacy_keys():
             print(line)

@@ -1,92 +1,52 @@
-# VulEvalBench dependencies.
-#
-# Pinned to minimum versions rather than exact ones: this is a research tool
-# that should keep working as its dependencies move, and an exact pin would
-# force a lockstep upgrade of the whole set for one security patch.
-#
-# Install with:
-#     pip install -r requirements.txt
+# VulEvalBench dependencies. Install with: pip install -r requirements.txt
+# Minimum versions rather than exact pins, so one security patch does not force
+# a lockstep upgrade of the whole set.
 
-# --- pipeline core ---------------------------------------------------------
+# --- pipeline core ---
 requests>=2.31           # HTTP client for Ollama and the OpenAI-compatible API
 pydantic>=2.0            # schema types used by the pipeline stages
 pyflakes>=3.0            # undefined-name detection in generated samples
-#
-# pyflakes is used by generate.py, not as a detector. Generated code that parses
-# but cannot run (a call to an unimported module, say) would otherwise reach the
-# judges, be correctly rejected, and cost two judgment calls to discover what a
-# static check finds for free.
+# pyflakes runs in generate.py, not as a detector: it catches code that parses
+# but cannot run before the sample costs any judgment calls.
 
-# --- web interface ---------------------------------------------------------
+# --- web interface ---
 flask>=3.0               # routing and templating
 waitress>=3.0            # production WSGI server used in the container
 
-# --- detector arm 1: static analysis --------------------------------------
+# --- detector toolset 1: static analysis ---
 bandit>=1.7              # AST pattern matching; reports a CWE per finding
-ruff>=0.5                # Rust reimplementation of Bandit's flake8-bandit rules
 semgrep>=1.173           # pattern matching PLUS taint analysis
-#
-# All three run side by side. Ruff is deliberately the least independent: it
-# shares Bandit's ruleset, so where the two disagree the rule cannot be the
-# explanation -- which separates a rule's limits from a tool's.
-#
-# The semgrep floor is deliberate rather than cautious. Releases before ~1.173
-# had no Windows distribution at all: `pip install semgrep` succeeded and
-# installed no runnable binary, which is why an earlier draft ran Ruff in its
-# place. 1.173 ships a working semgrep.exe, so all three now run together
-# rather than one substituting for another.
+# The semgrep floor is a hard requirement, not caution: releases before ~1.173
+# install no runnable binary on Windows.
 #
 # Semgrep fetches its ruleset (p/python) from semgrep.dev on first use and
-# caches it afterwards, so the first run on a machine needs network access.
+# caches it, so the first run on a machine needs network access.
 
-# --- detector arm 2: machine learning -------------------------------------
-# The arm holds FOUR detectors in two families, on two different protocols:
-#
-#   pretrained, frozen   ml_farasat (BiLSTM, Passau) and ml_vudenc (LSTM,
-#                        VUDENC). Published weights, asked exactly as Bandit
-#                        is -- tensorflow-cpu and tf-keras run these.
-#   trained per run      ml_tfidf and ml_embedding, fitted on the run's own
-#                        samples and predicted out of fold -- scikit-learn
-#                        runs these.
-#
-# tensorflow-cpu, not tensorflow: the GPU build buys nothing for inference on
-# seven small recurrent nets and costs a much larger download. tf-keras is the
-# maintained Keras 2 API -- Keras 3 cannot read these 2020-era .h5 files.
-#
-# The pretrained weights are NOT installed by pip. Fetch them once with:
-#     python src/fetch_models.py
+# --- detector toolset 2: machine learning ---
 tensorflow-cpu>=2.16     # inference runtime for the pretrained models
 tf-keras>=2.16           # Keras 2 API; Keras 3 cannot load the published .h5
 numpy>=1.26              # array handling for the embedding lookup
 scikit-learn>=1.4        # TF-IDF, logistic regression, stratified CV
+# tensorflow-cpu rather than tensorflow: the GPU build buys nothing for
+# inference on seven small recurrent nets and costs a much larger download.
 #
-# VUDENC's TRAINING DATA is a separate, optional download and needs no package
-# beyond the standard library:
-#     python src/fetch_vudenc_dataset.py   # ~50 MB of security-fix commits
-#     python src/ingest_vudenc.py          # build a real-world paired run
-# It goes into datasets/, which .gitignore excludes -- it is third-party data.
+# The pretrained weights are not installed by pip:
+#     python src/fetch_models.py
 
-# --- optional: Laya, the local typed model --------------------------------
-# Needed only to select Laya, in either role -- it can be picked as a judge or
-# as a detector in the LLM arm, though not both on one run. It is a 0.4B
-# System One model: an
-# encoder that answers typed questions with calibrated probabilities instead
-# of generating text. It runs locally, so this pulls in torch and transformers
-# (~3 GB installed) and the checkpoint itself is fetched from Hugging Face on
-# first use. The pipeline runs fine without it, and the judge dropdown shows
-# the model disabled with the reason.
-#
-# The other System One judge, Jev, is hosted by TypeSafe and needs no package
-# at all -- only a key in api-key-typesafe.txt.
+# --- optional: Laya, the local typed model ---
+# Needed only to select Laya as a judge or as an LLM detector. It is a 0.4B
+# System One encoder that answers typed questions with calibrated
+# probabilities, runs locally, and pulls in torch and transformers (~3 GB
+# installed); the checkpoint itself is fetched on first use. Left commented out
+# because most runs do not need it, and the UI shows the reason when it is
+# unavailable.
 #
 #     pip install laya
-#
-# Left commented out because it is by far the largest dependency here and
-# most runs do not need it.
 # laya>=0.4.12
+#
+# Jev, the hosted typed judge, needs no package -- only a key.
 
-# --- optional: Anthropic models -------------------------------------------
-# Needed only if an Anthropic key is supplied in api-key-llm.txt. With one,
-# Claude models can be selected as judges or as LLM detectors alongside the
-# Passau-hosted models. The pipeline runs fine without it.
+# --- optional: Anthropic models ---
+# Needed only if an Anthropic key is supplied; without one the pipeline runs
+# unchanged and those models show as unavailable.
 anthropic>=0.70

@@ -1,50 +1,8 @@
 """Web interface for VulEvalBench.
 
-A thin Flask layer over the pipeline modules in `src/`. It contains NO
-benchmark logic of its own: generation, judging, detection and scoring are all
-imported, so the browser and the command line run byte-for-byte the same code
-and cannot produce different numbers.
-
-PAGE STRUCTURE
-    Every page shares one left-hand sidebar (templates/base.html) holding the
-    navigation and, on the run page, the whole configuration panel. The main
-    area is then free for output -- logs, tables and source code -- which is
-    what actually needs the width.
-
-        /                run configuration and live progress
-        /runs            every previous run, newest first
-        /runs/<run_id>   one run: samples, judgements, results
-        /tools           the detector catalogue, grouped by arm
-        /compare         cross-run comparison of tool performance
-
-WHY A BACKGROUND THREAD
-    A full pipeline makes one local generation call per pair, then two judgment
-    calls per sample, then a detection pass per tool. That is minutes, not
-    seconds. Doing it inside the HTTP request would leave the browser on a
-    blank page and hit proxy and browser timeouts. Instead POST /api/run starts
-    a worker thread and returns immediately; the page polls /api/status and
-    streams the log as it arrives.
-
-STATE MODEL
-    Job state is a single module-level dict guarded by a lock. That is
-    deliberate, and it carries a deployment constraint: the server must run as
-    ONE process (see the waitress command in the Dockerfile). With multiple
-    worker processes each would hold a different copy of this dict and the
-    status endpoint would answer from whichever one the request landed on. A
-    queue such as Redis would be the answer at real scale; for a single-user
-    research tool it would be pure overhead.
-
-SCOPE AND SECURITY
-    This is a local research tool. There is no authentication, no CSRF
-    protection and no multi-user isolation, and it must not be exposed to an
-    untrusted network. Inside the container it binds 0.0.0.0 because that is
-    the only way Docker can forward a port to it -- the safety boundary is the
-    published port mapping in docker-compose.yml (127.0.0.1:8000), not the bind
-    address.
-
-Run with:
-    python web/app.py            # local development
-    docker compose up            # containerised (see Dockerfile)
+A thin Flask layer over the pipeline modules in src/, holding no benchmark
+logic of its own: the browser and the command line run the same code. Stages
+run on one background worker thread, and the app binds to 127.0.0.1 only.
 """
 
 from __future__ import annotations
@@ -57,9 +15,8 @@ from pathlib import Path
 
 from flask import Flask, abort, jsonify, render_template, request
 
-# The pipeline modules live in src/, which is not a package and is not on the
-# import path when this file runs directly. Adding it here keeps src/ free of
-# packaging boilerplate the command-line scripts do not need.
+# src/ is not a package and is not on the import path when this file runs
+# directly; adding it here keeps packaging boilerplate out of src/.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
@@ -70,7 +27,8 @@ import model_registry                                      # noqa: E402
 import runstore                                            # noqa: E402
 from common import credential_status, read_json            # noqa: E402
 from detect import DEFAULT_TOOLS, available_tools, run_detection          # noqa: E402
-from detectors import ARM_NAMES, DETECTOR_REGISTRY, detectors_by_arm  # noqa: E402
+from detectors import (DETECTOR_REGISTRY, TOOLSET_NAMES,  # noqa: E402
+                       detectors_by_toolset)
 from evaluate import build_report, evaluate_run            # noqa: E402
 from generate import generate_dataset                      # noqa: E402
 from ingest import ingest
@@ -85,15 +43,8 @@ from providers import (  # noqa: E402
 
 app = Flask(__name__)
 
-# Bounds on the run size. The upper bound is a guard rail, not a technical
-# limit, and the command line has no cap at all.
-#
-# A request above it is REFUSED, naming the limit and the number asked for.
-# It used to be clamped silently -- `min(MAX_PAIRS, pairs)` -- so asking for
-# 1000 started a 50-request run that looked, in the log and in the metadata,
-# exactly like a 50-request run that had been asked for. Quietly substituting
-# a different number is worse than refusing: the run that comes back is not
-# the run that was requested, and nothing says so.
+# Guard rail rather than a technical limit; the command line has no cap. A
+# request above it is refused rather than clamped.
 MIN_PAIRS = 1
 MAX_PAIRS = 1000
 
@@ -101,28 +52,16 @@ MAX_PAIRS = 1000
 # file costs one embedding call and one LLM call per LLM detector.
 MAX_INGEST_FILES = 100
 
-# Cap on judges per run. Three is where the consensus rule stops changing
-# meaning: one judge is no agreement check, two make "all" and "majority"
-# identical, three make them differ, and a fourth only reintroduces ties.
-# Enforced in the browser and again here, because the browser's copy is a
-# convenience and this one is the rule.
+# Three is where the consensus rule stops changing meaning: one judge is no
+# agreement check, two make "all" and "majority" identical, and a fourth only
+# reintroduces ties. Enforced here too; the browser's copy is a convenience.
 MAX_JUDGES = 3
 
 
-# ---------------------------------------------------------------------------
-# Job state
-# ---------------------------------------------------------------------------
-# `state` drives the UI:
-#   idle        nothing has run yet in this process
-#   generating  stage 1
-#   judging     stage 2
-#   selecting   stage 2b -- PAUSED, waiting for the user to pick samples
-#   balancing   stage 2c -- optional; always reports, drops only if asked
-#   detecting   stage 3
-#   evaluating  stage 4
-#   done        finished; results ready
-#   error       failed; `error` holds the message
 
+# --- Job state ---
+# `state` drives the UI: idle, generating, judging, selecting (stage 2b,
+# PAUSED), balancing (2c), detecting, evaluating, done, error.
 JOB: dict = {
     "state": "idle",
     "log": [],
@@ -139,31 +78,10 @@ JOB: dict = {
     "progress": None,
 }
 
-# MANUAL SAMPLE SELECTION.
-#   When the user asks to review the dataset, the worker stops after stage 1
-#   and waits here while the browser shows the generated samples. The handshake
-#   is one Event and one result slot:
-#
-#       worker                          request thread
-#       ------                          --------------
-#       SELECTION_READY.clear()
-#       state -> "selecting"
-#       SELECTION_READY.wait(timeout) ..
-#                                       POST /api/selection
-#                                       SELECTION["kept"] = [...]
-#                                       SELECTION["balance_*"] = bool
-#                                       SELECTION_READY.set()
-#       reads SELECTION, continues
-#
-#   The balancing choice (stage 2c) travels on the same POST rather than with
-#   the run configuration, because it is a decision about the set the reviewer
-#   has just settled on: how many samples it would cost cannot be known before
-#   the review, and a choice made beforehand would be made blind.
-#
-#   The timeout is what keeps a closed browser tab from pinning the worker
-#   thread for the life of the process. One job runs at a time, so a thread
-#   stuck here would block every later run with "a run is already in progress"
-#   and the only cure would be restarting the server.
+# Manual sample selection. The worker stops after judging and waits on
+# SELECTION_READY; POST /api/selection fills SELECTION and sets the event. The
+# balancing choice travels on the same POST, because its cost is not knowable
+# before the review. The timeout keeps a closed tab from pinning the worker.
 SELECTION_TIMEOUT_SECONDS = 30 * 60
 
 SELECTION_READY = threading.Event()
@@ -172,26 +90,13 @@ SELECTION: dict = {
     "balance_labels": False, "balance_classes": False,
 }
 
-# STOPPING A RUNNING JOB.
-#   Cooperative, not forced. The worker thread cannot be killed safely -- it
-#   holds open files and half-written manifests -- so stopping is a flag the
-#   stages themselves consult, and each one stops at the next point where the
-#   run is in a consistent state:
-#
-#     generating  -- after the request in flight; what was generated is kept,
-#                    written and usable as a smaller dataset
-#     judging     -- after the judge model in flight finishes its samples
-#     detecting   -- after the detector in flight finishes
-#     selecting   -- at once, through the existing selection cancel path
-#
-#   So the button is not instant, and the log says what it is waiting for.
-#   The alternative -- abandoning the thread mid-write -- would leave a run
-#   directory that later stages read as valid.
+# Stopping is cooperative: the worker holds open files and half-written
+# manifests, so each stage consults this flag and stops at its next consistent
+# point. See docs/operations.md.
 STOP_REQUESTED = threading.Event()
 
-# Guards every read and write of JOB. The worker and the request threads touch
-# it concurrently, and a partially-updated dict served to the browser would
-# show a finished job with a half-written log.
+# Guards every read and write of JOB: a partially-updated dict served to the
+# browser would show a finished job with a half-written log.
 JOB_LOCK = threading.Lock()
 
 
@@ -210,16 +115,7 @@ def _progress_for_client(info: dict | None) -> dict | None:
 
 
 def set_progress(info: dict | None) -> None:
-    """Record how far the stage in flight has got, or None to clear it.
-
-    Passed into the stages as `on_count` and called once per sample, so it has
-    to be cheap: it replaces one dict and returns. It deliberately does NOT
-    append to the log -- that is the point of having a second channel. See
-    common.Progress for what is in the dict and why the two are separate.
-
-    A stale figure would be worse than none, so it is cleared on every state
-    change as well as by the counter itself when its unit of work ends.
-    """
+    """Record how far the stage in flight has got, or None to clear it."""
     with JOB_LOCK:
         JOB["progress"] = info
 
@@ -238,11 +134,7 @@ def set_state(state: str, error: str | None = None, run_id: str | None = None) -
 
 
 def job_is_running() -> bool:
-    """True while a pipeline job occupies the worker thread.
-
-    "stopped" is deliberately absent: a stopped job has left the worker, so
-    the next run may start immediately.
-    """
+    """True while a pipeline job occupies the worker thread."""
     return JOB["state"] in (
         "starting", "generating", "selecting", "balancing", "judging",
         "detecting", "evaluating", "ingesting", "perturbing",
@@ -250,38 +142,19 @@ def job_is_running() -> bool:
 
 
 def stop_requested() -> bool:
-    """Whether the user has asked for the running job to stop.
-
-    Passed into the long-running stages as `should_stop`, so they can leave
-    their loops at a safe point instead of being interrupted.
-    """
+    """Whether the user has asked for the running job to stop."""
     return STOP_REQUESTED.is_set()
 
 
-# ---------------------------------------------------------------------------
-# Worker
-# ---------------------------------------------------------------------------
+# --- Worker ---
 
 def await_selection(run_id: str, reviewing: bool = True,
                     balancing: bool = False) -> dict | None:
-    """Pause the pipeline while the user keeps or drops each sample.
-
-    Writes the kept set to the run's selected manifest, which is what the
-    judging stage reads, and records the decision in the run metadata so the
-    dataset can be explained later: "46 of 59" means nothing without knowing
-    whether a human or a judge removed the other 13.
-
-    Returns:
-        `{"kept": [...], "balance_labels": bool, "balance_classes": bool}`,
-        or None if the user cancelled or never answered. The balancing flags
-        are chosen in the same panel and acted on by stage 2c immediately
-        afterwards, on exactly the set this function just wrote.
-    """
+    """Pause the pipeline while the user keeps or drops each sample."""
     run = runstore.load_run(run_id)
     manifest = run.read_generation_manifest()
-    # Counted from the judgement file rather than read_verified_manifest(),
-    # which would return a selection from an EARLIER review of this run and
-    # report the previous decision as though the judges had made it.
+    # From the judgement file, not read_verified_manifest(): that would return
+    # an earlier review's selection and report it as the judges' decision.
     admitted = (len(read_json(run.verified_manifest_file))
                 if run.verified_manifest_file.exists() else None)
 
@@ -330,10 +203,9 @@ def await_selection(run_id: str, reviewing: bool = True,
     if dropped:
         log_line(f"Dropped by hand: {', '.join(dropped)}")
 
-    # Restoring a judge-rejected sample is legitimate -- a judge can be wrong,
-    # and overriding one is the point of reviewing after judging -- but it puts
-    # a label into the dataset that no judge agreed with, so it is recorded
-    # rather than passed over in silence.
+    # Restoring a judge-rejected sample is legitimate -- overriding a judge is
+    # the point of the review -- but it admits a label no judge agreed with, so
+    # it is recorded.
     if run.verified_manifest_file.exists():
         admitted_ids = {e["id"] for e in read_json(run.verified_manifest_file)}
         restored = [e["id"] for e in kept if e["id"] not in admitted_ids]
@@ -349,16 +221,7 @@ def await_selection(run_id: str, reviewing: bool = True,
 
 
 def run_pipeline(options: dict) -> None:
-    """Execute the selected pipeline stages. Runs on a background thread.
-
-    Progress from every stage is routed into the job log through the
-    `on_progress` callback, which is why the browser sees exactly the lines the
-    terminal would print, and why they also land in `logs/<run_id>.log`.
-
-    Args:
-        options: the validated request body -- see `api_run` for the fields and
-            how each is bounded.
-    """
+    """Execute the selected pipeline stages. Runs on a background thread."""
     # Cleared here, not in the endpoint: a stop asked for while the previous
     # job was finishing must not cancel this one before it starts.
     STOP_REQUESTED.clear()
@@ -371,10 +234,8 @@ def run_pipeline(options: dict) -> None:
             set_state("generating")
             log_line("=== Stage 1: generating benchmark ===")
             summary = generate_dataset(
-                # The count in the form is a count of REQUESTS: pairs when
-                # twinned, programs when not. Doubling it either way would
-                # silently generate twice what was asked for on an unpaired
-                # run.
+                # The form's count is a count of REQUESTS: pairs when twinned,
+                # programs when not, so it is doubled only in the first case.
                 n_samples=(options["pairs"] * 2 if options["twins"]
                            else options["pairs"]),
                 seed=options["seed"],
@@ -400,17 +261,16 @@ def run_pipeline(options: dict) -> None:
             )
             run_id = summary["run_id"]
 
-        # `existing` reuses a previous run's samples, which is how a run is
-        # re-analysed with a different tool selection without paying to
-        # regenerate it.
+        # `existing` reuses a previous run's samples: how a run is re-analysed
+        # with a different tool selection without paying to regenerate it.
         elif not run_id:
             raise ValueError("No run selected to analyse.")
 
-        # Optional robustness step, available only on the re-analysis path.
-        # The perturbed samples become a NEW run linked back to the original,
-        # so the clean results are never overwritten and the two appear side
-        # by side in the comparison views like any other pair of runs.
-        if options["source"] == "existing" and options.get("perturb"):
+        # Optional robustness step. The perturbed samples become a NEW run
+        # linked back to the original, so clean results are never overwritten
+        # and the two compare like any other pair of runs.
+        if options.get("perturb") and options["source"] in ("existing",
+                                                            "generated"):
             set_state("perturbing", run_id=run_id)
             log_line("=== Stage 1b: perturbing samples ===")
             summary = perturb_run(
@@ -424,18 +284,14 @@ def run_pipeline(options: dict) -> None:
             # operates on the perturbed copy.
             run_id = summary["run_id"]
 
-        # Record which run this job produced, so the browser can fetch its
-        # report when the job finishes. The state itself is set by whichever
-        # stage runs next.
+        # Recorded so the browser can fetch the report when the job finishes;
+        # the state itself is set by whichever stage runs next.
         with JOB_LOCK:
             JOB["run_id"] = run_id
         log_line(f"Run id: {run_id}")
 
-        # A stop during stage 1 ends the pipeline here. The samples are on
-        # disk and the run can be judged or analysed later from the
-        # "re-analyse a previous run" source, so nothing is lost -- but
-        # judging and detection cost API calls, and the user has just said
-        # stop.
+        # A stop during stage 1 ends the pipeline: the samples are on disk and
+        # can be judged later, and judging costs calls just declined.
         if stop_requested():
             log_line("")
             log_line(
@@ -457,16 +313,11 @@ def run_pipeline(options: dict) -> None:
             )
 
         # --- stage 2b: manual selection ------------------------------------
-        # After judging, deliberately. The reviewer sees each sample together
-        # with the verdicts it collected, and their decision is the last word:
-        # a sample dropped here stays dropped, and one restored here comes back
-        # even though the judges rejected it. Runs for every source -- a run
-        # whose samples were ingested or reused is reviewed exactly like a
-        # generated one, and judging having been skipped only means there are
-        # no verdicts to show.
-        # Both balancing steps default to off for a run that is not reviewed:
-        # they are chosen in the review panel, so a run that skips the review
-        # has not been asked the question and nothing is dropped on a guess.
+        # After judging, so the reviewer sees each sample with the verdicts it
+        # collected, and their decision is the last word in either direction.
+        # Runs for every source; a skipped judging stage only means there are
+        # no verdicts to show. Both balancing steps default to off for a run
+        # that is not reviewed, because it was never asked the question.
         balance_labels = balance_classes = False
 
         if stop_requested():
@@ -475,11 +326,8 @@ def run_pipeline(options: dict) -> None:
             set_state("stopped", run_id=run_id)
             return
 
-        # Either request pauses here, and one pause serves both: the panel
-        # shows the sample list when the review was asked for and the
-        # balancing steps when balancing was, so asking for both is one stop
-        # rather than two. With neither, the pipeline runs straight through
-        # and nothing is dropped on a guess.
+        # One pause serves both halves of the panel, so asking for the review and
+        # for balancing together stops the run once rather than twice.
         if options.get("manual_selection") or options.get("balance_review"):
             review = await_selection(
                 run_id,
@@ -487,9 +335,8 @@ def run_pipeline(options: dict) -> None:
                 balancing=bool(options.get("balance_review")),
             )
             if review is None:
-                # Three ways to get here: Cancel, Stop, or the review timing
-                # out. They are reported differently because they mean
-                # different things to someone reading the log later.
+                # Cancel, Stop and the review timing out all land here, and are
+                # reported apart because they mean different things in the log.
                 if stop_requested():
                     log_line("Stopped during sample review.")
                     set_state("stopped", run_id=run_id)
@@ -501,17 +348,10 @@ def run_pipeline(options: dict) -> None:
             balance_classes = review["balance_classes"]
 
         # --- stage 2c: balancing -------------------------------------------
-        # Immediately after the review, and on the set the review produced.
-        # The reviewer decides what is admissible and balancing decides what is
-        # comparable, so the second has to act on the output of the first:
-        # balancing a set a human then edited would leave it unbalanced again,
-        # and asking for balancing before the review would mean choosing
-        # without knowing what it would cost.
-        #
-        # Called even when neither step is selected, because the report it
-        # prints is worth having on every run -- it is the only place the live
-        # log says what the dataset's composition actually is. With no step
-        # enabled it writes nothing and drops nothing.
+        # On the set the review produced: the reviewer decides what is
+        # admissible and balancing what is comparable. Called even when neither
+        # step is selected, because its report is the only place the live log
+        # states the dataset's composition. See docs/decisions.md.
         set_state("balancing", run_id=run_id)
         balance_run(
             run_id,
@@ -548,15 +388,12 @@ def run_pipeline(options: dict) -> None:
             log_line("=== Done. Results ready. ===")
             set_state("done", run_id=run_id)
 
-    # SystemExit is caught alongside Exception on purpose: the pipeline modules
-    # raise it for configuration errors (missing key, no usable samples) and it
-    # does NOT inherit from Exception. Without this the worker would die
-    # silently and the UI would poll a running job forever.
+    # SystemExit is caught alongside Exception because the pipeline modules
+    # raise it for configuration errors and it does not inherit from Exception.
+    # Without it the worker dies silently and the UI polls forever.
     except (Exception, SystemExit) as exc:  # noqa: BLE001
-        # A stage can exit by raising when a stop lands early -- generation
-        # stopped before its first usable sample, for instance. That is the
-        # user's own decision carried out, not a failure, and reporting it in
-        # red as an ERROR would misdescribe it.
+        # A stage can raise when a stop lands early -- before the first usable
+        # sample, say. That is the stop being carried out, not a failure.
         if stop_requested():
             log_line("")
             log_line(f"Stopped: {exc}")
@@ -569,20 +406,14 @@ def run_pipeline(options: dict) -> None:
         set_state("error", str(exc))
 
 
-# ---------------------------------------------------------------------------
-# Shared template context
-# ---------------------------------------------------------------------------
+# --- Shared template context ---
 
 def sidebar_context() -> dict:
-    """Everything the sidebar needs, on every page.
-
-    Gathered in one place so the navigation, the credential badges and the tool
-    availability indicators cannot drift between pages.
-    """
+    """Everything the sidebar needs, on every page."""
     tools_status = available_tools()
     return {
-        "arms": detectors_by_arm(),
-        "arm_names": ARM_NAMES,
+        "toolsets": detectors_by_toolset(),
+        "toolset_names": TOOLSET_NAMES,
         "tool_status": tools_status,
         "credentials": credential_status(),
         "ollama_up": ollama_available(),
@@ -590,19 +421,16 @@ def sidebar_context() -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
-# Pages
-# ---------------------------------------------------------------------------
+# --- Pages ---
 
 @app.route("/")
 def page_index():
     """The run page: configuration in the sidebar, progress in the main area."""
     ollama_models = list_ollama_models()
 
-    # The overlay can hide a shipped model and add new ones, so the menus are
-    # built from it rather than straight from config. `hidden` is subtracted
-    # from each shipped group; `registered` becomes its own optgroup, so it is
-    # always visible whether a model was shipped or added here.
+    # Built from the overlay rather than config, since the overlay can hide
+    # shipped models and add new ones: `hidden` is subtracted from each shipped
+    # group and `registered` becomes its own optgroup.
     hidden = model_registry.disabled_ids()
     shipped_ids = (set(config.JUDGMENT_MODELS) | set(config.ANTHROPIC_MODELS)
                    | set(config.OPENAI_MODELS) | set(config.SYSTEMONE_MODELS))
@@ -616,9 +444,8 @@ def page_index():
         for model, name in model_registry.models_for("judge").items()
         if model not in shipped_ids
     }
-    # A generator must actually be pulled, so added Ollama tags only appear if
-    # the server reports them; a tag in the overlay that is not pulled would
-    # fail on the first sample.
+    # A generator must actually be pulled, so added Ollama tags appear only if
+    # the server reports them.
     generator_choices = [m for m in ollama_models if m not in hidden]
 
     return render_template(
@@ -640,24 +467,21 @@ def page_index():
                           if k not in hidden},
         openai_models={k: v for k, v in config.OPENAI_MODELS.items()
                        if k not in hidden},
-        # The typed, non-generative judges. Offered with the reason they
-        # cannot be used, if they cannot: an unavailable judge is shown
-        # disabled and explained, rather than accepted and then failing on the
-        # first sample of a run the user has already paid to generate.
+        # The typed, non-generative judges, each carrying the reason it cannot
+        # be used if it cannot: better disabled and explained than accepted and
+        # failing on the first sample of a run already paid for.
         systemone_models={k: v for k, v in config.SYSTEMONE_MODELS.items()
                           if k not in hidden},
         systemone_status={
             model: systemone_available(model)[1]
             for model in config.SYSTEMONE_MODELS
         },
-        # The six semantics-preserving transformations, for the robustness
-        # checkbox. Sourced from perturb.py so the form can never offer one the
-        # backend does not implement.
+        # The semantics-preserving transformations, sourced from perturb.py so
+        # the form cannot offer one the backend does not implement.
         perturbations=PERTURBATION_LABELS,
         default_perturbations=DEFAULT_PERTURBATIONS,
-        # The judges ticked on page load, empties dropped. A list rather
-        # than three named slots: the form is one pick list now, and which
-        # of the three config entries is set should not change its shape.
+        # The judges ticked on page load, empties dropped. A list rather than
+        # named slots, so which config entries are set cannot change its shape.
         judge_defaults=[
             m for m in (config.DEFAULT_JUDGE_A, config.DEFAULT_JUDGE_B,
                         config.DEFAULT_JUDGE_C)
@@ -672,28 +496,24 @@ def page_index():
             model: "no OpenAI key" for model in config.OPENAI_MODELS
         },
         judge_consensus=config.JUDGE_CONSENSUS,
-        # Both detector slots, empties dropped. A list because the arm takes
-        # any number of models -- including none, which is why this may be
-        # empty and the template must not assume a selection exists.
+        # Both detector slots, empties dropped. The toolset takes any number of
+        # models including none, so the template must not assume a selection.
         default_llm_detectors=[
             m for m in (config.DEFAULT_LLM_DETECTOR,
                         config.DEFAULT_LLM_DETECTOR_B) if m
         ],
-        cwes=[(c, config.CWE_NAMES.get(c, c)) for c in config.CWE_CATEGORIES],
+        # The catalogue is offered as OWASP Top 10:2025 categories rather than
+        # as individual CWEs, so each button carries the CWE ids it stands for
+        # and the payload still arrives as a flat list.
+        owasp=config.owasp_groups(),
         min_pairs=MIN_PAIRS,
         max_pairs=MAX_PAIRS,
         max_judges=MAX_JUDGES,
-        # One request, one sample: runs are no longer paired, so the field
-        # counts samples directly.
+        # One request, one sample: the field counts samples directly.
         default_pairs=config.N_SAMPLES,
-        # Blank unless config names one, which it no longer does by default:
-        # an empty box is fresh randomness on every run.
-        default_seed=config.SEED if config.SEED is not None else "",
         max_ingest_files=MAX_INGEST_FILES,
-        # Sourced from detect.DEFAULT_TOOLS rather than repeated here, so the
-        # boxes ticked in the browser can never drift from what the command
-        # line runs. They already had: this list still named the removed
-        # `static_ruff`, which silently left Semgrep unticked on page load.
+        # From detect.DEFAULT_TOOLS rather than repeated here, so the boxes
+        # ticked in the browser cannot drift from what the CLI runs.
         default_tools=DEFAULT_TOOLS,
         **sidebar_context(),
     )
@@ -701,11 +521,7 @@ def page_index():
 
 @app.route("/runs")
 def page_runs():
-    """Every previous run, newest first.
-
-    This is the page the supervisor asked for: nothing is overwritten any more,
-    so every dataset ever generated remains reachable and inspectable.
-    """
+    """Every previous run, newest first."""
     return render_template(
         "runs.html",
         active_page="runs",
@@ -745,13 +561,7 @@ ROLE_HELP = {
 
 @app.route("/models", methods=["GET", "POST"])
 def page_models():
-    """Add, delete or hide models, per installation.
-
-    POSTs and then re-renders rather than redirecting: the result of an edit
-    is a list of problems or a confirmation, and both belong on the page that
-    caused them. There is no session to carry a flash message in -- the app
-    is deliberately single-process and stateless between requests.
-    """
+    """Add, delete or hide models, per installation."""
     messages: list[str] = []
     errors = False
 
@@ -767,15 +577,13 @@ def page_models():
                 "roles": roles,
                 "note": (form.get("note") or "").strip(),
             }
-            # Only the fields the chosen roles actually need are stored, so an
-            # ml directory typed into an api-only entry is not kept and later
-            # mistaken for meaningful configuration.
+            # Only the fields the chosen roles need are stored, so an ml
+            # directory typed into an api-only entry is not kept.
             if any(role != "ml" for role in roles):
                 entry["provider"] = (form.get("provider") or "").strip()
-                # Both optional, and stored only when given so an untouched
-                # field does not look like a deliberate setting. api_model is
-                # how a namespaced endpoint id is reached at all -- the id
-                # itself may not carry a slash, because it reaches a filename.
+                # Stored only when given, so an untouched field does not look
+                # like a setting. api_model is how a namespaced endpoint id is
+                # reached: the id itself may not carry a slash.
                 entry["api_model"] = (form.get("api_model") or "").strip()
                 entry["max_tokens"] = (form.get("max_tokens") or "").strip()
             if "ml" in roles:
@@ -883,19 +691,10 @@ def page_compare():
     )
 
 
-# ---------------------------------------------------------------------------
-# API -- running the pipeline
-# ---------------------------------------------------------------------------
+# --- API -- running the pipeline ---
 
 def _clean_string_list(value, allowed: dict | list) -> list[str]:
-    """Filter a browser-supplied list down to values on an allow-list.
-
-    Everything in a request body is untrusted, even in a local tool. Model
-    names and tool keys reach subprocess arguments and API calls, so they are
-    checked against a known set rather than passed through. De-duplicated with
-    order preserved, since selecting the same model twice would double the cost
-    for no benefit.
-    """
+    """Filter a browser-supplied list down to values on an allow-list."""
     if not isinstance(value, list):
         return []
     seen: set[str] = set()
@@ -908,20 +707,7 @@ def _clean_string_list(value, allowed: dict | list) -> list[str]:
 
 @app.route("/api/run", methods=["POST"])
 def api_run():
-    """Start a pipeline job. Returns immediately; poll /api/status.
-
-    VALIDATE FIRST, THEN CLAIM THE WORKER.
-        The job used to be marked "starting" at the top, before the body was
-        read. Any request refused after that point -- a missing ingest path, a
-        run size out of bounds -- returned its 400 and left JOB sitting in
-        "starting" forever. `job_is_running()` reads that as a live job, so
-        every later run was refused with "A run is already in progress" and
-        the only cure was restarting the server.
-
-        So nothing touches JOB until the request is known to be runnable, and
-        the "one job at a time" check and the claim happen together under the
-        lock, which is what makes two simultaneous requests safe.
-    """
+    """Start a pipeline job. Returns immediately; poll /api/status."""
     with JOB_LOCK:
         if job_is_running():
             return jsonify({"error": "A run is already in progress."}), 409
@@ -950,8 +736,9 @@ def api_run():
         max_files = 40
     max_files = max(1, min(MAX_INGEST_FILES, max_files))
 
-    # An empty seed box means "fresh randomness", which the pipeline expresses
-    # as None.
+    # The page offers no seed control, so a browser-started run always draws
+    # fresh categories. `config.SEED` still applies to a CLI run, and a seed
+    # sent by any other client is honoured.
     raw_seed = payload.get("seed")
     try:
         seed = int(raw_seed) if raw_seed not in (None, "") else None
@@ -966,31 +753,14 @@ def api_run():
             else (ollama_models[0] if ollama_models else config.GENERATOR_MODEL)
         )
 
-    # Judges and LLM detectors may come from either remote family. The backend
-    # is derived per model by providers.provider_for_model(), so the request
-    # carries model names only and there is no provider field to keep in sync
-    # with them.
-    #
-    # Both lists come from the overlay, so a model added on this installation
-    # is accepted and one hidden here is refused -- the menus and the
-    # validation must agree, or a hidden model could still be submitted by
-    # hand to an endpoint the user had removed.
-
-    # The System One models are available to BOTH stages. They cannot answer a
-    # chat prompt, so each stage reaches them through its own typed path --
-    # judge.judge_one_typed() and llm_tools._detect_one_typed() -- and the
-    # model id is all either stage needs to route correctly.
-    #
-    # A model selected in both lists at once is refused by detect.py rather
-    # than silently accepted: it would be scored on labels it certified.
+    # The backend is derived per model by providers.provider_for_model(), so
+    # the request carries model names only, and both lists come from the overlay
+    # so the menus and this validation cannot disagree about a hidden model.
+    # The typed models serve both stages through their own paths, routed by id.
     judge_selectable = model_registry.models_for("judge")
 
-    # At most three. The cap is a property of the design, not of the old
-    # three-slot form it used to be expressed by: a fourth judge under the
-    # "all" rule can only ever shrink the admitted set, and under "majority"
-    # a fourth makes ties possible where three cannot tie. Refused rather
-    # than silently truncated, because quietly dropping the judge someone
-    # picked would misreport what the run measured.
+    # At most three: a fourth cannot widen the admitted set under "all" and
+    # makes ties possible under "majority". Refused rather than truncated.
     judge_models = _clean_string_list(
         payload.get("judge_models"), judge_selectable
     )
@@ -1002,58 +772,38 @@ def api_run():
             "possible under 'majority'."
         )}), 400
 
-    # Local tags are additionally allowed for the detector arm, so a locally
-    # served model can be compared against the remote ones. The typed models
-    # join them: as detectors they are tools under test like any other, and
-    # the count question that makes them awkward as judges is not asked here.
+    # Local tags are additionally allowed for the detector toolset, so a locally
+    # served model can be compared against the remote ones.
     allowed_llm = {
         **model_registry.models_for("llm_detector"),
         **{m: m for m in ollama_models},
     }
-    # An EMPTY selection means "no LLM arm", and is honoured.
-    #
-    # It used to fall back to DEFAULT_LLM_DETECTOR, which made the arm
-    # impossible to switch off from the interface: deselecting every model
-    # silently ran the default one anyway, spending API budget the user had
-    # just declined. The caller distinguishes the two cases by whether
-    # `llm_detector` is in the tool list, so an empty list here is
-    # unambiguous rather than a missing value.
+    # An empty selection means "no LLM toolset" and is honoured: the caller tells
+    # it from "unset" by whether `llm_detector` is in the tool list.
     llm_models = _clean_string_list(payload.get("llm_models"), allowed_llm)
 
-    # None means "resolve from each model id"; an explicit value is honoured
-    # only if the caller sends a valid one.
-    #
-    # "systemone" is NOT accepted as a forced provider: it is not one backend
-    # but two (a hosted API and a local checkpoint), and only the model id
-    # says which. Leaving it unset lets provider_for_model() resolve it.
+    # None means "resolve from each model id". "systemone" is not accepted as a
+    # forced provider: it is two backends, and only the id says which.
     llm_provider = payload.get("llm_provider")
     if llm_provider not in ("passau", "anthropic", "ollama"):
         llm_provider = None
 
     tools = _clean_string_list(payload.get("tools"), DETECTOR_REGISTRY)
 
-    # Pausing for a human to review the samples only makes sense when there is
-    # a browser waiting on the other end, which there always is here -- this is
-    # the only entry point that can show the list. The CLI stages are
-    # unaffected and keep running straight through.
+    # Pausing for a review only makes sense with a browser waiting, which is
+    # always true here; the CLI stages run straight through.
     manual_selection = bool(payload.get("manual_selection"))
 
-    # Balancing is asked for here, but still CHOSEN later: ticking this makes
-    # the pipeline stop after judging and offer the two balancing steps
-    # against the real composition of what survived. The numbers are what
-    # make the choice meaningful -- "drop 46 of 125 to even the labels" is a
-    # decision, "balance the dataset" before anything exists is a guess -- so
-    # the question is deferred rather than answered from this form.
-    #
-    # It was previously reachable only inside the sample review, which meant
-    # a run that did not want to inspect 400 samples one by one could not
-    # balance at all. The two pauses are now independent and share one panel.
+    # Asked for here but chosen later: ticking it stops the pipeline after
+    # judging and offers the balancing steps against what actually survived,
+    # which is a decision rather than a guess.
     balance_review = bool(payload.get("balance_review"))
 
-    # Perturbation is offered only on the re-analysis path: it rewrites
-    # samples that already exist, so there is nothing to perturb on a fresh
-    # generation or an ingest.
-    perturb = bool(payload.get("perturb")) and source == "existing"
+    # Offered for a fresh generation as well as a re-analysis: both have
+    # samples on disk by the time stage 1b runs. Ingested code carries no
+    # label for a rewrite to preserve, so it is excluded.
+    perturb = (bool(payload.get("perturb"))
+               and source in ("existing", "generated"))
     perturb_kinds = _clean_string_list(
         payload.get("perturb_kinds"), PERTURBATIONS
     ) or list(DEFAULT_PERTURBATIONS)
@@ -1062,9 +812,8 @@ def api_run():
         payload.get("cwe_subset"), config.CWE_CATEGORIES
     )
 
-    # One mode remains. Kept in the options dict so a run's config_snapshot
-    # records what it used, and so a reader of an older snapshot sees the
-    # same field; see config.CWE_SELECTION for what was removed.
+    # One mode. Kept in the options dict so a run's config_snapshot records
+    # the field, and so snapshots stay comparable across runs.
     cwe_selection = "random"
 
     run_id = payload.get("run_id")
@@ -1075,26 +824,18 @@ def api_run():
     if source in ("github", "local") and not ingest_source:
         return jsonify({"error": "No source path or URL was given."}), 400
 
-    # Paired generation is no longer offered: every run produces independent
-    # samples. Pinned here rather than read from the request so a stale page
-    # or a hand-written POST cannot reach the paired path, which survives in
-    # generate.py only so that runs recorded before this change still resolve.
+    # Pinned here rather than read from the request: the browser always asks
+    # for independent samples, and the paired path is reached only from the
+    # command line (`python src/generate.py --twins`).
     twins = False
 
     # --- the generator may not grade its own work --------------------------
-    # The ONLY role conflict that is refused. A model may be a judge and a
-    # detector at once: both read a program someone else wrote, and the
-    # overlap is a measurement worth being able to make -- how a model scores
-    # against labels it also voted on is a question about that model, and the
-    # run records which judges it had, so the row stays explicable.
-    #
-    # The generator is different in kind. It did not read the program, it
-    # wrote it, knowing where it put the flaw -- so asking it to confirm the
-    # label or to find the vulnerability is asking it to recall its own
-    # intent, not to analyse anything. That number means nothing at all.
-    #
-    # Checked here, before a single call is paid for, rather than at stage 3
-    # after generation and judging have been spent.
+    # The only role conflict that is refused. A judge may also be a detector:
+    # that overlap is logged and recorded rather than blocked, because how a
+    # model scores against labels it voted on is a question about that model.
+    # The generator is different in kind -- it wrote the program knowing where
+    # it put the flaw, so asking it to confirm the label measures recall of its
+    # own intent. Checked here, before a single call is paid for.
     if source == "generated" and generator_model:
         clash = []
         if generator_model in judge_models:
@@ -1134,8 +875,7 @@ def api_run():
     }
 
     # Re-checked under the lock and claimed in the same breath: the check at
-    # the top of this function was only a cheap early refusal, and between it
-    # and here another request could have claimed the worker.
+    # the top of the function is only a cheap early refusal.
     with JOB_LOCK:
         if job_is_running():
             return jsonify({"error": "A run is already in progress."}), 409
@@ -1163,16 +903,7 @@ def api_run():
 
 @app.route("/api/selection", methods=["POST"])
 def api_selection():
-    """Hand the worker the samples to keep, releasing the paused pipeline.
-
-    Accepts `{"keep": [sample_id, ...]}` with the optional booleans
-    `balance_labels` and `balance_classes`, or `{"cancel": true}` to stop the
-    run and leave the generated samples on disk.
-
-    Rejected unless a job is actually waiting: without that check a stray POST
-    would set the Event, and the NEXT run to reach the pause would sail
-    straight through it with a stale selection.
-    """
+    """Hand the worker the samples to keep, releasing the paused pipeline."""
     with JOB_LOCK:
         if JOB["state"] != "selecting":
             return jsonify({"error": "No run is waiting for a selection."}), 409
@@ -1209,15 +940,7 @@ def api_selection():
 
 @app.route("/api/stop", methods=["POST"])
 def api_stop():
-    """Ask the running job to stop at its next safe point.
-
-    Returns immediately -- this sets a flag, it does not wait. How long the
-    job takes to notice depends on the stage: see STOP_REQUESTED for what each
-    one finishes before leaving.
-
-    A job parked for manual review is released at once through the selection
-    handshake, since there is nothing in flight to finish.
-    """
+    """Ask the running job to stop at its next safe point."""
     with JOB_LOCK:
         if not job_is_running():
             return jsonify({"error": "No run is in progress."}), 409
@@ -1239,13 +962,7 @@ def api_stop():
 
 @app.route("/api/status")
 def api_status():
-    """Current job state and the log so far.
-
-    The whole log is returned each time rather than only new lines. At a few
-    hundred lines that is far cheaper than the bookkeeping an incremental
-    protocol needs, and it keeps the client stateless: a refresh mid-run picks
-    up the complete history.
-    """
+    """Current job state and the log so far."""
     with JOB_LOCK:
         return jsonify({
             "state": JOB["state"],
@@ -1259,33 +976,17 @@ def api_status():
             # shows the right half of the panel.
             "reviewing": JOB.get("reviewing", False),
             "balancing": JOB.get("balancing", False),
-            # How far through its samples the model in flight is, so a stage
-            # that takes half an hour shows movement instead of one line
-            # saying which model started. None when nothing is counting.
-            #
-            # Snapshotted on the way out rather than served as stored: the
-            # elapsed time and the estimate of what is left are derived from
-            # the clock at this moment, so they keep moving even while a
-            # stalled model fails to complete another sample. The monotonic
-            # start is dropped -- it is this process's clock and means
-            # nothing in a browser.
+            # Snapshotted on the way out: elapsed time and the estimate come from
+            # the clock now, so they keep moving while a stalled model completes
+            # nothing. The monotonic start means nothing in a browser.
             "progress": _progress_for_client(JOB.get("progress")),
         })
 
 
-# ---------------------------------------------------------------------------
-# API -- reading runs
-# ---------------------------------------------------------------------------
+# --- API -- reading runs ---
 
 def _load_run_or_404(run_id: str):
-    """Resolve a run id from the URL, refusing anything malformed.
-
-    `run_id` is used to build a filesystem path, so it is validated rather than
-    trusted. Without this a request for `../../api-key-llm.txt` would be a
-    path-traversal read -- the exact CWE-22 class this project generates test
-    cases for. `runstore.load_run` performs the check; this wrapper turns its
-    exceptions into a 404.
-    """
+    """Resolve a run id from the URL, refusing anything malformed."""
     try:
         return runstore.load_run(run_id)
     except (FileNotFoundError, ValueError):
@@ -1309,19 +1010,14 @@ def api_run_report(run_id: str):
 
 @app.route("/api/runs/<run_id>/samples")
 def api_run_samples(run_id: str):
-    """Every sample in a run, with its judging outcome.
-
-    Labels and judge verdicts are included because this feeds the *inspection*
-    page, which a human reads. Detectors never call this endpoint -- they are
-    handed source through the pipeline, not through HTTP.
-    """
+    """Every sample in a run, with its judging outcome."""
     run = _load_run_or_404(run_id)
 
     generated = run.read_generation_manifest()
 
-    # Read the two files directly rather than through read_verified_manifest(),
-    # which merges them: the review page has to distinguish "the judges let
-    # this through" from "I kept this last time", and show both.
+    # The two files directly rather than read_verified_manifest(), which merges
+    # them: the review page must show "the judges admitted this" and "I kept
+    # this last time" apart.
     admitted_ids = {
         entry["id"] for entry in
         (read_json(run.verified_manifest_file)
@@ -1347,9 +1043,8 @@ def api_run_samples(run_id: str):
     return jsonify({
         "run_id": run_id,
         "judges": list(judgements),
-        # Whether either stage has run at all. Without these the client cannot
-        # tell "judged, and rejected this one" from "never judged", and both
-        # arrive as admitted=False.
+        # Whether either stage ran at all: without these, "judged and rejected"
+        # and "never judged" both arrive as admitted=False.
         "judged": judged,
         "reviewed": reviewed,
         "samples": [
@@ -1369,11 +1064,7 @@ def api_run_samples(run_id: str):
 
 @app.route("/api/runs/<run_id>/sample/<sample_id>")
 def api_run_sample(run_id: str, sample_id: str):
-    """The source of one sample, plus its metadata.
-
-    `sample_id` is validated against the manifest rather than joined onto a
-    path directly -- the same traversal concern as `_load_run_or_404`.
-    """
+    """The source of one sample, plus its metadata."""
     run = _load_run_or_404(run_id)
 
     entry = next(
@@ -1404,11 +1095,7 @@ def api_run_judgement(run_id: str):
 
 @app.route("/api/compare")
 def api_compare():
-    """Every evaluated run's ranking, for cross-run comparison.
-
-    Only runs that have been through evaluation appear; the rest have no
-    numbers to contribute.
-    """
+    """Every evaluated run's ranking, for cross-run comparison."""
     from common import read_json
 
     rows = []
@@ -1425,11 +1112,8 @@ def api_compare():
             "run_id": run.run_id,
             "created_at": run.metadata().get("created_at", ""),
             "source": report.get("dataset", {}).get("source", ""),
-            # Read from the run's own metadata rather than the report, which
-            # predates this field. It belongs on this page more than anywhere:
-            # comparing a perturbed run's numbers against an original one's is
-            # the robustness result, and mistaking one for the other is a
-            # wrong conclusion rather than a cosmetic slip.
+            # From the run's own metadata; the report does not carry this field,
+            # and reading a perturbed run as an original is a wrong conclusion.
             "sample_state": runstore.sample_state(run.metadata()),
             "samples": report.get("dataset", {}).get("labelled_samples", 0),
             "ranking": report.get("ranking", []),
@@ -1439,13 +1123,11 @@ def api_compare():
     return jsonify({"runs": rows})
 
 
-# ---------------------------------------------------------------------------
-# Local development entry point
-# ---------------------------------------------------------------------------
-# Only used by `python web/app.py`. In the container the app is served by
-# waitress (see Dockerfile), which is a real WSGI server and does not print a
-# development-server warning.
 
+# ---------------------------------------------------------------------------
+# Local development entry point -- `python web/app.py` only. In the container
+# the app is served by waitress (see Dockerfile).
+# ---------------------------------------------------------------------------
 if __name__ == "__main__":
     # 127.0.0.1 for local runs: no reason to accept connections from the
     # network when the browser is on the same machine.

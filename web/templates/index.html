@@ -74,27 +74,41 @@
       </div>
     </div>
 
-    <label class="field">
-      <span class="field-label">Seed</span>
-      <input type="number" id="seed" value="{{ default_seed }}"
-             placeholder="blank = fresh randomness">
-      <small>
-        Blank draws fresh categories every run; a number repeats one run's
-        draw, though not the generated code.
-      </small>
-    </label>
-
     <!-- The catalogue is a property of the benchmark design, so it is shown
-         as toggleable chips rather than free text. All on by default. -->
+         as controls rather than free text. Grouped as the OWASP Top 10:2025
+         because the risk category, not the CWE number, is the unit the
+         write-up argues in.
+
+         Two levels, because the two decisions are different sizes: the
+         checkbox takes or drops a whole category, which is the usual one, and
+         the disclosure opens the CWEs underneath for the rarer case of
+         wanting part of a category. Collapsed by default -- fifteen chips
+         open at once pushed the rest of the configuration off the sidebar.
+         A category names itself on the row, so nothing has to be hovered to
+         read the list; only the CWE chips keep a tooltip, since a number
+         cannot be read. Categories with no CWE in the catalogue are not
+         rendered. Everything on by default. -->
     <div class="field">
-      <span class="field-label">CWE catalogue ({{ cwes|length }})</span>
-      <div class="chips" id="cwe-chips">
-        {% for cwe, name in cwes %}
-          <button type="button" class="chip selected"
-                  data-cwe="{{ cwe }}" title="{{ name }}">{{ cwe }}</button>
+      <span class="field-label">Vulnerability Selection</span>
+      <div id="cwe-chips" class="owasp-list">
+        {% for group in owasp %}
+          <details class="owasp-group">
+            <summary class="owasp-summary">
+              <input type="checkbox" class="owasp-check" checked
+                     aria-label="{{ group.name }}">
+              <span class="owasp-code">{{ group.code }}:</span>
+              <span class="owasp-name">{{ group.name }}</span>
+            </summary>
+            <div class="chips">
+              {% for member in group.members %}
+                <button type="button" class="chip selected"
+                        data-cwe="{{ member.cwe }}"
+                        title="{{ member.name }}">{{ member.cwe }}</button>
+              {% endfor %}
+            </div>
+          </details>
         {% endfor %}
       </div>
-      <small>Click to include or exclude a category</small>
     </div>
   </div>
 
@@ -126,19 +140,33 @@
     </label>
   </div>
 
-  <!-- Robustness option, only meaningful when re-analysing an existing run:
-       it rewrites samples that already exist. Placed before Judgement because
-       that is where it runs -- the judges then re-verify the rewritten code,
-       which is what tests the claim that the rewrite preserved the label. -->
+  <!-- The three pauses and rewrites that act on the dataset before the
+       detectors see it, in the order the sidebar reads them. Each carries its
+       explanation in a title attribute rather than a line of prose underneath,
+       so the panel stays short.
+
+       Noise application is offered for a generated run as well as an existing
+       one; it runs as stage 1b, before judging, so the judges re-verify the
+       rewritten code -- which is what tests the claim that the rewrite
+       preserved the label. -->
+  <label class="field checkbox" id="manual_selection_field"
+         title="Cause a pause after automatic judgement and give the user the control to judge the samples manually">
+    <input type="checkbox" id="manual_selection" checked>
+    <span>Manual judgement</span>
+  </label>
+
+  <label class="field checkbox" id="balance_review_field"
+         title="Cause a pause after automatic judgement and give the user the control to balance the samples by vulnerability/safe and categories.">
+    <input type="checkbox" id="balance_review">
+    <span>Balancing samples</span>
+  </label>
+
   <div id="perturb-fields" hidden>
-    <div class="config-title spaced">Robustness</div>
-    <label class="field checkbox">
+    <label class="field checkbox"
+           title="Rewrites each program without changing the functionality.">
       <input type="checkbox" id="perturb">
-      <span>Apply noise to the code samples</span>
+      <span>Noise application</span>
     </label>
-    <small class="hint">
-      Rewrites each program without changing what it does.
-    </small>
     <div id="perturb-kinds" class="cwe-grid">
       {% for key, name in perturbations.items() %}
       <label class="chip">
@@ -153,19 +181,17 @@
   <!-- --- judging -------------------------------------------------------- -->
   <div class="config-title spaced">Judgement</div>
 
-  <!-- Named explicitly for the same reason as the generator block: these
-       models come from a different service entirely, which is why none of the
-       generator's tags appear here. -->
+  <!-- Shown only when the endpoint cannot be called at all: a missing key
+       disables most of the pick list below, and the reason belongs here
+       rather than in sixteen identical tooltips. -->
+  {% if not (credentials.judgment_key and credentials.judgment_url) %}
   <div class="backend-note">
-    <span class="dot {{ 'up' if credentials.judgment_key and credentials.judgment_url else 'down' }}"></span>
+    <span class="dot down"></span>
     <span>
-      Served by the <strong>remote judgment API</strong>, not Ollama
-      {% if not (credentials.judgment_key and credentials.judgment_url) %}
-        &mdash; <strong>credentials missing</strong> (see
-        <code>api-keys.txt</code>).
-      {% endif %}
+      <strong>Credentials missing</strong> (see <code>api-keys.txt</code>).
     </span>
   </div>
+  {% endif %}
 
   <label class="field checkbox">
     <input type="checkbox" id="do_judge" checked>
@@ -208,7 +234,7 @@
       Judges <span class="pick-count" id="judge-count"></span>
     </span>
     <div class="picklist" id="judge-picks" data-max="{{ max_judges }}">
-      {{ picks('Judgment API', judgment_models, None, judge_defaults) }}
+      {{ picks('Uni Passau models', judgment_models, None, judge_defaults) }}
       {{ picks('Anthropic' ~ ('' if credentials.anthropic_key else ' (no key)'),
                anthropic_models,
                none if credentials.anthropic_key else anthropic_blocked,
@@ -217,9 +243,9 @@
                openai_models,
                none if credentials.openai_key else openai_blocked,
                judge_defaults) }}
-      {{ picks('Typed decision models (no prose)', systemone_models,
+      {{ picks('Typed decision models', systemone_models,
                systemone_status, judge_defaults) }}
-      {{ picks('Registered on this machine', registered_judges, None,
+      {{ picks('Nvidia', registered_judges, None,
                judge_defaults) }}
     </div>
     <small>Click to select/deselect up to {{ max_judges }}</small>
@@ -233,22 +259,39 @@
        every "which of these do I want" question is easier to use and leaves
        one piece of selection code to be right. An unavailable tool is
        rendered disabled with the reason in its tooltip. -->
-  {% for arm, entries in arms.items() %}
+  {% for toolset, entries in toolsets.items() %}
     {% if entries %}
       <div class="pick-group">
-        <span class="pick-group-title">{{ arm_names[arm] }}</span>
-        <div class="picks tool-picks">
+        <span class="pick-group-title">{{ toolset_names[toolset] }}</span>
+        {% if toolset == 'llm' %}
+          <!-- The LLM toolset is one detector whose models are chosen in the
+               picklist below, so it is a plain on/off question and is asked
+               as a checkbox rather than as a one-item pick list. Its key is
+               added to the `tools` payload by startRun(). -->
           {% for entry in entries %}
             {%- set usable = tool_status.get(entry.key) %}
-            <button type="button"
-                    class="pick{% if not usable %} disabled{% elif entry.key in default_tools %} selected{% endif %}"
-                    data-tool="{{ entry.key }}"
-                    title="{{ entry.blurb }}"
-                    {% if not usable %}disabled{% endif %}>
-              {{ entry.name }}{% if not usable %} &mdash; unavailable{% endif %}
-            </button>
+            <label class="field checkbox" title="{{ entry.blurb }}">
+              <input type="checkbox" class="tool-check"
+                     value="{{ entry.key }}"
+                     {% if not usable %}disabled
+                     {% elif entry.key in default_tools %}checked{% endif %}>
+              <span>{{ entry.name }}{% if not usable %} &mdash; unavailable{% endif %}</span>
+            </label>
           {% endfor %}
-        </div>
+        {% else %}
+          <div class="picks tool-picks">
+            {% for entry in entries %}
+              {%- set usable = tool_status.get(entry.key) %}
+              <button type="button"
+                      class="pick{% if not usable %} disabled{% elif entry.key in default_tools %} selected{% endif %}"
+                      data-tool="{{ entry.key }}"
+                      title="{{ entry.blurb }}"
+                      {% if not usable %}disabled{% endif %}>
+                {{ entry.name }}{% if not usable %} &mdash; unavailable{% endif %}
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
       </div>
     {% endif %}
   {% endfor %}
@@ -258,7 +301,7 @@
       LLM detector models <span class="pick-count" id="llm-count"></span>
     </span>
     <div class="picklist" id="llm-picks">
-      {{ picks('Judgment API', judgment_models, None, default_llm_detectors) }}
+      {{ picks('Uni Passau models', judgment_models, None, default_llm_detectors) }}
       {{ picks('Anthropic' ~ ('' if credentials.anthropic_key else ' (no key)'),
                anthropic_models,
                none if credentials.anthropic_key else anthropic_blocked,
@@ -267,36 +310,13 @@
                openai_models,
                none if credentials.openai_key else openai_blocked,
                default_llm_detectors) }}
-      {{ picks('Typed decision models (no prose)', systemone_models,
+      {{ picks('Typed decision models', systemone_models,
                systemone_status, default_llm_detectors) }}
-      {{ picks('Registered on this machine', registered_models, None,
+      {{ picks('Nvidia', registered_models, None,
                default_llm_detectors) }}
     </div>
     <small>Click to select/deselect the model(s)</small>
   </div>
-
-  <label class="field checkbox" id="manual_selection_field">
-    <input type="checkbox" id="manual_selection" checked>
-    <span>Review samples after judging</span>
-  </label>
-  <small class="field-hint">
-    Pauses after judging so you can drop or restore individual samples before
-    the detectors are scored.
-  </small>
-
-  <label class="field checkbox" id="balance_review_field">
-    <input type="checkbox" id="balance_review">
-    <span>Balance the remaining dataset</span>
-  </label>
-  <small class="field-hint">
-    Pauses after judging to offer label and class balancing against what
-    actually survived.
-  </small>
-
-  <label class="field">
-    <span class="field-label">Run label</span>
-    <input type="text" id="label" placeholder="optional note">
-  </label>
 
   <div class="actions">
     <!-- One control with two modes. While a job holds the worker there is
@@ -489,7 +509,11 @@ function syncSourceFields() {
   document.getElementById('ingest-fields').hidden =
     !(source === 'github' || source === 'local');
   document.getElementById('existing-fields').hidden = source !== 'existing';
-  document.getElementById('perturb-fields').hidden = source !== 'existing';
+  // Offered for a fresh generation as well as a re-analysis: in both cases
+  // there are samples on disk by the time stage 1b runs. Ingested code has no
+  // label for a rewrite to preserve, so it is not offered there.
+  document.getElementById('perturb-fields').hidden =
+    !(source === 'existing' || source === 'generated');
   syncPerturbFields();
 
   if (source === 'existing') loadExistingRuns();
@@ -569,15 +593,51 @@ async function loadExistingRuns() {
   }
 }
 
-/* --- CWE chips ------------------------------------------------------- */
+/* --- OWASP categories and their CWEs ----------------------------------
+   A category checkbox and, under a disclosure, one chip per CWE filed under
+   it. The chips are the state: the checkbox writes to them and reads back
+   from them, so there is one answer to "is this CWE selected" rather than two
+   that can disagree. The request carries CWE ids, never category codes --
+   nothing behind it knows the grouping exists. */
 
-document.getElementById('cwe-chips').addEventListener('click', (event) => {
+const owaspList = document.getElementById('cwe-chips');
+
+owaspList.addEventListener('click', (event) => {
   const chip = event.target.closest('.chip');
-  if (chip) chip.classList.toggle('selected');
+  if (!chip) return;
+  chip.classList.toggle('selected');
+  syncOwaspCheck(chip.closest('.owasp-group'));
 });
 
+for (const box of owaspList.querySelectorAll('.owasp-check')) {
+  /* The checkbox sits inside the summary, and a click anywhere on a summary
+     opens or closes it. Ticking a category is not a request to see its
+     contents, so the event is stopped before the disclosure acts on it. */
+  box.addEventListener('click', (event) => event.stopPropagation());
+
+  box.addEventListener('change', (event) => {
+    const group = event.target.closest('.owasp-group');
+    for (const chip of group.querySelectorAll('.chip')) {
+      chip.classList.toggle('selected', event.target.checked);
+    }
+    // A box clicked out of the indeterminate state must not keep showing it.
+    event.target.indeterminate = false;
+  });
+}
+
+/* A category whose CWEs were toggled one at a time is neither in nor out, and
+   the box says so with the native indeterminate mark rather than rounding to
+   the nearer answer -- which would claim CWEs are selected that are not. */
+function syncOwaspCheck(group) {
+  const chips = Array.from(group.querySelectorAll('.chip'));
+  const taken = chips.filter((chip) => chip.classList.contains('selected'));
+  const box = group.querySelector('.owasp-check');
+  box.checked = taken.length === chips.length;
+  box.indeterminate = taken.length > 0 && taken.length < chips.length;
+}
+
 function selectedCwes() {
-  return Array.from(document.querySelectorAll('#cwe-chips .chip.selected'))
+  return Array.from(owaspList.querySelectorAll('.chip.selected'))
               .map((chip) => chip.dataset.cwe);
 }
 
@@ -631,8 +691,8 @@ function setPickNote(list, message) {
 }
 
 /* The "n selected" badge beside each list's label. Also the only place that
-   says "none" out loud, which matters for the LLM arm: an empty selection
-   there is a real choice -- skip the arm -- and not a forgotten field. */
+   says "none" out loud, which matters for the LLM toolset: an empty selection
+   there is a real choice -- skip the toolset -- and not a forgotten field. */
 function refreshPickCounts() {
   const judges = picked('judge-picks', 'model').length;
   const judgeCount = document.getElementById('judge-count');
@@ -699,13 +759,17 @@ async function startRun() {
     pairs: Number(document.getElementById('pairs').value),
     generator_model: document.getElementById('generator_model').value,
     cwe_subset: selectedCwes(),
-    seed: document.getElementById('seed').value,
     do_judge: document.getElementById('do_judge').checked,
     manual_selection: document.getElementById('manual_selection').checked,
     balance_review: document.getElementById('balance_review').checked,
     judge_models: picked('judge-picks', 'model'),
+    // Two controls feed one list: the static and ML toolsets are pick buttons,
+    // the LLM toolset is a checkbox.
     tools: Array.from(document.querySelectorAll('.tool-picks .pick.selected'))
-                .map((button) => button.dataset.tool),
+                .map((button) => button.dataset.tool)
+                .concat(Array.from(
+                  document.querySelectorAll('.tool-check:checked'))
+                  .map((box) => box.value)),
     llm_models: picked('llm-picks', 'model'),
     ingest_source: document.getElementById('ingest_source').value,
     max_files: Number(document.getElementById('max_files').value),
@@ -713,7 +777,6 @@ async function startRun() {
     perturb: document.getElementById('perturb').checked,
     perturb_kinds: Array.from(document.querySelectorAll('.perturb-check:checked'))
                         .map((box) => box.value),
-    label: document.getElementById('label').value,
   };
 
   let response;
@@ -1183,8 +1246,8 @@ async function pollStatus() {
   }
 }
 
-const COMPARISON_COLUMNS = ['Detector', 'Arm', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
-       'Recall', 'F1', 'FPR', 'FNR', 'MCC', "Youden J", 'CWE id.'];
+const COMPARISON_COLUMNS = ['Detector', 'Toolset', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
+       'Recall', 'F1', 'MCC', "Youden J", 'CWE id.'];
 
 /* --- comparison blocks -------------------------------------------------
    Renders one earlier result set beneath the current one, with a trailing
@@ -1212,10 +1275,10 @@ function appendComparisonTable(host, heading, subtitle, rows, currentByName) {
         : (now.f1 - row.f1) < -0.001 ? 'wrong'
         : (now.f1 - row.f1) > 0.001 ? 'ok' : 'muted';
       return [
-        {text: row.name, className: 'strong'}, row.arm,
+        {text: row.name, className: 'strong'}, toolsetLabel(row.toolset),
         row.tp, row.fp, row.fn, row.tn,
         fmt(row.accuracy), fmt(row.precision), fmt(row.recall),
-        fmt(row.f1), fmt(row.fpr), fmt(row.fnr), fmt(row.mcc),
+        fmt(row.f1), fmt(row.mcc),
         fmt(row.youden_j), fmt(row.cwe_accuracy),
         {text: delta, className: cls},
       ];
@@ -1290,15 +1353,15 @@ function renderReport(report, runId) {
 
   buildTable(
     document.getElementById('ranking-table'),
-    ['Detector', 'Arm', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
-     'Recall', 'F1', 'FPR', 'FNR', 'MCC', "Youden J", 'CWE id.'],
+    ['Detector', 'Toolset', 'TP', 'FP', 'FN', 'TN', 'Accuracy', 'Precision',
+     'Recall', 'F1', 'MCC', "Youden J", 'CWE id.'],
     report.ranking.map((row) => [
       {text: row.name, className: 'strong'},
-      row.arm,
+      toolsetLabel(row.toolset),
       row.tp, row.fp, row.fn, row.tn,
       fmt(row.accuracy), fmt(row.precision), fmt(row.recall),
       {text: fmt(row.f1), className: 'strong'},
-      fmt(row.fpr), fmt(row.fnr), fmt(row.mcc), fmt(row.youden_j),
+      fmt(row.mcc), fmt(row.youden_j),
       fmt(row.cwe_accuracy),
     ]),
   );

@@ -1,91 +1,10 @@
 """Stage 4 of the pipeline -- the metrics engine and cross-tool comparison.
 
-Scores every detector in a run against the verified ground truth, then ranks
-the tool sets against one another.
-
-DETECTOR-AGNOSTIC BY DESIGN
-    This module knows nothing about how any tool works. It reads any file in a
-    run's detection directory that carries a `detector` name and a list of
-    `predictions`, and scores it. A new detector joins the comparison by
-    writing that shape -- no change is needed here. That is what lets the
-    framework claim to compare paradigms "under a common evaluation protocol":
-    there is literally one scorer.
-
-CONVENTION
-    The positive class is `vulnerable`. So a false positive is a safe program
-    flagged as vulnerable (a nuisance alert), and a false negative is a missed
-    vulnerability (a security failure).
-
-THE COMPARISON MATHEMATICS
-    LOCALISATION -- only where the ground truth records it
-        A sample may carry `vulnerable_lines`, the 1-based lines known to hold
-        the flaw, and a detector may answer with `predicted_lines`. Where both
-        exist, true positives are also scored on whether the detector pointed
-        within config.LOCALISATION_TOLERANCE_LINES of a real one.
-
-        This matters as soon as real code is scored. On a 40-line generated
-        program built around one planted flaw, "is this file vulnerable" and
-        "where is the flaw" are the same question. On a 150-line file from a
-        real repository where two lines are wrong, they are not, and a
-        file-level verdict alone cannot tell a tool that found the bug from
-        one that flagged an unrelated line and was counted correct.
-
-        Runs without line-level truth -- every generated run -- report
-        `localisable: 0` and the block is skipped rather than scored as zero.
-
-    Four layers, from most standard to most specific to this project:
-
-    1. Confusion matrix and the usual rates -- accuracy, precision, recall,
-       F1, FPR, FNR. Universally understood, and what the project brief asks
-       for.
-
-    2. Two single-number summaries that behave better than accuracy on an
-       unbalanced set, which is what judging tends to leave behind:
-         - Matthews Correlation Coefficient (MCC), a correlation between
-           prediction and truth over the whole confusion matrix. Ranges -1 to
-           +1; 0 is chance. It is the honest headline number, because unlike
-           accuracy it cannot be inflated by always answering with the
-           majority class.
-         - Youden's J = recall + specificity - 1. Ranges -1 to +1, 0 is
-           chance. Reads as "how much better than guessing", balancing the two
-           error types symmetrically.
-
-    3. NO SINGLE COMBINED SCORE.
-
-       An earlier version ranked detectors by a weighted sum of F1, (1-FPR)
-       and CWE accuracy. That has been removed deliberately. Collapsing three
-       different questions into one number hides which of them a tool actually
-       failed, and the weights were an editorial choice that silently decided
-       the ordering: a reader could not tell whether a tool led because it
-       detected better or because the weighting happened to suit it.
-
-       Every detector is now reported with the standard confusion matrix and
-       the measures derived from it, which is what the vulnerability-detection
-       literature reports and what a reader can compare against other work
-       without first learning this project's private formula.
-
-       The summary table is ordered by F1 so that it is stable and readable.
-       That ordering is a presentation convenience, NOT a score: F1 ignores
-       true negatives entirely, so a tool leading on F1 may still be the one
-       crying wolf most often. Read the full row, not the position.
-
-    4. Per-round metrics. Re-analysing a run archives the previous detection
-       pass rather than discarding it, so one run can hold several passes --
-       "with Bandit alone" and "with Bandit plus an LLM", say. Each archived
-       round is scored with the same function as the current one, against the
-       same manifest, so the rows are directly comparable.
-
-       Comparability has one precondition, and it is checked rather than
-       assumed: a round scored before a re-judging pass was measured on a
-       different admitted sample set. Those rounds are flagged, because
-       comparing them against the current numbers would be comparing two
-       different datasets.
-
-    5. Pairwise agreement between tools, as Cohen's kappa. This is the only
-       measure here that does not need ground truth, which makes it the one
-       that still works on ingested GitHub code. Two tools that agree strongly
-       are largely redundant; two that disagree are finding different things,
-       which is the more interesting result for a comparison study.
+Scores every detector in a run against the verified ground truth using one code
+path, whatever toolset the detector belongs to: confusion matrix and the usual
+rates, MCC and Youden's J, CWE identification, line-level localisation where
+truth allows it, per-round history, and pairwise Cohen's kappa. No combined
+score is reported; see docs/decisions.md.
 
 Run with:
     python src/evaluate.py <run_id>
@@ -94,40 +13,43 @@ Run with:
 from __future__ import annotations
 
 import math
+import re
 import sys
 
 import config
 import runstore
 from common import get_logger, read_json, write_json
+from detectors import toolset_label
 
 LINE = "-" * 78
 
 
-# ---------------------------------------------------------------------------
-# Metric computation
-# ---------------------------------------------------------------------------
+# --- Metric computation ---
+
+def detector_display_name(name: str) -> str:
+    """Normalise a stored detector name for display.
+
+    The LLM toolset writes its own row label at detection time, as
+    "LLM (<model>)". Results recorded before model display names were wired
+    in carry the raw endpoint id there, so an old run would print
+    "LLM (gpt-6-luna)" beside a new one's "LLM (GPT-6 Luna)". Rewriting it
+    here means one spelling across every run, and leaves any other detector
+    name untouched.
+    """
+    match = re.fullmatch(r"LLM \((.+)\)", name or "")
+    if not match:
+        return name
+    return f"LLM ({config.model_display_name(match.group(1))})"
+
 
 def safe_div(numerator: float, denominator: float) -> float:
     """Divide, returning 0.0 rather than raising when the denominator is zero.
-
-    Zero denominators are normal here, not bugs: a tool that flags nothing has
-    `tp + fp == 0`, which leaves precision undefined. Reporting 0.0 keeps the
-    table printable on small or degenerate runs.
     """
     return numerator / denominator if denominator else 0.0
 
 
 def score(manifest: list[dict], predictions: list[dict]) -> dict:
-    """Compute the full metric block for one detector.
-
-    Args:
-        manifest: ground truth, one entry per sample.
-        predictions: that detector's verdicts.
-
-    Returns:
-        A dict with the confusion-matrix counts and every metric described in
-        the module docstring.
-    """
+    """Compute the full metric block for one detector."""
     tolerance = config.LOCALISATION_TOLERANCE_LINES
 
     truth = {entry["id"]: entry for entry in manifest}
@@ -148,29 +70,21 @@ def score(manifest: list[dict], predictions: list[dict]) -> dict:
 
         pred = by_id.get(sample_id)
 
-        # A detector that returns nothing for a sample counts as having said
-        # "not vulnerable". Silence is a miss, not an exemption -- otherwise a
-        # tool could improve its score by declining to answer on hard cases.
-        # This also matters for the static analysers, which report findings
-        # rather than per-file verdicts: no finding legitimately means "I
-        # consider this file clean".
+        # Silence is a miss, not an exemption: without this a tool could improve
+        # its score by declining on hard cases, and for a static analyser no
+        # finding already means "I consider this file clean".
         predicted = pred["predicted_label"] if pred else config.LABEL_SAFE
         actual = entry["label"]
 
         if actual == config.LABEL_VULNERABLE:
             if predicted == config.LABEL_VULNERABLE:
                 tp += 1
-                # CWE identification is scored ONLY on true positives. Asking
-                # whether a missed vulnerability was correctly categorised is
-                # meaningless, and scoring the category on a false positive
-                # would reward a lucky guess about a flaw that is not there.
+                # CWE and position are scored only on true positives: a missed
+                # sample has no site to find, and crediting them inside a false
+                # positive rewards a lucky guess about a flaw that is not there.
                 if pred and pred.get("predicted_cwe") == entry["cwe"]:
                     cwe_correct += 1
 
-                # Scored only on true positives, for the same reason as the
-                # CWE: there is no site to find in a sample the detector
-                # missed, and crediting a position inside a false positive
-                # would reward pointing precisely at a flaw that is not there.
                 truth_lines = entry.get("vulnerable_lines") or []
                 if truth_lines:
                     localisable += 1
@@ -195,30 +109,11 @@ def score(manifest: list[dict], predictions: list[dict]) -> dict:
     specificity = safe_div(tn, tn + fp)
     cwe_accuracy = safe_div(cwe_correct, tp)
 
-    # LOCALISATION -- did the detector point at the right place?
-    #
-    # Three counts rather than one ratio, because a single number cannot tell
-    # the two ways of scoring zero apart:
-    #
-    #   localisable  true positives whose ground truth records the vulnerable
-    #                lines. The denominator. Zero for a run whose samples have
-    #                no line-level ground truth (every generated run today),
-    #                which makes the whole block inert rather than wrong.
-    #   located      ... of those, how many the detector named any line for.
-    #   localised    ... of those, how many named a line within
-    #                config.LOCALISATION_TOLERANCE_LINES of a real one.
-    #
-    # So `localisation_accuracy` of 0.0 with `located` 0 means the detector
-    # never reports positions -- true of the LLM arm as currently prompted and
-    # of the ML arm, which answers per file. The same 0.0 with `located` high
-    # means it does report them and they are wrong. Those are opposite
-    # findings and the write-up must not merge them.
-    #
-    # `localisation_precision` is deliberately NOT computed. It would need
-    # every flawed line in each sample to be known, and the ground truth here
-    # records the lines a fix commit touched -- which is a lower bound, not a
-    # complete list. Reporting a precision against an incomplete key would
-    # punish a tool for finding a real flaw nobody had labelled.
+    # Three counts rather than one ratio, because one number cannot tell the
+    # two ways of scoring zero apart: accuracy 0.0 with `located` 0 means the
+    # detector never reports positions, the same 0.0 with `located` high means
+    # it does and they are wrong. No precision figure: the truth records the
+    # lines a fix commit touched, a lower bound. See docs/methodology.md.
     localisation_accuracy = safe_div(localised, localisable)
 
     # Matthews Correlation Coefficient. The denominator is the square root of
@@ -237,8 +132,6 @@ def score(manifest: list[dict], predictions: list[dict]) -> dict:
         "recall": recall,             # of everything real, how much was caught
         "specificity": specificity,   # of everything safe, how much was cleared
         "f1": safe_div(2 * precision * recall, precision + recall),
-        "fpr": safe_div(fp, fp + tn),  # false alarm rate on safe code
-        "fnr": safe_div(fn, fn + tp),  # miss rate on vulnerable code
         "mcc": mcc,
         "youden_j": recall + specificity - 1.0,
         "cwe_accuracy": cwe_accuracy,
@@ -252,16 +145,7 @@ def score(manifest: list[dict], predictions: list[dict]) -> dict:
 
 
 def per_cwe(manifest: list[dict], predictions: list[dict]) -> dict[str, dict]:
-    """Break detection performance down by vulnerability category.
-
-    This is where the interesting differences between paradigms appear:
-    rule-based tools are strong on categories with a clear syntactic signature
-    and weak on ones needing data-flow reasoning.
-
-    Only vulnerable samples are counted -- a safe program has no category to
-    detect. Returns, per CWE: how many exist, how many were flagged, and how
-    many were additionally given the right category label.
-    """
+    """Break detection performance down by vulnerability category."""
     by_id = {pred["id"]: pred for pred in predictions}
     stats: dict[str, dict] = {}
 
@@ -286,24 +170,10 @@ def per_cwe(manifest: list[dict], predictions: list[dict]) -> dict[str, dict]:
     return stats
 
 
-# ---------------------------------------------------------------------------
-# Pairwise agreement
-# ---------------------------------------------------------------------------
+# --- Pairwise agreement ---
 
 def cohens_kappa(labels_a: list[str], labels_b: list[str]) -> float:
-    """Chance-corrected agreement between two detectors' verdicts.
-
-    Raw percentage agreement is misleading when both tools mostly answer the
-    same way: two detectors that call everything safe agree 100% of the time
-    while sharing no actual judgement. Kappa subtracts the agreement expected
-    from their individual answer rates alone.
-
-        kappa = (p_observed - p_expected) / (1 - p_expected)
-
-    Returns 1.0 for perfect agreement, 0.0 for chance, negative for systematic
-    disagreement. Returns 1.0 when both label everything identically and no
-    disagreement is possible, which is the conventional degenerate case.
-    """
+    """Chance-corrected agreement between two detectors' verdicts."""
     if not labels_a or len(labels_a) != len(labels_b):
         return 0.0
 
@@ -324,11 +194,7 @@ def cohens_kappa(labels_a: list[str], labels_b: list[str]) -> float:
 
 def agreement_matrix(manifest: list[dict],
                      results: list[dict]) -> list[dict]:
-    """Cohen's kappa for every pair of detectors.
-
-    Ground truth is not used, so this analysis works on ingested code with no
-    labels -- the one part of the evaluation that does.
-    """
+    """Cohen's kappa for every pair of detectors."""
     sample_ids = [entry["id"] for entry in manifest]
 
     # Align every detector's verdicts to the same sample order, filling a
@@ -358,31 +224,25 @@ def agreement_matrix(manifest: list[dict],
     return pairs
 
 
-# ---------------------------------------------------------------------------
-# Report assembly
-# ---------------------------------------------------------------------------
+# --- Report assembly ---
 
 def score_round(manifest: list[dict], results: list[dict]) -> list[dict]:
     """Score one detection pass: the standard metrics for each detector in it.
-
-    Shared by the current pass and every archived round, so a round can never
-    be scored by a different code path than the one it is compared against.
     """
     rows = []
     for result in results:
         metrics = score(manifest, result["predictions"])
         rows.append({
-            "name": result.get("detector", result.get("detector_key", "?")),
+            "name": detector_display_name(
+                result.get("detector", result.get("detector_key", "?"))),
             "key": result.get("detector_key", ""),
-            "arm": result.get("detector_type", ""),
+            "toolset": result.get("detector_type", ""),
             "tp": metrics["tp"], "fp": metrics["fp"],
             "fn": metrics["fn"], "tn": metrics["tn"],
             "accuracy": metrics["accuracy"],
             "precision": metrics["precision"],
             "recall": metrics["recall"],
             "f1": metrics["f1"],
-            "fpr": metrics["fpr"],
-            "fnr": metrics["fnr"],
             "mcc": metrics["mcc"],
             "youden_j": metrics["youden_j"],
             "cwe_accuracy": metrics["cwe_accuracy"],
@@ -392,31 +252,10 @@ def score_round(manifest: list[dict], results: list[dict]) -> list[dict]:
 
 def build_rounds(run, manifest: list[dict], current: list[dict],
                  current_round_id: str | None = None) -> list[dict]:
-    """Score the current pass and every earlier one, newest first.
-
-    Args:
-        run: the Run being evaluated.
-        manifest: the verified manifest everything is scored against.
-        current: the detector results of the current pass.
-        current_round_id: the archived round `current` was read from, excluded
-            from the history below so the current pass is not also offered as
-            its own predecessor. None when `current` came from the flat
-            detection directory, which is the pre-rounds fallback.
-
-    Returns:
-        One entry per pass. The first is always the current one, labelled as
-        such so a reader can tell it from the archive.
-    """
+    """Score the current pass and every earlier one, newest first."""
     sample_count = len(manifest)
     archive = {meta["round_id"]: meta for meta in run.list_detection_rounds()}
 
-    # The pass's own note -- its tool selection -- in preference to a generic
-    # one, since that is what distinguishes it from the passes beneath it.
-    #
-    # An empty current pass is named for what it is. The pass ran judging only,
-    # so there is nothing to show at the top and the archive below holds every
-    # set of numbers this run has; saying "latest pass" over an empty table
-    # would read as a failure rather than as a selection.
     if not current:
         current_label = "no detectors selected -- run detection to score them"
     elif current_round_id:
@@ -439,10 +278,6 @@ def build_rounds(run, manifest: list[dict], current: list[dict],
     }]
 
     for meta in archive.values():
-        # The pass being reported as current is not also one of its
-        # predecessors. Matched on the round id rather than on the scores,
-        # which is exact: `_same_scores` below cannot tell a genuine repeat of
-        # an identical pass from the current one.
         if current_round_id and meta["round_id"] == current_round_id:
             continue
         results = run.detection_results_for_round(meta["round_id"])
@@ -451,21 +286,12 @@ def build_rounds(run, manifest: list[dict], current: list[dict],
 
         scored = score_round(manifest, results)
 
-        # A round is archived by copying the live detection files, so the
-        # newest archive is a byte-for-byte copy of the pass that just ran.
-        # Shown as an "earlier pass" it would appear beneath every single run,
-        # offering the current numbers back as their own history with a
-        # uniformly zero delta. Only a round that actually differs is a
-        # comparison, so an identical one is dropped here rather than in the
-        # UI -- the text report reads from the same list and must not
-        # disagree with the page.
+        # A round is archived by copying the live detection files, so the newest
+        # archive duplicates the pass that just ran. Shown as an "earlier pass"
+        # it would offer the current numbers back as their own history, so it is
+        # dropped here -- the text report reads the same list.
         if _same_scores(scored, rounds[0]["detectors"]):
             continue
-        # A round scored against a different number of samples was measured on
-        # a different dataset -- almost always because the run was re-judged
-        # between passes. Its numbers are kept but marked, because putting
-        # them beside the current ones without a warning compares two
-        # different things.
         archived_count = meta.get("sample_count")
         comparable = archived_count in (None, sample_count)
         rounds.append({
@@ -482,10 +308,6 @@ def build_rounds(run, manifest: list[dict], current: list[dict],
 
 def _same_scores(left: list[dict], right: list[dict]) -> bool:
     """True if two scored passes hold the same detectors with the same counts.
-
-    Compared on the confusion matrix rather than on the derived rates: the
-    four counts determine every rate, and comparing integers avoids deciding
-    how close two floats have to be before they are "the same".
     """
     def matrix(rows: list[dict]) -> dict:
         return {
@@ -499,23 +321,6 @@ def _same_scores(left: list[dict], right: list[dict]) -> bool:
 
 def build_baseline(run) -> dict | None:
     """The scores of the run this one was derived from, for a direct contrast.
-
-    A perturbed run holds rewritten copies of another run's samples, so the
-    interesting question is not "how did this score" but "how much did it move
-    from the clean original". That needs the parent's numbers next to this
-    run's, which nothing else in the report provides.
-
-    The parent's STORED evaluation is read rather than recomputed. Its samples
-    are different files -- that is the whole point of a perturbed run -- so
-    scoring them against this run's manifest would be meaningless. Both sides
-    were scored against their own manifest by the same code, and because the
-    rewrite preserves labels the two manifests agree on every label, which is
-    what makes the comparison valid.
-
-    Returns:
-        `{run_id, label, detectors: [...]}` using the same row shape as a
-        round, or None when this run was not derived from another, the parent
-        is missing, or the parent has not been evaluated.
     """
     parent_id = run.metadata().get("derived_from")
     if not parent_id or not runstore.is_valid_run_id(parent_id):
@@ -545,10 +350,11 @@ def build_baseline(run) -> dict | None:
     for row in rows:
         normalised.append({
             "name": row.get("name", "?"),
-            "arm": row.get("arm", ""),
+            # Rounds archived before the rename carry "arm".
+            "toolset": row.get("toolset", row.get("arm", "")),
             **{key: row.get(key, 0) for key in (
                 "tp", "fp", "fn", "tn", "accuracy", "precision", "recall",
-                "f1", "fpr", "fnr", "mcc", "youden_j", "cwe_accuracy",
+                "f1", "mcc", "youden_j", "cwe_accuracy",
             )},
         })
 
@@ -561,38 +367,11 @@ def build_baseline(run) -> dict | None:
 
 
 def build_report(run_id: str) -> dict:
-    """Assemble the complete evaluation for one run as serialisable data.
-
-    Keeping scoring separate from presentation means the terminal report, the
-    JSON file and the browser can never disagree -- they render one structure.
-
-    Returns:
-        A dict with `run`, `dataset`, `detectors`, `ranking`, `agreement` and
-        `samples` keys.
-
-    Raises:
-        SystemExit: if the run has no samples or no detector results.
-    """
+    """Assemble the complete evaluation for one run as serialisable data."""
     run = runstore.load_run(run_id)
     manifest = run.read_verified_manifest()
     meta = run.metadata()
 
-    # "This pass" is the newest archived round -- the tools the last detection
-    # run actually produced -- and NOT the flat detection directory, which
-    # holds the newest file per tool across every pass ever run here. Scoring
-    # the directory meant a pass with one detector was reported as thirteen,
-    # twelve of them scored against a manifest they were never run on and
-    # distinguishable only by a coverage figure.
-    #
-    # A pass that selected no detectors archives no round at all, so the
-    # newest round then belongs to an EARLIER pass. Judging sets
-    # `detection_stale_after_judging` whenever results from before it are
-    # still on disk, and detection clears it again, which makes the flag an
-    # answer to exactly the question asked here: is the newest round still the
-    # pass that just ran? When it is not, this pass has no detectors and says
-    # so. Re-judging a run with no tools selected used to report the previous
-    # five under a heading reading "this pass", every one of them marked STALE
-    # because they had been scored against labels they never saw.
     detection_stale = bool(meta.get("detection_stale_after_judging"))
     archive = run.list_detection_rounds()
     current_round = (None if detection_stale
@@ -601,20 +380,15 @@ def build_report(run_id: str) -> dict:
     results = (run.detection_results_for_round(current_round_id)
                if current_round_id else [])
 
-    # The fallback is for a run detected before rounds were recorded, which
-    # has no archive to read; it keeps those runs evaluating exactly as they
-    # did. An empty round falls back too, so a pass whose archive could not be
-    # read is not reported as having produced nothing. It is skipped when the
-    # results are known to predate the current labels -- that is the one case
-    # where the flat directory holds no answer worth showing as current.
+    # "This pass" is the newest archived round, not the flat detection
+    # directory, which holds the newest file per tool across every pass. A pass
+    # that selected no detectors archives no round, so the newest round may
+    # belong to an earlier one; `detection_stale_after_judging` answers that.
+    # The fallback covers runs with no rounds recorded. See docs/operations.md.
     if not results and not detection_stale:
         current_round_id = None
         results = run.detection_results()
 
-    # True when detection has to be re-run before there are current numbers:
-    # either nothing has been detected since the last judging pass, or nothing
-    # ever was. Carried in the report so the page and the text report can say
-    # why the current pass is empty instead of rendering an empty table.
     detection_pending = not results
 
     if not manifest:
@@ -653,36 +427,21 @@ def build_report(run_id: str) -> dict:
     for result in results:
         metrics = score(labelled, result["predictions"])
 
-        # COVERAGE -- what fraction of the scored samples this detector
-        # actually returned a verdict for.
-        #
-        # `score` deliberately treats a missing verdict as "not vulnerable",
-        # because for a static analyser silence genuinely means "I consider
-        # this file clean". But that same rule silently rewards a STALE result
-        # file: re-judging a run changes which samples are admitted, and an old
-        # detection file then covers only part of the new manifest while being
-        # credited with a correct "safe" call on every sample it never saw.
-        # One such file scored a false positive rate of 0.000 and ranked third
-        # on 6 of 15 samples.
-        #
-        # Coverage makes that visible instead of plausible.
         covered = sum(
             1 for pred in result["predictions"] if pred["id"] in labelled_ids
         )
         coverage = safe_div(covered, len(labelled))
 
-        # An unlabelled run -- ingested code that was never judged -- has no
-        # samples to cover, so `safe_div` returns 0.0 and every detector looked
-        # STALE on a run where staleness cannot arise. The marker tells the
-        # reader to re-run detection, which would change nothing: what is
-        # missing is ground truth, not verdicts. Said once by the unlabelled
-        # note in the report instead.
+        # The fraction of scored samples this detector answered at all. `score`
+        # treats a missing verdict as "not vulnerable", which rewards a stale
+        # file: re-judging changes which samples are admitted, and the old file
+        # is credited with a correct "safe" call on each one it never saw. An
+        # unlabelled run has nothing to cover, so staleness cannot arise.
         stale = bool(labelled) and coverage < 1.0
 
         # A detector may carry a second prediction set scored under the strict
-        # exact-CWE policy (the static tools do). Scoring both means the
-        # hierarchy rule -- which was added after it was seen to disadvantage a
-        # tool -- can never be mistaken for the only number available.
+        # exact-CWE policy (the static tools do), so the hierarchy rule can
+        # never be mistaken for the only number available.
         metrics_strict = None
         if result.get("predictions_strict"):
             metrics_strict = score(labelled, result["predictions_strict"])
@@ -692,9 +451,9 @@ def build_report(run_id: str) -> dict:
             "covered_samples": covered,
             "is_stale": stale,
             "metrics_strict": metrics_strict,
-            "name": result["detector"],
+            "name": detector_display_name(result["detector"]),
             "key": result.get("detector_key", ""),
-            "arm": result.get("detector_type", "unknown"),
+            "toolset": result.get("detector_type", "unknown"),
             "model": result.get("model", ""),
             "runtime_seconds": result.get("runtime_seconds"),
             "metrics": metrics,
@@ -749,7 +508,7 @@ def build_report(run_id: str) -> dict:
             {
                 "rank": position,
                 "name": d["name"] + (" [STALE]" if d.get("is_stale") else ""),
-                "arm": d["arm"],
+                "toolset": d["toolset"],
                 "coverage": d["coverage"],
                 "tp": d["metrics"]["tp"],
                 "fp": d["metrics"]["fp"],
@@ -759,8 +518,6 @@ def build_report(run_id: str) -> dict:
                 "precision": d["metrics"]["precision"],
                 "recall": d["metrics"]["recall"],
                 "f1": d["metrics"]["f1"],
-                "fpr": d["metrics"]["fpr"],
-                "fnr": d["metrics"]["fnr"],
                 "mcc": d["metrics"]["mcc"],
                 "youden_j": d["metrics"]["youden_j"],
                 "cwe_accuracy": d["metrics"]["cwe_accuracy"],
@@ -808,12 +565,10 @@ def evaluate_run(run_id: str, on_progress=None) -> dict:
     return report
 
 
-# ---------------------------------------------------------------------------
-# Text rendering
-# ---------------------------------------------------------------------------
+
+# --- Text rendering ---
 # Plain ASCII on purpose: the Windows console defaults to the cp1252 code page
 # and raises UnicodeEncodeError on box-drawing characters.
-
 def render_report(report: dict) -> str:
     """Render the report as plain text, for the terminal and the .txt file."""
     out: list[str] = []
@@ -840,19 +595,20 @@ def render_report(report: dict) -> str:
         f"CWE categories   : {len(dataset['cwes'])}  "
         f"({', '.join(dataset['cwes']) if dataset['cwes'] else 'none'})"
     )
-    out.append(f"Generator        : {dataset['generator_model']}")
+    out.append("Generator        : "
+               f"{config.model_display_name(dataset['generator_model'])}")
     if dataset.get("judges"):
-        out.append(f"Judges           : {', '.join(dataset['judges'])}")
+        out.append("Judges           : " + ", ".join(
+            config.model_display_name(j) for j in dataset["judges"]))
 
     # An unlabelled run (ingested code) has nothing to be accurate against, so
-    # every rate below is computed over zero samples and comes out as 0.000.
-    # Said plainly here, because a column of zeroes reads like "this tool
-    # scored nothing" rather than "there was nothing to score".
+    # every rate below comes out as 0.000. Said plainly, because a column of
+    # zeroes reads like "this tool scored nothing".
     unlabelled = dataset["labelled_samples"] == 0
     if unlabelled:
         out.append("")
         out.append("  NOTE: this run has no ground-truth labels, so accuracy,")
-        out.append("        precision, recall, F1, FPR, FNR and MCC are NOT")
+        out.append("        precision, recall, F1 and MCC are NOT")
         out.append("        meaningful and are shown as 0.000 only because the")
         out.append("        formulas divide by zero. The pairwise agreement")
         out.append("        section below IS valid -- it needs no reference")
@@ -874,7 +630,8 @@ def render_report(report: dict) -> str:
         m = detector["metrics"]
         out.append("")
         out.append(LINE)
-        out.append(f"DETECTOR: {detector['name']}   [{detector['arm']} arm]")
+        out.append(f"DETECTOR: {detector['name']}   "
+                   f"[{toolset_label(detector['toolset'])} toolset]")
         if detector.get("is_stale"):
             out.append(
                 f"  *** STALE: only {detector['covered_samples']}/"
@@ -904,8 +661,6 @@ def render_report(report: dict) -> str:
         out.append(f"    Precision              {m['precision']:.3f}")
         out.append(f"    Recall                 {m['recall']:.3f}")
         out.append(f"    F1-score               {m['f1']:.3f}")
-        out.append(f"    False Positive Rate    {m['fpr']:.3f}")
-        out.append(f"    False Negative Rate    {m['fnr']:.3f}")
         out.append(f"    MCC                    {m['mcc']:+.3f}")
         out.append(f"    Youden's J             {m['youden_j']:+.3f}")
         out.append(
@@ -972,21 +727,21 @@ def render_report(report: dict) -> str:
     out.append("RESULTS -- all detectors, this round")
     out.append(LINE)
     out.append(
-        f"  {'detector':<32}{'arm':<8}"
+        f"  {'detector':<32}{'toolset':<8}"
         f"{'TP':>4}{'FP':>4}{'FN':>4}{'TN':>4}"
-        f"{'Acc':>8}{'Prec':>7}{'Rec':>7}{'F1':>7}{'FPR':>7}{'MCC':>8}{'CWE':>7}"
+        f"{'Acc':>8}{'Prec':>7}{'Rec':>7}{'F1':>7}{'MCC':>8}{'CWE':>7}"
     )
     for row in report["ranking"]:
         out.append(
-            f"  {row['name'][:31]:<32}{row['arm']:<8}"
+            f"  {row['name'][:31]:<32}{toolset_label(row['toolset']):<8}"
             f"{row['tp']:>4}{row['fp']:>4}{row['fn']:>4}{row['tn']:>4}"
             f"{row['accuracy']:>8.3f}{row['precision']:>7.3f}"
-            f"{row['recall']:>7.3f}{row['f1']:>7.3f}{row['fpr']:>7.3f}"
+            f"{row['recall']:>7.3f}{row['f1']:>7.3f}"
             f"{row['mcc']:>+8.3f}{row['cwe_accuracy']:>7.3f}"
         )
     out.append("")
     out.append(
-        "  Acc=accuracy  Prec=precision  Rec=recall  FPR=false positive rate"
+        "  Acc=accuracy  Prec=precision  Rec=recall"
     )
     out.append(
         "  MCC=Matthews correlation (-1..+1, 0=chance)  "
@@ -1056,7 +811,7 @@ def render_report(report: dict) -> str:
                 )
             out.append(
                 f"      {'detector':<32}{'TP':>4}{'FP':>4}{'FN':>4}{'TN':>4}"
-                f"{'Acc':>8}{'Prec':>7}{'Rec':>7}{'F1':>7}{'FPR':>7}{'MCC':>8}"
+                f"{'Acc':>8}{'Prec':>7}{'Rec':>7}{'F1':>7}{'MCC':>8}"
             )
             for row in entry["detectors"]:
                 out.append(
@@ -1064,7 +819,7 @@ def render_report(report: dict) -> str:
                     f"{row['tp']:>4}{row['fp']:>4}{row['fn']:>4}{row['tn']:>4}"
                     f"{row['accuracy']:>8.3f}{row['precision']:>7.3f}"
                     f"{row['recall']:>7.3f}{row['f1']:>7.3f}"
-                    f"{row['fpr']:>7.3f}{row['mcc']:>+8.3f}"
+                    f"{row['mcc']:>+8.3f}"
                 )
 
     # --- agreement ----------------------------------------------------------
@@ -1096,10 +851,6 @@ def render_report(report: dict) -> str:
             else "safe" if sample.get("label") == config.LABEL_SAFE
             else "?"
         )
-        # `or "-"` rather than a dict default: ingested samples carry the keys
-        # with an explicit None value, so `.get(key, "-")` returns None and
-        # format() then raises. This is the difference between "key absent" and
-        # "key present but empty", and only the former is covered by a default.
         row = (
             f"{sample['id']:<12}{(sample.get('cwe') or '-'):<10}"
             f"{str(sample.get('difficulty') or '-')[:6]:<8}{truth:<7}"

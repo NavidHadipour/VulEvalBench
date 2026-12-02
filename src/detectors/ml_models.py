@@ -1,93 +1,10 @@
-"""Arm 2 -- machine-learning detectors: four models in two families.
+"""Toolset 2 -- machine-learning detectors: three models in two families.
 
-The arm deliberately holds two kinds of model side by side, because they
-answer different questions and are measured under different protocols. Keeping
-both is the point: the contrast is itself a result.
-
-    FAMILY A -- PRETRAINED, FROZEN            (never sees this benchmark)
-        ml_farasat    BiLSTM + word2vec. Farasat & Posegga, ACM CODASPY 2024.
-        ml_vudenc     LSTM + word2vec.   Wartschinski et al., IST 144 (2022).
-
-    FAMILY B -- TRAINED HERE, ON THIS RUN     (learns from the samples)
-        ml_tfidf      lexical.  Token and character n-grams.
-        ml_embedding  semantic. Neural code embeddings of each program.
-
-WITHIN EACH FAMILY, EXACTLY ONE THING DIFFERS
-    Family A shares a corpus, a tokenisation and seven per-vulnerability
-    heads, and differs only in the network -- so any gap between its two
-    members is attributable to the architecture. Family B shares a classifier
-    (logistic regression), the same samples and the same folds, and differs
-    only in the representation -- so any gap there is attributable to lexical
-    versus semantic features.
-
-    Adding a second variable in either case would make the comparison
-    uninterpretable. This mirrors the paired-generation logic used for the
-    dataset itself: change one thing at a time, or you cannot attribute the
-    result.
-
-THE TWO FAMILIES ARE NOT MEASURED THE SAME WAY, AND THAT MUST BE STATED
-    This is the single most important caveat in this arm.
-
-    Family A is asked a question exactly as Bandit or an LLM is: one question,
-    one answer, no training, no knowledge of this dataset. Its numbers are
-    directly comparable with the static and LLM arms.
-
-    Family B learns from the same tens of samples it is scored on. Every one
-    of its predictions is therefore made OUT OF FOLD -- the model that labels
-    a sample was fitted without ever seeing it -- because scoring on training
-    data would report memorisation as detection. That is the honest way to put
-    a supervised learner next to unsupervised tools, but it remains a
-    different protocol, and a write-up that prints both families in one
-    ranking without saying so is misleading.
-
-    Why keep Family B at all, once Family A removed the need for it? Because
-    it measures something Family A cannot: how much signal is learnable from
-    this dataset itself. A lexical model that scores well is evidence the
-    generator leaves surface giveaways; one that scores at chance is evidence
-    the samples are lexically balanced. That is a property of the BENCHMARK
-    rather than of any tool, and it is worth reporting for its own sake.
-
-HOW FAMILY A REACHES A FILE-LEVEL VERDICT
-    Neither pretrained model classifies files. Both slide a ~200-character
-    window across the source and score each window, because the papers' unit
-    of prediction is a token in its context. `vudenc_pipeline` owns that.
-
-    A sample is vulnerable if ANY window reaches the authors' own 0.5
-    operating point, and the responding head names the CWE. That rule matches
-    the static arm, where a file is vulnerable if the linter reports any
-    in-scope finding. It was not tuned: choosing a pooling rule by which one
-    maximises MCC against these labels would be fitting the test set. For the
-    record, the alternatives were measured and none separated the classes
-    either -- see docs/ARCHITECTURE.md.
-
-WHAT FAMILY A CAN AND CANNOT BE ASKED
-    Seven vulnerability types, five of which are benchmark categories
-    (CWE-89, 79, 78, 94, 22). For the other eleven the models have no head at
-    all and answer "safe" every time -- not because the code is clean but
-    because nobody trained them on the question. Every pretrained result file
-    records a `coverage` block naming which samples were in scope, and the
-    write-up must quote it next to the score.
-
-    Family B has no such limit: it learns whatever categories the run happens
-    to contain. That is another reason the two are not interchangeable.
-
-HONEST LIMITATIONS, BOTH FAMILIES
-    Family A scores near chance here, flagging the safe twin about as often as
-    the vulnerable one. That is a measurement, not a bug: the tokeniser port is
-    verified identical to the authors' own, and on their real-world example
-    files the models behave as published. The samples are short and synthetic
-    rather than the large real files the models were fitted on; the paired
-    design differs by a handful of tokens, which the same group's adversarial
-    study found these models cannot survive; and the published word2vec
-    vocabulary is small enough (3,576 tokens) that `flask`, `request` and
-    `sqlite3` are out-of-vocabulary, leaving the taint source invisible.
-
-    Family B is severely data-starved at the sizes this project produces --
-    tens of samples -- so its numbers are poor and noisy. That is a real
-    finding about dataset size, not a defect; it becomes meaningful at the
-    few-hundred-sample scale the framework is built for. The CWE multiclass
-    head in particular needs far more data than the binary head, and declines
-    to predict when it has too little rather than guessing.
+Family A is pretrained elsewhere and only runs inference here: the Passau
+BiLSTM. Family B (TF-IDF and embeddings, each with logistic regression) is
+trained on the run it scores, out of fold. The two families are not on the
+same protocol, so their numbers carry that label wherever they are printed
+together. See docs/methodology.md.
 """
 
 from __future__ import annotations
@@ -103,32 +20,28 @@ from sklearn.pipeline import FeatureUnion
 import config
 from common import MODELS_DIR, Progress
 from detectors import build_result, make_prediction
-from detectors.vudenc_pipeline import ModelUnavailable, PretrainedDetector
+from detectors.lstm_pipeline import (
+    ModelUnavailable,
+    PretrainedDetector,
+    tensorflow_report,
+)
 from providers import ProviderError, embed_texts
 
 
 class InsufficientData(RuntimeError):
-    """The dataset is too small or too one-sided to train on.
-
-    Raised by the trained family only; the pretrained models do no fitting and
-    cannot run short of data. A dedicated type so the runner can report "this
-    arm could not run on this run" as a normal outcome rather than a crash --
-    which is what happens when judging admits only vulnerable samples, or only
-    three samples in total.
-    """
+    """The dataset is too small or too one-sided to train on."""
 
 
-# ---------------------------------------------------------------------------
-# The two published model families
-# ---------------------------------------------------------------------------
-# Built once per process and reused: loading TensorFlow plus seven networks
-# takes several seconds, and a run scores every sample against both families.
 
+# --- The published model family ---
+# Built once per process and reused: loading TensorFlow plus the networks takes
+# several seconds, and a run scores every sample against the whole family.
 _FAMILIES = {
     "ml_farasat": {
         "detector_key": "ml_farasat",
-        "label": "BiLSTM (Farasat & Posegga 2024)",
-        "directory": config.VUDENC_FARASAT_DIR,
+        "label": "BiLSTM",
+        "vulnerabilities": config.BILSTM_VULNERABILITIES,
+        "directory": config.BILSTM_DIR,
         "word2vec": "word2vec_withString10-200-300.model",
         "dimensions": 300,
         "citation": (
@@ -136,51 +49,13 @@ _FAMILIES = {
             "Python Source Code Vulnerability Detection', ACM CODASPY 2024"
         ),
     },
-    "ml_vudenc": {
-        "detector_key": "ml_vudenc",
-        "label": "LSTM (VUDENC, Wartschinski et al. 2022)",
-        "directory": config.VUDENC_ORIGINAL_DIR,
-        "word2vec": "word2vec_withString10-100-200.model",
-        "dimensions": 200,
-        "citation": (
-            "L. Wartschinski et al., 'VUDENC: Vulnerability Detection with "
-            "Deep Learning on a Natural Codebase for Python', Information and "
-            "Software Technology 144 (2022)"
-        ),
-    },
 }
 
-# The original VUDENC artefacts are incomplete upstream, so the slot can be
-# pointed at Farasat's instead. See VUDENC_USE_FARASAT_WEIGHTS in config.py
-# for what that does and does not measure. The rewrite happens here, once, at
-# import, so every reader of _FAMILIES sees the same thing -- a detector whose
-# label and citation describe what it will actually load.
-if config.VUDENC_USE_FARASAT_WEIGHTS:
-    _FAMILIES["ml_vudenc"].update({
-        "directory": config.VUDENC_FARASAT_DIR,
-        "word2vec": _FAMILIES["ml_farasat"]["word2vec"],
-        "dimensions": _FAMILIES["ml_farasat"]["dimensions"],
-        "label": "BiLSTM (Farasat weights in the VUDENC slot)",
-        "citation": _FAMILIES["ml_farasat"]["citation"],
-        "substituted": True,
-        "substitution_note": (
-            "VUDENC's own word2vec vector array was never published, so this "
-            "detector loads Farasat & Posegga's 300-dimensional embedding and "
-            "BiLSTM weights instead. It therefore duplicates ml_farasat and "
-            "measures nothing of Wartschinski et al. (2022). Do not report it "
-            "as a VUDENC result."
-        ),
-    })
-
-# Models registered by whoever installed this, from models.local.json. Merged
-# after the substitution above so a user entry is never rewritten by it, and
-# imported lazily-ish: model_registry imports config and nothing heavy, so
-# this costs nothing at import time.
-#
-# A registry entry describes WHERE weights are, not a new architecture: it
-# feeds this same word2vec -> recurrent -> per-window-score pipeline. See the
-# note in model_registry.py about what a genuinely different model needs.
 try:
+# Models registered by whoever installed this, merged after the substitution
+# above so a user entry is never rewritten by it. A registry entry describes
+# WHERE weights are, not a new architecture: it feeds this same
+# word2vec -> recurrent -> per-window-score pipeline.
     from model_registry import ml_families as _user_ml_families
 
     for _key, _spec in _user_ml_families().items():
@@ -195,15 +70,7 @@ except Exception as _exc:                                    # noqa: BLE001
 
 
 def runner_for(detector_key: str):
-    """A `run_*`-shaped callable for any family in _FAMILIES.
-
-    The shipped families have named wrappers (`run_farasat`, `run_vudenc`)
-    because detect.py's RUNNERS table is written out explicitly and a named
-    function reads better there. A family registered in models.local.json has
-    no such wrapper to write, so detect.py builds one through this -- without
-    it a registered ML model would appear in every menu and then have nothing
-    to execute.
-    """
+    """A `run_*`-shaped callable for any family in _FAMILIES."""
     def run(run_, manifest: list[dict], log, on_count=None) -> dict:
         return _run_family(detector_key, run_, manifest, log, on_count=on_count)
 
@@ -218,11 +85,7 @@ def user_family_keys() -> list[str]:
 
 
 def family_labels() -> dict[str, str]:
-    """Every pretrained family's detector key and display label.
-
-    Exposed for model_registry.builtin_models("ml"), so it does not have to
-    reach into the private _FAMILIES dict.
-    """
+    """Every pretrained family's detector key and display label."""
     return {key: spec["label"] for key, spec in _FAMILIES.items()}
 
 
@@ -239,27 +102,16 @@ def _family(detector_key: str) -> PretrainedDetector:
             word2vec_file=spec["word2vec"],
             weight_pattern="model_{vulnerability}.h5",
             dimensions=spec["dimensions"],
+            vulnerabilities=spec.get("vulnerabilities"),
         )
     return _CACHE[detector_key]
 
 
-# Availability is cached per process. Every page of the web interface renders
-# the sidebar, which asks every detector whether it can run; without this the
-# unavailable family re-read and re-failed on its 8.6 MB word2vec pickle on
-# each page load, for an answer that cannot change while the process lives.
 _AVAILABILITY: dict[str, bool] = {}
 
 
 def family_available(detector_key: str) -> bool:
-    """True if this family's weights and embedding table are usable.
-
-    Called by `detect.available_tools()` to grey the detector out rather than
-    let a user start a run that cannot finish. Never raises: a missing file is
-    an expected state on a fresh checkout, before `fetch_models.py` has run.
-
-    The answer is cached, so dropping a newly obtained weight file into
-    `models/` needs a restart of the web app to be noticed.
-    """
+    """True if this family's weights and embedding table are usable."""
     if detector_key not in _AVAILABILITY:
         try:
             _AVAILABILITY[detector_key] = _family(detector_key).available()
@@ -268,44 +120,49 @@ def family_available(detector_key: str) -> bool:
     return _AVAILABILITY[detector_key]
 
 
-# ---------------------------------------------------------------------------
-# Scoring one run
-# ---------------------------------------------------------------------------
+# --- Scoring one run ---
 
 def _covered(cwe: str | None) -> bool:
     """True if this sample's planted CWE is one the models have a head for."""
-    return cwe in config.VUDENC_COVERED_CWES
+    return cwe in config.LSTM_COVERED_CWES
 
 
 def _run_family(detector_key: str, run, manifest: list[dict], log,
                 on_count=None) -> dict:
-    """Score every sample in `manifest` with one pretrained model family.
-
-    Args:
-        detector_key: `ml_farasat` or `ml_vudenc`.
-        run: the Run whose samples are being scored.
-        manifest: the verified manifest entries to judge.
-        log: the run logger.
-        on_count: optional progress sink -- see common.Progress. These
-            models run on the CPU in this process, one sample at a time, so
-            a large run takes minutes with nothing else to show for it.
-
-    Returns:
-        A result in the common shape, with `coverage` and `model_details`
-        recorded alongside the predictions.
-
-    Raises:
-        ModelUnavailable: if the family's artefacts are missing. Deliberately
-            not caught here -- a model that never loaded has not found the
-            files clean, and silently emitting "safe" for every sample would
-            award it perfect specificity for doing nothing.
-    """
+    """Score every sample in `manifest` with one pretrained model family."""
     spec = _FAMILIES[detector_key]
     detector = _family(detector_key)
 
     log.info(f"  loading {spec['label']}")
+    heads = detector.vulnerabilities
+    # Which config key governs this family, so the warning below points at
+    # the setting a reader would actually have to change. A family registered
+    # on this installation carries its own list in models.local.json.
+    setting = ("config.BILSTM_VULNERABILITIES"
+               if detector_key == "ml_farasat" else "models.local.json")
     log.info(f"    {len(detector.lookup)} word2vec tokens, "
-             f"{len(config.VUDENC_VULNERABILITIES)} per-vulnerability models")
+             f"{len(heads)} of {len(config.LSTM_VULNERABILITIES)} "
+             f"per-vulnerability model(s): {', '.join(heads)}")
+    if len(heads) < len(config.LSTM_VULNERABILITIES):
+        # On the record in every run log: the categories this detector was
+        # never asked about cannot be counted against it, and cannot be
+        # counted for it either.
+        log.warning(
+            f"    {spec['label']} scores {len(heads)} head(s) only, so it "
+            f"cannot detect the categories the others cover. See {setting}."
+        )
+
+    # Logged because a run's timing is only interpretable if the thread
+    # count is on the record, and because TensorFlow refuses a change once an
+    # op has been built -- a silent "not applied" would otherwise look
+    # identical to "applied".
+    threading = tensorflow_report()
+    device = f"GPU {threading['gpus']}" if threading.get("gpus") else "CPU"
+    if threading.get("applied"):
+        log.info(f"    TensorFlow: {threading['threads']} threads, {device}")
+    else:
+        log.info(f"    TensorFlow: {device}, "
+                 f"{threading.get('detail', 'threading unchanged')}")
 
     predictions: list[dict] = []
     scores_by_sample: dict[str, dict[str, float]] = {}
@@ -339,7 +196,7 @@ def _run_family(detector_key: str, run, manifest: list[dict], log,
 
         strongest = max(scores, key=scores.get)
         probability = scores[strongest]
-        is_vulnerable = probability >= config.VUDENC_THRESHOLD
+        is_vulnerable = probability >= config.LSTM_THRESHOLD
 
         if is_vulnerable:
             reasoning = (
@@ -348,7 +205,7 @@ def _run_family(detector_key: str, run, manifest: list[dict], log,
             )
         else:
             reasoning = (
-                f"{spec['label']}: no head reached {config.VUDENC_THRESHOLD} "
+                f"{spec['label']}: no head reached {config.LSTM_THRESHOLD} "
                 f"on any window (strongest was '{strongest}' at "
                 f"{probability:.3f})"
             )
@@ -356,7 +213,7 @@ def _run_family(detector_key: str, run, manifest: list[dict], log,
         predictions.append(make_prediction(
             sample_id,
             is_vulnerable,
-            config.VUDENC_CWE_MAP.get(strongest),
+            config.LSTM_CWE_MAP.get(strongest),
             probability,
             reasoning,
         ))
@@ -371,29 +228,17 @@ def _run_family(detector_key: str, run, manifest: list[dict], log,
     log.info(f"    {len(in_coverage)}/{len(manifest)} samples fall in a "
              f"category these models were trained for")
 
-    if spec.get("substituted"):
-        # Loud, every run. The registry's display name for this slot still
-        # says VUDENC, and a reader skimming a report would take the number
-        # at face value.
-        log.warning(f"    NOTE: {spec['substitution_note']}")
-
     result = build_result(detector_key, predictions, {
         "model_family": spec["label"],
         "citation": spec["citation"],
         "pretrained": True,
-        # Carried into every result file when this slot is running on
-        # borrowed artefacts, so the caveat travels with the numbers instead
-        # of living only in config.py. Absent on an unsubstituted family.
-        **({"substituted": True,
-            "substitution_note": spec["substitution_note"]}
-           if spec.get("substituted") else {}),
-        "threshold": config.VUDENC_THRESHOLD,
+        "threshold": config.LSTM_THRESHOLD,
         "pooling": "max over context windows (any window >= threshold)",
         # Recorded so a reader can see how much of the benchmark these models
         # were ever in a position to answer. Quoted next to the score in the
         # report; see the coverage note in this module's docstring.
         "coverage": {
-            "covered_cwes": config.VUDENC_COVERED_CWES,
+            "covered_cwes": config.LSTM_COVERED_CWES,
             "samples_in_coverage": len(in_coverage),
             "samples_out_of_coverage": len(out_of_coverage),
             "out_of_coverage_ids": out_of_coverage,
@@ -401,71 +246,25 @@ def _run_family(detector_key: str, run, manifest: list[dict], log,
         "window_scores": scores_by_sample,
     })
 
-    # The registry supplies the name every report prints, and for this slot it
-    # says "LSTM (VUDENC 2022)" -- which is no longer what ran. Overridden
-    # here so a comparison table cannot present borrowed weights as the
-    # original model.
-    if spec.get("substituted"):
-        result["detector"] = spec["label"]
-
     return result
 
 
-# ---------------------------------------------------------------------------
-# The two runner entry points
-# ---------------------------------------------------------------------------
+# --- The runner entry point ---
 
 def run_farasat(run, manifest: list[dict], log, on_count=None) -> dict:
-    """Score a run with the Passau BiLSTM (Farasat & Posegga, CODASPY 2024).
-
-    A bidirectional LSTM over a stacked recurrent network, trained on the
-    VUDENC corpus with 300-dimensional word2vec embeddings. The published
-    averages are precision 96.2%, recall 93.3%, F-score 94.7% on the authors'
-    own held-out split -- measured per context window, not per file.
-    """
+    """Score a run with the Passau BiLSTM (Farasat & Posegga, CODASPY 2024)."""
     return _run_family("ml_farasat", run, manifest, log, on_count=on_count)
 
 
-def run_vudenc(run, manifest: list[dict], log, on_count=None) -> dict:
-    """Score a run with the original VUDENC LSTM (Wartschinski et al., 2022).
-
-    The model the Passau work builds on: a single LSTM layer over
-    200-dimensional word2vec embeddings, reporting 82-96% precision and 78-87%
-    recall across the seven vulnerability types.
-
-    Note that this detector is usually unavailable. Its word2vec vector array
-    was saved by gensim to a `.npy` sidecar that the authors never published,
-    and it cannot be reconstructed by retraining -- a fresh word2vec run
-    produces a different vector space that the pretrained LSTM would read as
-    noise. `fetch_models.py` explains how to enable it if you obtain the file.
-    """
-    return _run_family("ml_vudenc", run, manifest, log, on_count=on_count)
 
 
-# =========================================================================
-# FAMILY B -- trained on this run's own samples, scored out of fold
-# =========================================================================
-# Everything below learns from the dataset it is scored on. See the protocol
-# note in the module docstring: these numbers are NOT directly comparable
-# with the static, LLM or pretrained-ML arms, and must be labelled as such
-# wherever they are printed beside them.
-
-
+# --- FAMILY B -- trained on this run's own samples, scored out of fold ---
+# Everything below learns from the dataset it is scored on, so these numbers
+# are NOT directly comparable with the static, LLM or pretrained-ML toolsets and
+# must be labelled as such wherever they are printed beside them. See
+# docs/methodology.md.
 def _usable_folds(labels: list[int], requested: int) -> int:
-    """Choose a fold count this dataset can actually support.
-
-    A stratified split cannot make more folds than the rarest class has
-    members: with three vulnerable samples, five folds is impossible. Rather
-    than let scikit-learn raise, the count is reduced to what the data allows,
-    and the caller records the number actually used.
-
-    Returns:
-        The usable fold count, at least 2.
-
-    Raises:
-        InsufficientData: if even two folds are impossible -- fewer than two
-            members in a class, or only one class present.
-    """
+    """Choose a fold count this dataset can actually support."""
     counts = np.bincount(np.asarray(labels, dtype=int))
     present = counts[counts > 0]
 
@@ -487,22 +286,12 @@ def _usable_folds(labels: list[int], requested: int) -> int:
 
 
 def _binary_predictions(features, labels: list[int], folds: int):
-    """Out-of-fold binary predictions and their probabilities.
-
-    Args:
-        features: the design matrix, however it was built.
-        labels: 1 for vulnerable, 0 for safe.
-        folds: number of stratified folds.
-
-    Returns:
-        `(predicted, probability)` arrays, aligned with the input rows.
-    """
-    # `class_weight="balanced"` because judging can leave the two classes
-    # lopsided -- judges drop unconvincing vulnerable samples more often than
-    # safe ones. Without it the model would learn to answer "safe" by default
-    # and score well on accuracy while detecting nothing.
-    # `max_iter` is raised well above the default because sparse n-gram
-    # features converge slowly and the default 100 stops early with a warning.
+    """Out-of-fold binary predictions and their probabilities."""
+        # `class_weight="balanced"` because judging can leave the classes
+        # lopsided -- judges drop unconvincing vulnerable samples more often than
+        # safe ones -- and without it the model learns to answer "safe" by
+        # default. `max_iter` is raised because sparse n-gram features converge
+        # slowly and the default 100 stops early with a warning.
     classifier = LogisticRegression(
         max_iter=2000, class_weight="balanced",
     )
@@ -522,17 +311,7 @@ def _binary_predictions(features, labels: list[int], folds: int):
 
 def _cwe_predictions(features, labels: list[int], cwes: list[str],
                      folds: int) -> list[str | None]:
-    """Out-of-fold CWE predictions for the vulnerable samples.
-
-    Trained only on the vulnerable rows, since a safe program has no category.
-    Returns None for every row when there is too little data to attempt it --
-    which is the common case at small dataset sizes, and is reported honestly
-    rather than filled with a guess.
-
-    Returns:
-        A list aligned with the full input, holding a CWE string for rows the
-        model could predict and None elsewhere.
-    """
+    """Out-of-fold CWE predictions for the vulnerable samples."""
     vulnerable_rows = [i for i, label in enumerate(labels) if label == 1]
     result: list[str | None] = [None] * len(labels)
 
@@ -566,7 +345,7 @@ def _cwe_predictions(features, labels: list[int], cwes: list[str],
         )
     except ValueError:
         # Stratification can still fail on pathological class distributions;
-        # declining to predict a category is better than failing the arm.
+        # declining to predict a category is better than failing the toolset.
         return result
 
     for row, cwe in zip(vulnerable_rows, predicted):
@@ -619,22 +398,10 @@ def _dataset(run, manifest: list[dict]) -> tuple[list[str], list[int], list[str]
     return sources, labels, cwes
 
 
-# ---------------------------------------------------------------------------
-# Detector 1 -- lexical (TF-IDF)
-# ---------------------------------------------------------------------------
+# --- Detector 1 -- lexical (TF-IDF) ---
 
 def run_tfidf(run, manifest: list[dict], log) -> dict:
-    """Train and score the lexical ML detector.
-
-    Two feature blocks are combined:
-      - word n-grams, which capture API names such as `os.system` or `pickle`;
-      - character n-grams, which survive identifier renaming and catch
-        fragments like `shell=` or `% (` that word tokenisation splits apart.
-
-    `min_df=1` because at these dataset sizes a feature appearing in a single
-    program may still be the informative one; the usual reason to raise it --
-    controlling vocabulary size -- does not apply to tens of files.
-    """
+    """Train and score the lexical ML detector."""
     log.info("  training TF-IDF + Logistic Regression")
 
     sources, labels, cwes = _dataset(run, manifest)
@@ -660,21 +427,10 @@ def run_tfidf(run, manifest: list[dict], log) -> dict:
     )
 
 
-# ---------------------------------------------------------------------------
-# Detector 2 -- semantic (code embeddings)
-# ---------------------------------------------------------------------------
+# --- Detector 2 -- semantic (code embeddings) ---
 
 def run_embedding(run, manifest: list[dict], log) -> dict:
-    """Train and score the embedding-based ML detector.
-
-    Programs are embedded by the endpoint's code embedding model, then fed to
-    the same logistic regression as the lexical detector.
-
-    Long files are truncated before embedding: the model has a fixed context
-    window, and a request exceeding it is rejected outright. Truncation is
-    recorded in the result so a run where it happened often can be spotted --
-    it would mean the tail of those programs was never seen.
-    """
+    """Train and score the embedding-based ML detector."""
     log.info("  embedding samples via the judgment endpoint")
 
     sources, labels, cwes = _dataset(run, manifest)

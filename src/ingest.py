@@ -1,41 +1,9 @@
 """Alternative input source -- analyse real code instead of generated samples.
 
-The generated benchmark is synthetic by construction: every program was written
-to order by a model. That is what makes it balanced and label-complete, and it
-is also its central weakness -- a tool could do well on it and still be useless
-on real software.
-
-This module lets the same tool sets run over real Python: a public GitHub
-repository, or a directory already on this machine. An ingested run flows
-through exactly the same detection and comparison stages as a generated one.
-
-THE THING TO UNDERSTAND ABOUT INGESTED RUNS -- there is no ground truth
-    Nobody has labelled that repository. So every ingested sample is stored
-    with `label: "unknown"`, and `evaluate.py` excludes unlabelled samples from
-    accuracy, precision, recall, F1, FPR, FNR and MCC. Computing those against
-    guessed labels would produce numbers that look authoritative and mean
-    nothing.
-
-    What still works, and is the point of doing this at all:
-      - the tools all run and produce verdicts;
-      - Cohen's kappa between every pair of tools is fully valid, because
-        agreement does not need a reference answer;
-      - the raw flag rate per tool is comparable -- a tool that flags 60% of a
-        mature codebase is telling you something about itself.
-
-    If labels are wanted, the judging stage can be run over an ingested run to
-    have the judge models assign them. Those labels are model opinions, not
-    ground truth, and anything derived from them must say so.
-
-SAFETY
-    Ingested code is never executed. Every tool in the framework reads source
-    as text: the static analysers parse it, the ML models tokenise or embed it,
-    the LLM detectors read it. Nothing imports or runs it, which is what makes
-    it safe to point this at an arbitrary repository.
-
-Run with:
-    python src/ingest.py https://github.com/owner/repo
-    python src/ingest.py C:\\path\\to\\local\\project
+Clones a GitHub repository or reads a local directory, copies the Python files
+into a run under neutral filenames, and writes a manifest with no labels. Runs
+built this way support agreement measures but not accuracy, since nothing
+establishes ground truth.
 """
 
 from __future__ import annotations
@@ -65,12 +33,10 @@ SKIP_DIRECTORIES = {
 MIN_FILE_BYTES = 200
 MAX_FILE_BYTES = 100_000
 
-# Only a well-formed https GitHub URL is accepted. The URL is passed to
-# `git clone` as an argument, so it is validated against a strict pattern
-# rather than sanitised: without this, a string beginning with `--upload-pack=`
-# would be read by git as an option rather than a URL and could run a command.
-# `subprocess` is also called with a list and no shell, so there is no shell
-# metacharacter exposure either way.
+# Only a well-formed https GitHub URL is accepted, validated against a strict
+# pattern rather than sanitised: a string beginning `--upload-pack=` would
+# otherwise be read by git as an option and could run a command. `subprocess`
+# is also called with an argument list and no shell.
 GITHUB_URL_RE = re.compile(
     r"^https://(?:www\.)?github\.com/"
     r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
@@ -87,19 +53,7 @@ def _is_skipped(path: Path, root: Path) -> bool:
 
 
 def collect_python_files(root: Path, limit: int) -> list[Path]:
-    """Find analysable Python files under `root`.
-
-    Args:
-        root: directory to search.
-        limit: stop after this many files. Ingestion is bounded because the
-            LLM and embedding arms make one API call per sample -- pointing
-            this at a large repository without a cap would be slow and
-            expensive.
-
-    Returns:
-        Up to `limit` paths, sorted for a deterministic selection so the same
-        repository ingests the same files each time.
-    """
+    """Find analysable Python files under `root`."""
     candidates: list[Path] = []
 
     for path in sorted(root.rglob("*.py")):
@@ -119,14 +73,7 @@ def collect_python_files(root: Path, limit: int) -> list[Path]:
 
 
 def _clone_repository(url: str, destination: Path, log) -> Path:
-    """Shallow-clone a GitHub repository.
-
-    `--depth 1` fetches only the current commit: history is irrelevant here and
-    a full clone of a large project would be far slower for no benefit.
-
-    Raises:
-        SystemExit: if the URL is not an accepted GitHub URL, or git fails.
-    """
+    """Shallow-clone a GitHub repository."""
     if not GITHUB_URL_RE.match(url):
         raise SystemExit(
             f"Not an accepted GitHub URL: {url!r}\n"
@@ -162,20 +109,7 @@ def ingest(
     label: str = "",
     on_progress=None,
 ) -> dict:
-    """Ingest real Python code into a new run.
-
-    Args:
-        source: a GitHub https URL, or a path to a local directory or .py file.
-        max_files: cap on how many files to take; see `collect_python_files`.
-        label: free-text note stored in the run metadata.
-        on_progress: callable taking one string; receives every log line.
-
-    Returns:
-        A summary dict including the new `run_id`.
-
-    Raises:
-        SystemExit: if the source cannot be read or contains no usable files.
-    """
+    """Ingest real Python code into a new run."""
     ensure_dirs()
 
     is_github = source.startswith("http://") or source.startswith("https://")
@@ -221,12 +155,9 @@ def ingest(
     log.info(f"  found {len(files)} analysable Python file(s)")
 
     # --- copy into the run, renaming neutrally -----------------------------
-    # The originals stay where they are; the run holds its own immutable copy,
-    # so a later re-analysis reads exactly the bytes that were scored.
-    #
-    # Sample filenames are neutral for the same reason as in a generated run:
-    # a detector must not be able to infer anything from the path. The original
-    # path is preserved in the manifest for display.
+    # The run holds its own immutable copy, so a later re-analysis reads exactly
+    # the bytes that were scored. Filenames are neutral because a detector must
+    # not infer anything from the path; the original is kept in the manifest.
     manifest: list[dict] = []
     for position, path in enumerate(files, start=1):
         sample_id = f"sample_{position:03d}"

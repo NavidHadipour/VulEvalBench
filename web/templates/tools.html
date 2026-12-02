@@ -20,10 +20,10 @@
   </p>
 </header>
 
-{% for arm, entries in arms.items() %}
+{% for toolset, entries in toolsets.items() %}
   {% if entries %}
     <section class="card">
-      <h2>{{ arm_names[arm] }}</h2>
+      <h2>{{ toolset_names[toolset] }}</h2>
 
       {% for entry in entries %}
         <div class="tool-card">
@@ -72,10 +72,10 @@
           <td>free</td>
         </tr>
         <tr>
-          <td class="strong">Judgment API</td>
+          <td class="strong">Uni Passau models</td>
           <td>remote, OpenAI-compatible</td>
           <td>judging, LLM detection, embeddings</td>
-          <td>Judge A / Judge B, LLM detector</td>
+          <td>Judges, LLM detector models</td>
           <td>per token</td>
         </tr>
         <tr>
@@ -118,7 +118,7 @@
 </section>
 
 <section class="card">
-  <h2>How the arms are measured differently</h2>
+  <h2>How the toolsets are measured differently</h2>
   <ul class="notes">
     <li>
       <strong>Static analysers</strong> report findings, not per-file verdicts.
@@ -131,11 +131,11 @@
       every result file.
     </li>
     <li>
-      <strong>ML models</strong> are the only arm that learns from the data it
+      <strong>ML models</strong> are the only toolset that learns from the data it
       is scored on, so every prediction is made <em>out of fold</em>: the model
       that labelled a sample was fitted without ever seeing it. Scoring them on
       their training data would report memorisation as detection and would be
-      wildly unfair to the other two arms, which never see a label at all. This
+      wildly unfair to the other two toolsets, which never see a label at all. This
       difference in protocol must be stated in any write-up.
     </li>
     <li>

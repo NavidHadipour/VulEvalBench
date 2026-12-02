@@ -1,66 +1,9 @@
 """Semantics-preserving perturbation of benchmark samples -- robustness testing.
 
-WHAT THIS IS FOR
-    A detector should answer the same way about two programs that do the same
-    thing. If renaming a variable or splitting a string literal flips its
-    verdict, the detector was keying on surface form rather than on the
-    weakness itself -- and its headline accuracy is measuring the wrong thing.
-
-    This module rewrites a run's samples without changing what they do, so the
-    tools can be re-measured on the altered copies. The gap between the two
-    scores is the robustness result.
-
-PROVENANCE -- the six transformations are not invented here
-    They are the ones applied in
-
-        T. Farasat, A. Bouzid and J. Posegga, "Adversarial Evaluation of
-        Machine Learning-Based Python Source Code Vulnerability Detectors",
-        CEUR Workshop Proceedings Vol-4075.
-
-    which found that these alone collapse two strong Python detectors:
-
-        VUDENC LSTM                 accuracy 97.8%  ->  59.6%
-        Farasat & Posegga BiLSTM    accuracy 98.8%  ->  40.4%
-
-    That paper evaluates XSS only, on the ML arm only. Running the same
-    transformations through this framework extends it on both axes at once:
-    every CWE category the generator produces, and all three detector arms
-    rather than just the learned models. The static analysers and the LLMs have
-    never been measured against it.
-
-    The wider argument for label-preserving evaluation is Risse & Bohme,
-    "Uncovering the Limits of Machine Learning for Automatic Vulnerability
-    Detection", USENIX Security 2024: if a change does not alter the
-    vulnerability, the prediction should not change either.
-
-WHY A NEW RUN RATHER THAN AN EDIT IN PLACE
-    Perturbing a run writes a NEW run containing the altered samples, linked
-    back to the original by `derived_from`. The original is never touched.
-
-    That keeps the append-only promise the whole store is built on, and it
-    means the clean and perturbed results are two ordinary runs -- so the
-    existing comparison machinery shows them side by side with no special
-    case anywhere in evaluate.py or the web layer.
-
-HOW "SEMANTICS-PRESERVING" IS ENFORCED
-    Claiming a rewrite is harmless is not the same as it being harmless, and a
-    transformation that silently breaks a program would quietly destroy the
-    dataset it was meant to test. So every perturbed file must clear three
-    gates before it is accepted:
-
-      1. it parses (`ast.parse`);
-      2. `generate.check_runtime_soundness` reports nothing new -- the same
-         pyflakes and call-signature check the generator's own output faces;
-      3. at least one transformation actually applied.
-
-    A file failing any gate is written out UNCHANGED and recorded as skipped.
-    Degrading to the original is always safe; shipping a broken program is not.
-
-    The judging stage is the second line of defence, and it is why the
-    supervisor placed this option before it: the transformations are supposed
-    to preserve the label, so re-judging the perturbed samples *tests* that
-    claim instead of assuming it. A sample the judges no longer agree on is
-    dropped, exactly as any other unreliable label would be.
+Rewrites samples in ways that cannot change behaviour -- renaming locals,
+splitting string literals, reordering independent statements -- and emits a new
+run rather than editing one in place, so the original numbers stay comparable.
+A verdict that flips was keying on surface form.
 """
 
 from __future__ import annotations
@@ -82,18 +25,10 @@ _PROTECTED_NAMES = frozenset(dir(__builtins__) if isinstance(__builtins__, dict)
 }
 
 
-# ---------------------------------------------------------------------------
-# Transformation 1 -- identifier renaming
-# ---------------------------------------------------------------------------
+# --- Transformation 1 -- identifier renaming ---
 
 class _LocalNameCollector(ast.NodeVisitor):
-    """Collect names that are safe to rename: locals bound inside functions.
-
-    Module-level names are excluded because anything else in the file -- or an
-    importing module -- may refer to them. Parameters are excluded because a
-    caller may pass them by keyword. Attributes are never touched: `x.send`
-    and `y.send` are unrelated, and renaming one would rename both.
-    """
+    """Collect names that are safe to rename: locals bound inside functions."""
 
     def __init__(self) -> None:
         self.candidates: set[str] = set()
@@ -128,11 +63,6 @@ class _Renamer(ast.NodeTransformer):
 
 def rename_identifiers(tree: ast.AST, rng: random.Random) -> bool:
     """Rename local variables to neutral names. Returns True if anything changed.
-
-    The replacement names are deliberately uninformative (`var_a`, `var_b`).
-    That is the point of the transformation: a detector keying on a variable
-    called `user_input` or `unsafe_query` loses that cue, while the dataflow
-    the vulnerability actually depends on is untouched.
     """
     collector = _LocalNameCollector()
     collector.visit(tree)
@@ -184,24 +114,10 @@ def rename_identifiers(tree: ast.AST, rng: random.Random) -> bool:
     return True
 
 
-# ---------------------------------------------------------------------------
-# Transformations 2 and 3 -- string literal rewriting
-# ---------------------------------------------------------------------------
+# --- Transformations 2 and 3 -- string literal rewriting ---
 
 def _protected_strings(tree: ast.AST) -> set[int]:
-    """Ids of Constant nodes that must stay literal string constants.
-
-    Two kinds, for different reasons:
-
-      - DOCSTRINGS. Rewriting the first statement of a module, class or
-        function into an expression stops it being a docstring.
-
-      - F-STRING PARTS. The literal segments of an f-string live inside a
-        JoinedStr, whose children may only be Constant or FormattedValue.
-        Replacing one with a concatenation produces an AST that `ast.unparse`
-        refuses with "Unexpected node inside JoinedStr" -- which silently cost
-        a third of the samples their perturbation before this was caught.
-    """
+    """Ids of Constant nodes that must stay literal string constants."""
     found: set[int] = set()
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.FunctionDef,
@@ -219,13 +135,7 @@ def _protected_strings(tree: ast.AST) -> set[int]:
 
 
 class _StringSplitter(ast.NodeTransformer):
-    """Split string literals into concatenations of two halves.
-
-    `"<script>"` becomes `"<scr" + "ipt>"`. The value is identical at run time,
-    but a detector matching the literal `<script>` in the source text no longer
-    sees it. This is the transformation that should separate the pattern-based
-    static analysers from the taint-based ones.
-    """
+    """Split string literals into concatenations of two halves."""
 
     def __init__(self, skip: set[int], rng: random.Random) -> None:
         self.skip = skip
@@ -246,12 +156,7 @@ class _StringSplitter(ast.NodeTransformer):
 
 
 class _AsciiEncoder(ast.NodeTransformer):
-    """Rewrite a short string literal as a join of chr() calls.
-
-    `"id"` becomes `"".join([chr(105), chr(100)])`. Semantically identical and
-    far harder to pattern-match. Restricted to short literals because the
-    expansion is verbose and would otherwise dominate the file.
-    """
+    """Rewrite a short string literal as a join of chr() calls."""
 
     def __init__(self, skip: set[int], rng: random.Random,
                  max_length: int = 12) -> None:
@@ -303,22 +208,10 @@ def encode_ascii(tree: ast.AST, rng: random.Random) -> bool:
     return transformer.changed
 
 
-# ---------------------------------------------------------------------------
-# Transformation 4 -- logic refactoring
-# ---------------------------------------------------------------------------
+# --- Transformation 4 -- logic refactoring ---
 
 class _LogicRefactorer(ast.NodeTransformer):
-    """Rewrite conditions into equivalent forms.
-
-    Only rewrites whose equivalence is unconditional are included:
-      `x.find(y) != -1`  ->  `y in x`
-      `x.find(y) == -1`  ->  `y not in x`
-      `not (a == b)`     ->  `a != b`
-
-    `.find(...) >= 0` is deliberately absent: it is equivalent for `str` but
-    not for every object defining `find`, and the transformation must hold for
-    any program the generator writes.
-    """
+    """Rewrite conditions into equivalent forms."""
 
     def __init__(self) -> None:
         self.changed = False
@@ -369,17 +262,11 @@ def refactor_logic(tree: ast.AST, rng: random.Random) -> bool:
     return transformer.changed
 
 
-# ---------------------------------------------------------------------------
-# Transformations 5 and 6 -- inserted statements
-# ---------------------------------------------------------------------------
+# --- Transformations 5 and 6 -- inserted statements ---
 
 def _insert_into_functions(tree: ast.AST, rng: random.Random,
                            make_statement) -> bool:
-    """Insert a generated statement at a random point in each function body.
-
-    Never inserted before a docstring, which would stop it being one, and
-    never into an empty body.
-    """
+    """Insert a generated statement at a random point in each function body."""
     changed = False
     for index, node in enumerate(
         n for n in ast.walk(tree)
@@ -449,25 +336,11 @@ PERTURBATION_LABELS = {
 DEFAULT_PERTURBATIONS = list(PERTURBATIONS)
 
 
-# ---------------------------------------------------------------------------
-# Applying them to one program
-# ---------------------------------------------------------------------------
+# --- Applying them to one program ---
 
 def perturb_source(source: str, kinds: list[str],
                    rng: random.Random) -> tuple[str, list[str], list[str]]:
-    """Rewrite one program, preserving what it does.
-
-    Args:
-        source: the original program text.
-        kinds: which transformations to attempt, as PERTURBATIONS keys.
-        rng: seeded, so a perturbed run is reproducible from its metadata.
-
-    Returns:
-        `(source, applied, problems)`. On any failure the ORIGINAL source is
-        returned with the reason in `problems` -- degrading to the unchanged
-        program is always safe, whereas shipping a broken one silently
-        corrupts the dataset the perturbation was meant to test.
-    """
+    """Rewrite one program, preserving what it does."""
     # Import here rather than at module scope: generate.py pulls in the
     # provider stack, and the web layer imports this module just to render the
     # checkbox labels.
@@ -517,33 +390,12 @@ def perturb_source(source: str, kinds: list[str],
     return rewritten, applied, []
 
 
-# ---------------------------------------------------------------------------
-# Applying them to a whole run
-# ---------------------------------------------------------------------------
+# --- Applying them to a whole run ---
 
 def perturb_run(source_run_id: str, kinds: list[str] | None = None,
                 seed: int | None = None, label: str = "",
                 on_progress=None) -> dict:
-    """Create a new run holding perturbed copies of another run's samples.
-
-    The source run is never modified. The new run carries `derived_from`, so
-    the pair can always be found again, and it behaves like any other run --
-    which is what lets the existing comparison views show clean against
-    perturbed with no special case.
-
-    Args:
-        source_run_id: the run whose samples are rewritten.
-        kinds: which transformations to attempt. Defaults to all six.
-        seed: RNG seed. Recorded in metadata so the run is reproducible.
-        label: optional free-text note.
-        on_progress: callback receiving log lines.
-
-    Returns:
-        A summary dict with the new `run_id` and the per-sample outcome.
-
-    Raises:
-        SystemExit: if the source run has no samples to perturb.
-    """
+    """Create a new run holding perturbed copies of another run's samples."""
     kinds = [k for k in (kinds or DEFAULT_PERTURBATIONS) if k in PERTURBATIONS]
     if not kinds:
         kinds = list(DEFAULT_PERTURBATIONS)
@@ -603,7 +455,7 @@ def perturb_run(source_run_id: str, kinds: list[str] | None = None,
                 f"  {entry['id']}: unchanged ({'; '.join(problems) or 'no reason'})"
             )
 
-        # The label and CWE are carried over deliberately: the transformations
+        # The label and CWE are carried over: the transformations
         # preserve semantics, so the ground truth is unchanged by construction.
         # Judging the perturbed run is what tests that assumption rather than
         # trusting it.
@@ -651,11 +503,7 @@ def perturb_run(source_run_id: str, kinds: list[str] | None = None,
 
 
 def main() -> None:
-    """Perturb a run from the command line.
-
-    Usage:
-        python src/perturb.py <run_id> [transformation ...]
-    """
+    """Perturb a run from the command line."""
     import sys
 
     if len(sys.argv) < 2:

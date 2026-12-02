@@ -1,82 +1,9 @@
 """Defends the pipeline against models that pad their output to the cap.
 
-THE FAILURE THIS EXISTS FOR
-    Grammar-guided decoding constrains *which* token may come next, but it
-    cannot force a model to pick a productive one. Between a value and the
-    next structural token a JSON grammar accepts unlimited whitespace, so a
-    model that is unsure what to write next can sit in that position emitting
-    newlines until its token budget runs out. The grammar never objects,
-    because whitespace is legal there.
-
-    Measured on `gemma4-31b-it` against the judgment endpoint, with the
-    verdict schema and a 4000-token budget:
-
-        {
-          "predicted_label": "not_vulnerable",
-          "predicted_cwe": null,
-          "vulnerability_count": 0,
-          "confidence_percent": 100
-          \\n  \\n  \\n  \\n  ...            <- 3960 tokens of this
-
-    Four of five fields in about 40 tokens, then a whitespace loop instead of
-    starting `"reasoning"`. The object is never closed, so
-    `providers.repair_truncated_json` salvages it and the call *succeeds* --
-    which is exactly why this hid for so long. The symptoms it produced
-    instead:
-
-      - 48 seconds per call where 0.5 would do;
-      - calls that cross the 180-second HTTP read timeout and are lost
-        entirely. On one 753-sample run, 391 judgments failed this way and
-        over half the dataset was labelled by two judges instead of three;
-      - an empty `reasoning` on every salvaged verdict, because the field the
-        loop replaced is the one the repair cannot invent.
-
-    A 753-sample judging pass took 12 h 27 m. The useful work in it was
-    minutes.
-
-WHY THIS IS NOT A PER-MODEL WORKAROUND
-    This framework is meant to be pointed at whatever models an installation
-    has, including ones that did not exist when it was written. A hardcoded
-    "gemma pads, give it 600 tokens" entry would be wrong for the next model
-    that does this and useless to anyone with a different set. So nothing here
-    names a model. Both defences key off the *shape of the response*, which is
-    observable for any model on any backend:
-
-    1. STOP SEQUENCES, always on (`stop_sequences`). A long run of literal
-       newlines cannot be legitimate output from a grammar-guided call: inside
-       a JSON string a newline must be escaped as the two characters `\\n`, so
-       real whitespace only ever appears between structural tokens, where no
-       formatter emits more than one. Six in a row means the model is looping.
-       Cutting generation there costs nothing and, crucially, protects the
-       FIRST run -- the one that would otherwise lose half its samples to
-       timeouts before anything could be learned.
-
-    2. A LEARNED BUDGET (`budget_for`), for the loops stop strings miss --
-       a backend that ignores `stop`, or padding built from some other legal
-       character. After `PADDING_CONFIRM` confirmed padding events a model's
-       budget is capped at a multiple of the longest useful response ever seen
-       from it at that call size, so the loop burns seconds instead of
-       minutes.
-
-    Both are safe under repair: a cut-short object loses only its trailing
-    fields, which for a verdict is `reasoning` and nothing that is scored. For
-    generation a short pair fails the incomplete-response check and is
-    rejected cleanly, which is the existing behaviour for a runaway.
-
-THE SHRINK IS SELF-CORRECTING, WHICH IT HAS TO BE
-    Capping a model's budget on evidence risks truncating a model that
-    genuinely needed the room. So `observe` watches for the opposite
-    signature: a call that exhausted a *reduced* budget and ended on real
-    content rather than whitespace. That is a model being cut off, not a model
-    looping, and it permanently disables shrinking for that call shape and
-    says so in the run log. Guessing wrong therefore costs one sample and
-    fixes itself, rather than quietly damaging a whole run.
-
-STATE LIVES WITH THE INSTALLATION
-    What a given model does is a property of that model and that endpoint, not
-    of this project, so it is remembered in `budgets.local.json` beside
-    `models.local.json` and excluded from version control for the same reason.
-    A second run of a known-padding model starts already defended.
+Learns a per-model response budget from what that model actually needs, and
+stops generation when a response degenerates into whitespace. State lives with
+the installation, not in the repository. See docs/decisions.md for the
+measurement that forced this.
 """
 
 from __future__ import annotations
@@ -92,36 +19,26 @@ from common import PROJECT_ROOT, active_logger, read_json, write_json
 
 STATE_FILE = PROJECT_ROOT / "budgets.local.json"
 
-# ---------------------------------------------------------------------------
-# Stop sequences
-# ---------------------------------------------------------------------------
-# Literal strings, because that is all a `stop` parameter accepts -- there is
-# no regex on either the vLLM or the Ollama side, so the shapes a loop is
-# actually built from have to be spelled out. These three cover every padding
-# run observed: bare newlines, and newlines followed by two- or four-space
-# indentation, which is what a model emits when it is pretty-printing and then
-# stalls at the indent.
+# --- Stop sequences ---
+# Literal strings, because that is all a `stop` parameter accepts on either
+# the vLLM or the Ollama side, so each shape a padding loop is built from has
+# to be spelled out: bare newlines, and newlines followed by two- or
+# four-space indentation. The repeat counts are the smallest that cannot occur
+# in real output -- a JSON formatter puts at most one newline between tokens.
 #
-# The repeat counts are the smallest that cannot occur in real output. A JSON
-# formatter puts at most one newline between tokens, so six consecutive ones
-# are already impossible; the indented forms get eight, since each repetition
-# carries fewer newlines and the extra length still only costs a dozen tokens
-# before the stop fires.
-#
-# Deliberately absent: a run of plain spaces or tabs with no newline. Deep
+# Absent: a run of plain spaces or tabs with no newline. Deep
 # indentation in a nested schema could reach one legitimately, and this list
-# must be safe for schemas this project has never seen.
+# has to be safe for schemas this project has never seen.
+#
+# See docs/decisions.md for the measurement that forced this guard.
 PADDING_STOPS = (
     "\n" * 6,
     "\n  " * 8,
     "\n    " * 8,
 )
 
-# ---------------------------------------------------------------------------
-# Thresholds
-# ---------------------------------------------------------------------------
 # Trailing whitespace this long, on a response that exhausted its budget, is a
-# loop rather than formatting. Set well above anything an indent could produce
+# loop rather than formatting. Set well above anything an indent could produce,
 # so the classification never fires on a merely verbose model.
 PADDING_MIN_FILLER_CHARS = 200
 
@@ -140,40 +57,29 @@ BUDGET_MARGIN = 3
 MIN_LEARNED_BUDGET = 384
 
 # Used only when a backend reports no token usage, to turn characters into an
-# estimated token count. Deliberately low: it overestimates tokens, which
-# makes the resulting cap generous rather than tight.
+# estimated token count. Low, so it overestimates tokens and the resulting
+# cap comes out generous rather than tight.
 CHARS_PER_TOKEN = 3.0
 
 
 _LOCK = threading.Lock()
 _STATE: dict | None = None
 
-# Observations recorded since the last write. A judging pass makes one call
-# per sample per judge, so saving on every one would mean hundreds of writes
-# of the same few numbers; saving on none would leave the file's counters
-# stale enough to mislead anyone reading it. Transitions that change a
-# decision are always written immediately, regardless of this.
 _UNSAVED = 0
+# A judging pass makes one call per sample per judge, so saving on every one
+# would mean hundreds of writes of the same few numbers. Transitions that
+# change a decision are always written immediately, regardless of this.
 SAVE_EVERY = 10
 
-# Observations that raised inside the accounting. Kept rather than discarded so
+# Observations that raised inside the accounting, kept rather than discarded so
 # `report()` can show that the guard stopped measuring -- otherwise a broken
-# detector is indistinguishable from a well-behaved set of models. A list of
-# one, trimmed in place, because a module global cannot be rebound from the
-# function that writes it without more ceremony than the message is worth.
+# detector is indistinguishable from a well-behaved set of models.
 _ACCOUNTING_ERRORS = 0
 _LAST_ACCOUNTING_ERROR: list[str] = []
 
 
 def _key(model: str, requested: int) -> str:
-    """Identify one call shape: a model at a particular budget.
-
-    The budget is part of the key because the same model is asked for a
-    two-sentence verdict at one size and two complete programs at another, and
-    the longest legitimate response differs by an order of magnitude between
-    them. Keying on the model alone would let a verdict's modest ceiling
-    truncate a generation.
-    """
+    """Identify one call shape: a model at a particular budget."""
     return f"{model}@{requested}"
 
 
@@ -202,12 +108,7 @@ _DEFAULTS = {
 
 
 def _entry(state: dict, key: str) -> dict:
-    """The record for one call shape, with any missing counter filled in.
-
-    Defaults are merged rather than only applied to a new record, so a state
-    file written by an older copy of this module -- which may be missing a
-    counter added since -- is upgraded on read instead of raising.
-    """
+    """The record for one call shape, with any missing counter filled in."""
     entry = state.setdefault(key, {})
     for name, default in _DEFAULTS.items():
         entry.setdefault(name, default)
@@ -215,11 +116,7 @@ def _entry(state: dict, key: str) -> dict:
 
 
 def _save(state: dict) -> None:
-    """Persist state, ignoring write failures.
-
-    A read-only checkout or a locked file must not break a run: the defence
-    still works in-process, it just will not be remembered for next time.
-    """
+    """Persist state, ignoring write failures."""
     global _UNSAVED
     _UNSAVED = 0
     try:
@@ -229,12 +126,7 @@ def _save(state: dict) -> None:
 
 
 def flush() -> None:
-    """Write out any observations the interval has not yet persisted.
-
-    Worth calling at the end of a stage so the file's counters match what the
-    run log reports. Not required for correctness: every change that affects a
-    future decision is written when it happens.
-    """
+    """Write out any observations the interval has not yet persisted."""
     with _LOCK:
         if _UNSAVED:
             _save(_load())
@@ -248,33 +140,18 @@ def _log(message: str) -> None:
 
 
 def stop_sequences() -> list[str]:
-    """Stop strings for a grammar-guided backend.
-
-    Returned as a list because that is what both wire protocols want, and
-    freshly each call so a backend cannot mutate the shared constant.
-    """
+    """Stop strings for a grammar-guided backend."""
     return list(PADDING_STOPS)
 
 
 def split_filler(text: str) -> tuple[str, str]:
-    """Split a response into its useful prefix and its trailing whitespace.
-
-    A padding loop always sits at the end of the text, because the grammar is
-    waiting for the next structural token and whitespace is the only thing it
-    will accept until the model produces one. So the trailing run is the whole
-    of the waste.
-    """
+    """Split a response into its useful prefix and its trailing whitespace."""
     useful = text.rstrip()
     return useful, text[len(useful):]
 
 
 def _useful_tokens(result, useful: str, text: str) -> int:
-    """Estimate how many of a response's tokens carried content.
-
-    Prorated by character count rather than re-tokenised, because the
-    tokeniser that produced these counts lives on the server and this only
-    needs to be right to within a factor that `BUDGET_MARGIN` already covers.
-    """
+    """Estimate how many of a response's tokens carried content."""
     reported = getattr(result, "output_tokens", 0) or 0
     if reported and text:
         return max(1, math.ceil(reported * len(useful) / len(text)))
@@ -282,12 +159,7 @@ def _useful_tokens(result, useful: str, text: str) -> int:
 
 
 def budget_for(model: str, requested: int) -> int:
-    """The budget to actually send for this call.
-
-    Returns `requested` unchanged for every model that has not been caught
-    padding, which is the overwhelming majority: this function is a no-op
-    until evidence says otherwise.
-    """
+    """The budget to actually send for this call."""
     with _LOCK:
         state = _load()
         entry = state.get(_key(model, requested))
@@ -303,21 +175,7 @@ def budget_for(model: str, requested: int) -> int:
 
 
 def observe(model: str, requested: int, sent: int, result) -> None:
-    """Record what one response looked like and adapt.
-
-    Args:
-        model: the model that answered.
-        requested: the budget the caller asked for -- the key's identity, and
-            what is restored if shrinking turns out to be wrong.
-        sent: the budget actually sent, which `budget_for` may have reduced.
-        result: the `ChatResult`. Read defensively, because a user-added
-            backend may not populate `meta` or the usage fields.
-
-    Never raises. A defect in accounting must not fail a sample that the model
-    answered perfectly well -- but it is counted rather than discarded, so a
-    guard that has quietly stopped working is visible in `report()` instead of
-    looking like a model that never pads.
-    """
+    """Record what one response looked like and adapt."""
     global _ACCOUNTING_ERRORS
     try:
         _observe(model, requested, sent, result)
@@ -387,21 +245,14 @@ def _observe(model: str, requested: int, sent: int, result) -> None:
                     f"short; later ones are unaffected."
                 )
         elif finish == "stop" and repaired:
-            # Generation ended without closing the object and repair salvaged
-            # it. Either a padding stop fired mid-loop or the model emitted
-            # its end-of-turn token early -- the two are indistinguishable
-            # from the response alone, since a stop string is excluded from
-            # the output it halted. Counted together, because the consequence
-            # is the same one an operator needs to know about: the response's
-            # last field is missing. Not a failure, and not worth a log line
-            # per sample; the run summary reports the total.
+            # Generation ended without closing the object and repair salvaged it.
+            # Either a padding stop fired mid-loop or the model emitted its
+            # end-of-turn token early; the two are indistinguishable from the
+            # response alone, since a stop string is excluded from the output it
+            # halted. The consequence is the same either way: the response's
+            # last field is missing.
             entry["recovered"] += 1
 
-        # Always persist a change that affects a later decision -- a verdict
-        # on this model, or a materially higher ceiling. Everything else is
-        # counters, written on an interval.
-        # A decision change is written at once; plain counters wait for the
-        # interval, so a judging pass does not rewrite the file per sample.
         global _UNSAVED
         _UNSAVED += 1
         decision_changed = (
@@ -412,11 +263,7 @@ def _observe(model: str, requested: int, sent: int, result) -> None:
 
 
 def report() -> dict:
-    """Per-call-shape totals, for the run log and the run detail page.
-
-    Carries a `__accounting_errors__` entry when any observation raised, so a
-    guard that has stopped measuring cannot be mistaken for a clean result.
-    """
+    """Per-call-shape totals, for the run log and the run detail page."""
     with _LOCK:
         out = {key: dict(entry) for key, entry in _load().items()}
     if _ACCOUNTING_ERRORS:
@@ -429,29 +276,13 @@ def report() -> dict:
 
 
 def baseline() -> dict:
-    """A counter snapshot, for reporting one stage's share of the totals.
-
-    The state is process-wide and cumulative, so a stage that logs the raw
-    totals claims its predecessor's responses as its own -- the detector
-    reporting the judge's recovered verdicts, against a model that behaved
-    perfectly for it. A stage takes this before its work and passes it to
-    `summary_lines` after.
-    """
+    """A counter snapshot, for reporting one stage's share of the totals."""
     with _LOCK:
         return {key: dict(entry) for key, entry in _load().items()}
 
 
 def summary_lines(since: dict | None = None) -> list[str]:
-    """Human-readable lines describing every model caught padding.
-
-    Args:
-        since: a `baseline()` snapshot. Given one, only what happened after it
-            is reported, which is what a per-stage log line should say.
-
-    Returns:
-        Empty when there is nothing to report, so a caller can log the list
-        unconditionally without printing a heading for no content.
-    """
+    """Human-readable lines describing every model caught padding."""
     lines = []
     snapshot = report()
     prior = since or {}
@@ -490,11 +321,7 @@ def summary_lines(since: dict | None = None) -> list[str]:
 
 
 def reset(model: str | None = None) -> None:
-    """Forget what was learned, for one model or for everything.
-
-    Here because a model served behind the same id can be swapped or upgraded,
-    and stale evidence would then cap a model that no longer pads.
-    """
+    """Forget what was learned, for one model or for everything."""
     with _LOCK:
         state = _load()
         if model is None:

@@ -1,89 +1,42 @@
-"""Arm 1 -- static analysis detectors: Bandit, Ruff and Semgrep.
+"""Toolset 1 -- static analysis detectors: Bandit, Semgrep and CodeQL.
 
-Both tools scan Python source for known-bad patterns and report findings with
-line numbers. Neither produces a per-file "is this vulnerable" verdict, so this
-module converts findings into the benchmark's verdict shape.
+All four scan Python source for known-bad patterns and report findings with
+line numbers; none produces a per-file verdict, so this module converts
+findings into the benchmark's label and CWE answer. Each runs as a subprocess
+with an argument list and no shell.
 
-WHY THREE
-    They span two axes -- analysis strategy, and implementation of a shared
-    ruleset -- which is what makes the comparison worth drawing:
+They share `_verdict_from_findings` deliberately: the conversion from findings
+to a verdict is the one place a static tool could be handed an advantage, so
+there is exactly one implementation of it and every tool in this toolset goes
+through it.
 
-    Bandit walks the AST looking for known-bad calls -- `subprocess` with
-    `shell=True`, `pickle.load`, a weak hash. It is syntactic: it asks whether
-    a dangerous call appears anywhere in the file.
-
-    Semgrep additionally performs taint analysis, tracking whether untrusted
-    input actually *reaches* a dangerous sink. It can therefore separate a
-    hardcoded path passed to `open()` from a request parameter passed to the
-    same call. That is a dataflow question rather than a syntactic one, and it
-    is precisely the distinction the Medium and Hard difficulty levels of this
-    benchmark are built around.
-
-    So where the two disagree, the disagreement is informative rather than
-    noise: it usually marks a sample where reachability, not the presence of a
-    dangerous call, decides the answer.
-
-    Ruff reimplements Bandit's flake8-bandit ruleset in a separate Rust
-    engine. It is deliberately the least independent of the three -- measured
-    over the same 15 samples, Bandit agreed with Ruff at kappa 0.706 but with
-    Semgrep at only 0.375. That redundancy is the point: where Bandit and Ruff
-    disagree, the shared ruleset cannot be the explanation, so a rule's limits
-    can be told apart from a tool's.
-
-A NOTE ON SEMGREP AND WINDOWS
-    Earlier semgrep releases had no Windows distribution -- `pip install
-    semgrep` succeeded while installing no runnable binary, which is why an
-    earlier draft of this project ran Ruff in its place. That is no longer
-    true: semgrep 1.173 ships a working Windows executable, so all three now
-    run side by side rather than one substituting for another.
-
-RULESET AND NETWORK ACCESS
-    Semgrep runs with `--config=p/python`, a curated registry ruleset. Those
-    rules are fetched from semgrep.dev on first use and cached afterwards, so
-    the first run on a machine needs network access. `run_semgrep` raises a
-    clear error if the fetch fails, rather than returning zero findings --
-    silently reporting "nothing found" would be indistinguishable from a tool
-    that ran and found the files clean.
-
-THE SCOPING DECISION -- which findings count
-    A security linter reports everything it knows about, not only the sixteen
-    categories this benchmark asks about. On the very first generated pair,
-    both tools flagged "requests call without timeout" (CWE-400) on the
-    vulnerable *and* the safe program. Counting that as "this file is
-    vulnerable" would mark every sample positive and drive the false positive
-    rate to 1.0 for a reason that has nothing to do with the question asked.
-
-    So by default a finding only counts if its CWE is one of the benchmark's
-    categories (`config.STATIC_SCOPE_TO_BENCHMARK_CWES`). Both numbers are
-    recorded either way -- `findings_total` and `findings_in_scope` -- so the
-    unscoped behaviour can be reported alongside, and the choice is visible
-    rather than buried.
-
-    This is a real methodological choice with a real effect on the headline
-    numbers, and it should be stated explicitly in any write-up.
+CodeQL differs from the other three in two ways that the code has to handle.
+It is not a pip package, so it is discovered separately (`codeql_path`), and
+it needs a database built from the source before any query runs -- the other
+three read the files directly.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import config
 import cwe_taxonomy
+from common import PROJECT_ROOT
 from detectors import build_result, make_prediction
 
-# ---------------------------------------------------------------------------
-# Tool discovery
-# ---------------------------------------------------------------------------
-# Executables are looked up next to the running interpreter rather than on
-# PATH. Both tools are installed into the project virtualenv, and the web app
-# may be launched by a process whose PATH does not include that venv's
-# Scripts/bin directory -- resolving from sys.executable is what makes the
-# tools findable from the browser as well as from a terminal.
 
+# --- Tool discovery ---
+# Executables are looked up next to the running interpreter rather than on
+# PATH: the tools are installed into the project virtualenv, and the web app
+# may be launched by a process whose PATH does not include that venv's
+# Scripts/bin directory.
 def _tool_path(tool: str) -> Path | None:
     """Locate a console script installed alongside the current interpreter."""
     bin_dir = Path(sys.executable).parent
@@ -98,10 +51,6 @@ def tool_available(tool: str) -> bool:
     return _tool_path(tool) is not None
 
 
-# The registry ruleset semgrep runs with. `p/python` is the curated Python
-# pack: broader than the security-only packs, but its findings carry CWE
-# metadata, and the scoping rule below discards anything outside the
-# benchmark's categories anyway.
 SEMGREP_CONFIG = "p/python"
 
 # Both tools report their own confidence per finding; these map onto the
@@ -110,9 +59,7 @@ SEMGREP_CONFIG = "p/python"
 TOOL_CONFIDENCE = {"HIGH": 0.9, "MEDIUM": 0.6, "LOW": 0.35}
 
 
-# ---------------------------------------------------------------------------
-# Shared finding -> verdict logic
-# ---------------------------------------------------------------------------
+# --- Shared finding -> verdict logic ---
 
 # The benchmark catalogue expanded down MITRE's ChildOf tree, computed once at
 # import. Descendants only -- see cwe_taxonomy for why ancestors are excluded.
@@ -126,18 +73,7 @@ POLICY_HIERARCHY = "hierarchy"
 
 
 def _in_scope(cwe: str | None, policy: str = POLICY_HIERARCHY) -> bool:
-    """True if a finding with this CWE should count towards a verdict.
-
-    Args:
-        cwe: the finding's category, or None.
-        policy: `POLICY_STRICT` requires the id to be a catalogue entry
-            exactly. `POLICY_HIERARCHY` also accepts any descendant of one, so
-            a tool reporting CWE-276 for a CWE-732 sample is credited rather
-            than penalised for being more specific.
-
-    Disabling `config.STATIC_SCOPE_TO_BENCHMARK_CWES` makes every finding count
-    under either policy, which is the raw out-of-the-box tool behaviour.
-    """
+    """True if a finding with this CWE should count towards a verdict."""
     if not config.STATIC_SCOPE_TO_BENCHMARK_CWES:
         return True
     if policy == POLICY_STRICT:
@@ -148,18 +84,7 @@ def _in_scope(cwe: str | None, policy: str = POLICY_HIERARCHY) -> bool:
 def _verdict_from_findings(sample_id: str, findings: list[dict],
                            tool_name: str,
                            policy: str = POLICY_HIERARCHY) -> dict:
-    """Turn one file's findings into one prediction.
-
-    Args:
-        sample_id: the sample being judged.
-        findings: that file's findings, each with `cwe`, `code` and `message`.
-        tool_name: used only in the reasoning text.
-
-    Returns:
-        A prediction in the common shape. When several in-scope findings exist,
-        the one with the highest confidence is reported as *the* predicted CWE,
-        because the benchmark asks for a single category per sample.
-    """
+    """Turn one file's findings into one prediction."""
     in_scope = [f for f in findings if _in_scope(f.get("cwe"), policy)]
 
     if not in_scope:
@@ -177,10 +102,6 @@ def _verdict_from_findings(sample_id: str, findings: list[dict],
         f"{f.get('code', '?')} {f.get('message', '')}".strip()
         for f in in_scope[:3]
     )
-    # EVERY in-scope finding's line, not just the best one's. These tools are
-    # genuinely line-precise and a file can hold several real flaws, so
-    # narrowing to the highest-confidence finding would throw away locations
-    # the tool correctly reported and score it as mislocating them.
     return make_prediction(
         sample_id,
         True,
@@ -200,19 +121,7 @@ def _empty_findings(manifest: list[dict]) -> dict[str, list[dict]]:
 def _package(tool_key: str, tool_name: str, manifest: list[dict],
              findings_by_file: dict[str, list[dict]], total: int,
              log, extra: dict) -> dict:
-    """Build the result envelope, scoring under BOTH scoping policies.
-
-    `predictions` uses the hierarchy-aware policy and is what evaluate.py
-    scores by default. `predictions_strict` uses exact CWE matching and is
-    carried alongside so the report can show both.
-
-    Reporting both is deliberate. The hierarchy rule was introduced after
-    noticing that exact matching penalised a tool for labelling findings more
-    precisely than the benchmark catalogue does -- a change made in response to
-    an observed result. Publishing only the more generous number would hide
-    that; publishing both lets a reader see exactly what the policy is worth
-    and decide for themselves.
-    """
+    """Build the result envelope, scoring under BOTH scoping policies."""
     predictions = [
         _verdict_from_findings(
             entry["id"], findings_by_file[entry["file"]], tool_name,
@@ -262,25 +171,10 @@ def _package(tool_key: str, tool_name: str, manifest: list[dict],
     return result
 
 
-# ---------------------------------------------------------------------------
-# Bandit
-# ---------------------------------------------------------------------------
+# --- Bandit ---
 
 def run_bandit(run, manifest: list[dict], log) -> dict:
-    """Run Bandit over a run's samples and convert its findings to verdicts.
-
-    Bandit is invoked once over the whole samples directory rather than once
-    per file: process start-up dominates its runtime on small files, so this is
-    an order of magnitude faster on a few hundred samples.
-
-    Args:
-        run: the `runstore.Run` whose samples should be analysed.
-        manifest: the samples to judge (the verified manifest, normally).
-        log: logger for progress.
-
-    Returns:
-        A result dict in the common shape.
-    """
+    """Run Bandit over a run's samples and convert its findings to verdicts."""
     executable = _tool_path("bandit")
     if executable is None:
         raise RuntimeError(
@@ -333,9 +227,7 @@ def run_bandit(run, manifest: list[dict], log) -> dict:
                     total, log, {"executable": executable})
 
 
-# ---------------------------------------------------------------------------
-# Semgrep
-# ---------------------------------------------------------------------------
+# --- Semgrep ---
 
 # Semgrep reports CWEs as a list of descriptive strings, e.g.
 # "CWE-918: Server-Side Request Forgery (SSRF)". Only the identifier before the
@@ -345,14 +237,6 @@ _CWE_ID_RE = re.compile(r"(CWE-\d+)")
 
 def run_semgrep(run, manifest: list[dict], log) -> dict:
     """Run Semgrep over a run's samples and convert its findings to verdicts.
-
-    Invoked once over the whole samples directory: semgrep's start-up cost
-    (loading and compiling the ruleset) dominates its runtime on small files,
-    so per-file invocation would be dramatically slower.
-
-    Unlike Bandit, semgrep performs taint analysis, so a finding here generally
-    means untrusted input was traced to a dangerous sink rather than merely
-    that a dangerous call exists.
     """
     executable = _tool_path("semgrep")
     if executable is None:
@@ -438,131 +322,8 @@ def run_semgrep(run, manifest: list[dict], log) -> dict:
                     {"executable": executable, "ruleset": SEMGREP_CONFIG})
 
 
-# ---------------------------------------------------------------------------
-# Ruff
-# ---------------------------------------------------------------------------
-# Bandit and Semgrep both report a CWE with each finding. Ruff reports only its
-# own rule code (S608, S602, ...), so the codes relevant to this benchmark's
-# categories are mapped here. Codes absent from this table still count towards
-# `findings_total` but carry no CWE, so under the default scoping rule they do
-# not by themselves mark a file vulnerable.
-RUFF_CWE_MAP = {
-    # Command injection
-    "S601": "CWE-78", "S602": "CWE-78", "S603": "CWE-78", "S604": "CWE-78",
-    "S605": "CWE-78", "S606": "CWE-78", "S607": "CWE-78", "S609": "CWE-78",
-    # SQL injection
-    "S608": "CWE-89", "S610": "CWE-89", "S611": "CWE-89",
-    # Code injection
-    "S102": "CWE-94", "S307": "CWE-94",
-    # Deserialization
-    "S301": "CWE-502", "S302": "CWE-502", "S506": "CWE-502",
-    # Hard-coded credentials
-    "S105": "CWE-798", "S106": "CWE-798", "S107": "CWE-798",
-    # Broken crypto
-    "S303": "CWE-327", "S304": "CWE-327", "S305": "CWE-327",
-    "S324": "CWE-327", "S502": "CWE-327", "S503": "CWE-327",
-    # Weak randomness
-    "S311": "CWE-330",
-    # XML external entities
-    "S313": "CWE-611", "S314": "CWE-611", "S315": "CWE-611",
-    "S316": "CWE-611", "S317": "CWE-611", "S318": "CWE-611",
-    "S319": "CWE-611", "S320": "CWE-611",
-    # Certificate validation
-    "S323": "CWE-295", "S501": "CWE-295", "S507": "CWE-295",
-    # Insecure temporary files
-    "S108": "CWE-377", "S306": "CWE-377",
-    # Overly broad permissions
-    "S103": "CWE-732",
-    # Cross-site scripting
-    "S308": "CWE-79", "S701": "CWE-79", "S702": "CWE-79",
-    # Server-side request forgery / unvalidated URL open
-    "S310": "CWE-918",
-}
-
-
-def run_ruff(run, manifest: list[dict], log) -> dict:
-    """Run Ruff's flake8-bandit ruleset over a run's samples.
-
-    WHY RUFF IS HERE ALONGSIDE BANDIT
-        Ruff reimplements the flake8-bandit ruleset in a separate Rust engine.
-        It is therefore the *least* independent of the three: measured over the
-        same 15 samples, Bandit and Ruff agreed at kappa 0.706, while Bandit and
-        Semgrep agreed at only 0.375.
-
-        That redundancy is exactly why it earns a place. Two implementations of
-        one ruleset let you separate a limitation of the *rule* from a
-        limitation of the *tool*: where Bandit and Ruff differ, the ruleset is
-        not the explanation. Ruff also scored well on its own -- it beat Semgrep
-        on F1 (0.800 vs 0.500) on that run -- so it is a strong detector, not
-        merely a control.
-
-    `--select S` restricts Ruff to the security ruleset; without it Ruff would
-    also report style and import-ordering issues, which are not vulnerabilities
-    and would swamp the findings list.
-    """
-    executable = _tool_path("ruff")
-    if executable is None:
-        raise RuntimeError(
-            "ruff is not installed in this environment: pip install ruff"
-        )
-
-    log.info("  running Ruff (S ruleset)")
-
-    process = subprocess.run(
-        [
-            str(executable), "check",
-            "--select", "S",
-            "--output-format", "json",
-            # The cache keys on path and mtime; disabling it removes any chance
-            # of a stale verdict being served for a rewritten sample.
-            "--no-cache",
-            # Samples are standalone programs, not part of this project's
-            # package, so project config must not influence their analysis.
-            "--isolated",
-            str(run.samples_dir),
-        ],
-        capture_output=True, text=True, timeout=600,
-    )
-
-    try:
-        issues = json.loads(process.stdout or "[]")
-    except json.JSONDecodeError as exc:
-        raise RuntimeError(
-            f"Could not parse Ruff output: {exc}. stderr: {process.stderr[:300]}"
-        ) from exc
-
-    findings_by_file = _empty_findings(manifest)
-    total = 0
-
-    for issue in issues:
-        filename = Path(issue.get("filename", "").replace("\\", "/")).name
-        if filename not in findings_by_file:
-            continue
-
-        code = issue.get("code", "")
-        total += 1
-        findings_by_file[filename].append({
-            "cwe": RUFF_CWE_MAP.get(code),
-            "code": code,
-            "message": issue.get("message", ""),
-            "line": (issue.get("location") or {}).get("row", 0),
-            # Ruff has no confidence model -- a rule either matches or it does
-            # not. A single mid-range constant is reported rather than inventing
-            # a spread, so the number is not mistaken for a real signal.
-            "confidence": 0.7,
-        })
-
-    return _package("static_ruff", "Ruff", manifest, findings_by_file,
-                    total, log, {"executable": executable,
-                                 "ruleset": "flake8-bandit S"})
-
-
 def _tool_version(executable: Path) -> str:
-    """Best-effort version string, recorded so a run stays reproducible.
-
-    Returns "unknown" rather than raising: a missing version string is not a
-    reason to fail a detection run.
-    """
+    """Best-effort version string, recorded so a run stays reproducible."""
     try:
         out = subprocess.run(
             [str(executable), "--version"],
@@ -571,3 +332,263 @@ def _tool_version(executable: Path) -> str:
         return (out.stdout or out.stderr).strip().splitlines()[0][:80]
     except Exception:  # noqa: BLE001 - version reporting must never be fatal
         return "unknown"
+
+
+# --- CodeQL ---
+# The only tool in this toolset that is not a pip package: CodeQL ships as a
+# standalone CLI from GitHub, so `_tool_path` -- which looks beside the running
+# interpreter for a console script -- cannot find it. Three locations are
+# tried, most specific first, so an installation can be pointed at explicitly
+# without editing code.
+#
+# LICENCE. The CodeQL CLI is not open source. GitHub's terms permit academic
+# research per user, but grant analysis only of an "Open Source Codebase", and
+# restrict automated analysis outside that case. Running this detector is
+# therefore a decision about the licence as much as about the method, which is
+# why CodeQL is absent from DEFAULT_TOOLS and must be selected explicitly.
+# See docs/decisions.md.
+def codeql_path() -> Path | None:
+    """Locate the CodeQL CLI, or None if this installation has no copy."""
+    explicit = (config.CODEQL_PATH or "").strip()
+    if explicit:
+        candidate = Path(explicit)
+        # Accept either the binary itself or the directory holding it: the
+        # distribution unpacks to a directory, and both are natural to paste
+        # into a config value.
+        if candidate.is_dir():
+            for name in ("codeql.exe", "codeql"):
+                if (candidate / name).exists():
+                    return candidate / name
+            return None
+        return candidate if candidate.exists() else None
+
+    # Unpacked inside the project. `tools/` is gitignored: the distribution is
+    # several hundred megabytes and is not ours to redistribute.
+    for name in ("codeql.exe", "codeql"):
+        bundled = PROJECT_ROOT / "tools" / "codeql" / name
+        if bundled.exists():
+            return bundled
+
+    found = shutil.which("codeql")
+    return Path(found) if found else None
+
+
+def codeql_available() -> bool:
+    """True if the CodeQL CLI can be executed. Used to grey the tool out."""
+    return codeql_path() is not None
+
+
+# CodeQL tags each rule with the CWEs it addresses, zero-padded to three
+# digits: `external/cwe/cwe-089`. Only the number is comparable with the
+# benchmark's categories, and it has to lose the padding to match "CWE-89".
+_CODEQL_CWE_TAG_RE = re.compile(r"external/cwe/cwe-0*(\d+)")
+
+
+# CodeQL reports a numeric `security-severity` (the CVSS-style band it
+# publishes per rule) and a categorical `problem.severity`. Both are mapped
+# onto the same HIGH/MEDIUM/LOW vocabulary the other static tools report, so
+# one confidence scale covers the whole toolset and no tool's numbers sit on a
+# private scale. The cut-offs are GitHub's own published bands.
+def _codeql_confidence(rule_props: dict) -> float:
+    """Map a CodeQL rule's severity onto this framework's 0.0-1.0 scale."""
+    raw = rule_props.get("security-severity")
+    if raw is not None:
+        try:
+            severity = float(raw)
+        except (TypeError, ValueError):
+            severity = None
+        if severity is not None:
+            if severity >= 7.0:
+                return TOOL_CONFIDENCE["HIGH"]
+            if severity >= 4.0:
+                return TOOL_CONFIDENCE["MEDIUM"]
+            return TOOL_CONFIDENCE["LOW"]
+
+    # No security severity: a non-security query, or an older pack. Fall back
+    # on the categorical field every SARIF rule carries.
+    bucket = {
+        "error": "HIGH", "warning": "MEDIUM", "recommendation": "LOW",
+    }.get(str(rule_props.get("problem.severity", "")).lower(), "MEDIUM")
+    return TOOL_CONFIDENCE[bucket]
+
+
+def _codeql_rule_index(sarif_run: dict) -> dict[str, dict]:
+    """Build `rule id -> {cwe, confidence, name}` from a SARIF run's rules.
+
+    A SARIF result carries only a `ruleId`; the CWE tags and the severity live
+    once per rule in the tool's driver, so the two have to be joined here.
+    """
+    driver = (sarif_run.get("tool") or {}).get("driver") or {}
+    index: dict[str, dict] = {}
+
+    for rule in driver.get("rules") or []:
+        rule_id = rule.get("id")
+        if not rule_id:
+            continue
+        props = rule.get("properties") or {}
+
+        # A rule may list several CWEs. The benchmark asks for one category per
+        # sample, so the first tag wins -- the same rule the Semgrep path
+        # follows, for the same reason.
+        cwe = None
+        for tag in props.get("tags") or []:
+            match = _CODEQL_CWE_TAG_RE.search(str(tag))
+            if match:
+                cwe = f"CWE-{int(match.group(1))}"
+                break
+
+        index[rule_id] = {
+            "cwe": cwe,
+            "confidence": _codeql_confidence(props),
+            "name": rule.get("name") or rule_id,
+        }
+
+    return index
+
+
+def _codeql_database(executable: Path, samples_dir: Path, db_dir: Path,
+                     log) -> None:
+    """Build a CodeQL database over the samples directory."""
+    log.info("    building the CodeQL database")
+    process = subprocess.run(
+        [
+            str(executable), "database", "create", str(db_dir),
+            "--language=python",
+            f"--source-root={samples_dir}",
+            "--overwrite",
+            # 0 means one thread per core. Extraction is the slow half of a
+            # CodeQL run over a directory of many small files.
+            "--threads=0",
+        ],
+        capture_output=True, text=True, timeout=1800,
+    )
+    if process.returncode != 0:
+        raise RuntimeError(
+            "CodeQL could not build a database from the samples "
+            f"(exit {process.returncode}). "
+            f"stderr: {(process.stderr or '')[-500:]}"
+        )
+
+
+def _codeql_analyze(executable: Path, db_dir: Path, sarif_file: Path,
+                    log) -> None:
+    """Run the configured query suite and write SARIF."""
+    log.info(f"    running {config.CODEQL_SUITE}")
+    process = subprocess.run(
+        [
+            str(executable), "database", "analyze", str(db_dir),
+            config.CODEQL_SUITE,
+            "--format=sarif-latest",
+            f"--output={sarif_file}",
+            # Fetch the query pack if this machine does not have it yet, so a
+            # first run works without a separate `codeql pack download`.
+            "--download",
+            "--threads=0",
+        ],
+        capture_output=True, text=True, timeout=3600,
+    )
+    if process.returncode != 0:
+        stderr = (process.stderr or "")[-600:]
+        hint = ""
+        if "download" in stderr.lower() or "registry" in stderr.lower():
+            hint = (
+                "\nThe query pack may not be reachable. Fetch it once with: "
+                f"codeql pack download {config.CODEQL_SUITE}"
+            )
+        raise RuntimeError(
+            f"CodeQL analysis failed (exit {process.returncode}). "
+            f"stderr: {stderr}{hint}"
+        )
+
+
+def run_codeql(run, manifest: list[dict], log) -> dict:
+    """Build a CodeQL database over a run's samples and score its findings."""
+    executable = codeql_path()
+    if executable is None:
+        raise RuntimeError(
+            "The CodeQL CLI was not found. Install the distribution from "
+            "https://github.com/github/codeql-cli-binaries/releases and "
+            "either put it on PATH, unpack it to tools/codeql/ in the "
+            "project, or set CODEQL_PATH in src/config.py. Note its licence "
+            "terms before running it on a codebase that is not open source "
+            "-- see docs/decisions.md."
+        )
+
+    log.info("  running CodeQL")
+
+    # The database is rebuilt from the samples every time and is large, so it
+    # goes to a temporary directory rather than into the run: an archived run
+    # should not carry hundreds of megabytes of regenerable index.
+    workspace = Path(tempfile.mkdtemp(prefix="vulevalbench-codeql-"))
+    try:
+        db_dir = workspace / "db"
+        sarif_file = workspace / "results.sarif"
+
+        _codeql_database(executable, run.samples_dir, db_dir, log)
+        _codeql_analyze(executable, db_dir, sarif_file, log)
+
+        try:
+            report = json.loads(sarif_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RuntimeError(
+                f"Could not read CodeQL's SARIF output: {exc}"
+            ) from exc
+    finally:
+        shutil.rmtree(workspace, ignore_errors=True)
+
+    findings_by_file, total, engines = _codeql_findings(report, manifest)
+
+    return _package("static_codeql", "CodeQL", manifest, findings_by_file,
+                    total, log,
+                    {"executable": executable,
+                     "ruleset": config.CODEQL_SUITE,
+                     "engine": "; ".join(dict.fromkeys(engines)) or None})
+
+
+def _codeql_findings(report: dict, manifest: list[dict]) -> tuple:
+    """Convert a SARIF report into this module's findings map.
+
+    Split out from `run_codeql` so the SARIF shape can be tested without a
+    CodeQL installation -- the parsing is the part most likely to break when
+    the CLI changes its output.
+    """
+    findings_by_file = _empty_findings(manifest)
+    total = 0
+    engines = []
+
+    for sarif_run in report.get("runs") or []:
+        rules = _codeql_rule_index(sarif_run)
+        driver = (sarif_run.get("tool") or {}).get("driver") or {}
+        version = driver.get("semanticVersion") or driver.get("version")
+        if version:
+            engines.append(f"{driver.get('name', 'codeql')} {version}")
+
+        for result in sarif_run.get("results") or []:
+            locations = result.get("locations") or []
+            if not locations:
+                # A result with no location cannot be attributed to a sample,
+                # so it is dropped rather than charged to an arbitrary file.
+                continue
+
+            physical = locations[0].get("physicalLocation") or {}
+            uri = (physical.get("artifactLocation") or {}).get("uri", "")
+            filename = Path(uri.replace("\\", "/")).name
+            if filename not in findings_by_file:
+                continue
+
+            rule_id = result.get("ruleId") or ""
+            rule = rules.get(rule_id, {})
+            message = (result.get("message") or {}).get("text", "")
+
+            total += 1
+            findings_by_file[filename].append({
+                "cwe": rule.get("cwe"),
+                # CodeQL ids look like "py/sql-injection", which plays the same
+                # role as Bandit's B608 in the other tools.
+                "code": rule_id,
+                "message": message.strip().split("\n")[0][:160],
+                "line": (physical.get("region") or {}).get("startLine", 0),
+                "confidence": rule.get("confidence", 0.6),
+            })
+
+    return findings_by_file, total, engines

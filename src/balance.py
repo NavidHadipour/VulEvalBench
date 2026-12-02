@@ -1,72 +1,9 @@
 """Stage 2c -- optional dataset balancing, by label and by vulnerability class.
 
-WHY BALANCE AT ALL
-    Every rate this benchmark reports is read against the composition of the
-    dataset it was measured on, and two kinds of imbalance distort different
-    numbers.
-
-    Label imbalance distorts accuracy. On a set that is 70% vulnerable, a
-    detector that answers "vulnerable" to everything scores 0.70 accuracy and
-    has detected nothing. MCC and Youden's J are robust to this, which is why
-    evaluate.py reports them, but accuracy is the number readers reach for
-    first and it should not be quietly flattering.
-
-    Class imbalance distorts the comparison *between* detectors. If SQL
-    injection is half the dataset, the ranking is largely a ranking of
-    SQL-injection performance wearing a general-purpose label. The per-CWE
-    table in evaluate.py exposes this, but the headline row still averages
-    over whatever mix happens to be present.
-
-WHY IT IS OPTIONAL, AND WHY IT ONLY EVER DROPS
-    Balancing is not free and is not always right. It throws away real,
-    correctly-labelled samples, and on a small run it can throw away most of
-    them -- so it is off by default, each step is chosen separately, and a
-    report is printed before anything is dropped so the cost is visible in
-    advance rather than discovered afterwards.
-
-    It only ever removes. Up-sampling by duplication would put the same
-    program in the dataset twice and let a detector be scored twice on one
-    answer; synthesising replacements would mean the generator choosing what
-    the benchmark contains, which is the thing judging exists to prevent.
-
-WHERE IT SITS
-    After the manual review (stage 2b) and before detection. That ordering is
-    deliberate: the reviewer decides what is *admissible* and balancing
-    decides what is *comparable*, and the second has to operate on the output
-    of the first -- balancing a set a human then edits would leave it
-    unbalanced again.
-
-    It is therefore CHOSEN there too. The web interface asks for these two
-    steps in the review panel, beside the kept set and its composition, not
-    in the run configuration: how many samples balancing would cost depends
-    entirely on what survives the review, so a choice made beforehand would
-    be made blind. A run that skips the review is never balanced, because it
-    was never asked.
-
-    Output goes to `02_judgement/balanced_manifest.json`, which
-    `read_verified_manifest()` places above the selection. Nothing is deleted:
-    the generation, verified and selected manifests all stay intact, so
-    "46 of 59" can still be decomposed into what the judges dropped, what a
-    human dropped, and what balancing dropped.
-
-PAIRS, AND THE HONEST COST
-    The benchmark is paired: each vulnerable sample has a safe twin differing
-    only by the flaw. A perfectly intact paired dataset is ALREADY balanced by
-    label, so label imbalance only arises once something has broken pairs --
-    judging rejecting one half, a reviewer dropping one half, or a source like
-    the VUDENC importer whose filters admit halves unevenly.
-
-    So balancing drops ORPHANS FIRST -- samples whose twin is already gone.
-    That repairs pair structure while correcting the count, and is strictly
-    better than breaking an intact pair to fix a count. Only when orphans run
-    out does it break complete pairs, and it says so in the report when it
-    does.
-
-Run with:
-    python src/balance.py <run_id>                  report only, drops nothing
-    python src/balance.py <run_id> --labels
-    python src/balance.py <run_id> --classes
-    python src/balance.py <run_id> --labels --classes
+Runs after judging and only ever drops samples, never synthesises or relabels
+them, so a balanced run stays a subset of verified data. Where samples carry a
+pair_id -- twin and legacy paired runs -- whole pairs are taken together and
+existing orphans are dropped first. See docs/decisions.md for the tolerances.
 """
 
 from __future__ import annotations
@@ -82,22 +19,14 @@ import config
 import runstore
 from common import get_logger, write_json
 
-# A label/class split closer than this to perfect is left alone rather than
-# "corrected". Dropping a sample to turn 50.4% into 50.0% costs real data to
-# buy a difference no metric can see.
-#
-# 0.02 is two percentage points of the total, so on a 354-sample run a gap of
-# up to 7 samples is tolerated. Chosen to be smaller than the smallest
-# difference that moves a third decimal place in any reported rate.
+# A split closer than this to perfect is left alone: dropping a sample to turn
+# 50.4% into 50.0% costs real data for a difference no metric can see. Two
+# percentage points tolerates a gap of 7 samples on a 354-sample run.
 LABEL_TOLERANCE = 0.02
 
 
 def _cell(entry: dict) -> tuple[str, str]:
-    """The (class, label) cell a sample belongs to.
-
-    Unlabelled samples -- ingested real code -- have no cell and are handled
-    by the caller, which refuses to balance a run it cannot measure.
-    """
+    """The (class, label) cell a sample belongs to."""
     return (entry.get("cwe") or "(none)", entry.get("label") or "(none)")
 
 
@@ -111,13 +40,7 @@ def _pair_index(manifest: list[dict]) -> dict[str, list[dict]]:
 
 
 def _orphan_ids(manifest: list[dict]) -> set[str]:
-    """Ids whose pair is incomplete, i.e. whose twin is already missing.
-
-    These are dropped first: removing one corrects a count AND repairs the
-    pair structure, where removing a sample from an intact pair corrects the
-    count by breaking a pair. A sample with no pair_id at all counts as an
-    orphan, which is correct for the unpaired sources.
-    """
+    """Ids whose pair is incomplete, i.e. whose twin is already missing."""
     orphans = set()
     for key, group in _pair_index(manifest).items():
         if key.startswith("__unpaired__") or len(group) < 2:
@@ -205,14 +128,7 @@ def format_report(data: dict, title: str) -> list[str]:
 
 def _drop_to(candidates: list[dict], keep: int, orphans: set[str],
              rng: random.Random) -> list[dict]:
-    """Choose `keep` of `candidates`, dropping orphans first.
-
-    Within each tier the order is shuffled by a seeded RNG rather than taken
-    from the manifest, because manifest order is generation order: taking the
-    first N would bias the kept set towards whatever the generator produced
-    early, and for the VUDENC importer towards whichever repository sorted
-    first.
-    """
+    """Choose `keep` of `candidates`, dropping orphans first."""
     if keep >= len(candidates):
         return list(candidates)
 
@@ -229,17 +145,8 @@ def _drop_to(candidates: list[dict], keep: int, orphans: set[str],
 
 def _fill_class_pairwise(vulnerable: list[dict], safe: list[dict],
                          target: int, rng: random.Random) -> set[str]:
-    """Pick `target` vulnerable and `target` safe samples from one class,
-    taking complete pairs before single samples.
-
-    Complete pairs are consumed first, each contributing one sample to both
-    cells at once, so the kept set keeps as many twin relationships as the
-    target allows. Only once pairs run out -- or once the target is odd
-    relative to the pairs available -- are the remaining slots filled from
-    whatever is left over.
-
-    Returns the ids to keep, which is `2 * target` ids when the class has
-    enough of both, and fewer only if it does not.
+    """Pick `target` vulnerable and `target` safe samples from one class, taking
+    complete pairs before single samples.
     """
     by_pair: dict[str, dict[str, dict]] = {}
     for entry in vulnerable + safe:
@@ -274,10 +181,7 @@ def _fill_class_pairwise(vulnerable: list[dict], safe: list[dict],
 
 def balance_labels(manifest: list[dict],
                    rng: random.Random) -> tuple[list[dict], dict]:
-    """Make the vulnerable and safe counts equal.
-
-    Returns the kept manifest and a note describing what happened.
-    """
+    """Make the vulnerable and safe counts equal."""
     before = report(manifest)
     if before["label_balanced"]:
         return list(manifest), {
@@ -316,20 +220,7 @@ def balance_labels(manifest: list[dict],
 
 def balance_classes(manifest: list[dict], rng: random.Random,
                     keep_labels_even: bool) -> tuple[list[dict], dict]:
-    """Make every vulnerability class the same size.
-
-    Args:
-        manifest: the samples to balance.
-        rng: seeded, for a reproducible choice of which samples survive.
-        keep_labels_even: when the label step also ran, equalise per
-            (class, label) cell rather than per class. Balancing per class
-            alone can drop more of one label than the other and undo the
-            label step, so the two steps together target a grid: every class
-            the same size AND even within itself. Honouring one step while
-            silently breaking the other would be worse than refusing either.
-
-    Returns the kept manifest and a note.
-    """
+    """Make every vulnerability class the same size."""
     labelled = [e for e in manifest
                 if e.get("label") in (config.LABEL_VULNERABLE,
                                       config.LABEL_SAFE)]
@@ -387,15 +278,10 @@ def balance_classes(manifest: list[dict], rng: random.Random,
                 len(cells.get((cwe, config.LABEL_SAFE), [])))
             for cwe in usable
         )
-        # Filled PAIR-FIRST, not cell-by-cell.
-        #
-        # Choosing each cell independently hits the target but shreds the pair
-        # structure: on the 177-pair VUDENC run it left 43 complete pairs and
-        # 54 orphans, because the vulnerable sample kept for a class and the
-        # safe sample kept for it were rarely twins. The safe twin IS the
-        # control for its vulnerable half, so that is real information thrown
-        # away for nothing -- taking whole pairs reaches exactly the same
-        # counts with the pairs intact.
+        # Filled PAIR-FIRST, not cell-by-cell. Choosing each cell independently
+        # hits the same target but shreds the pair structure: on the 177-pair
+        # paired run it left 43 complete pairs and 54 orphans. Taking whole
+        # pairs reaches the same counts with the pairs intact.
         for cwe in usable:
             kept_ids |= _fill_class_pairwise(
                 cells.get((cwe, config.LABEL_VULNERABLE), []),
@@ -427,23 +313,7 @@ def balance_classes(manifest: list[dict], rng: random.Random,
 
 def balance_run(run_id: str, by_label: bool = False, by_class: bool = False,
                 seed: int | None = None, on_progress=None) -> dict:
-    """Run stage 2c over one run.
-
-    With neither step enabled this reports and writes nothing, which is the
-    useful "how balanced is it?" query and the default.
-
-    Args:
-        run_id: the run to balance.
-        by_label: equalise vulnerable and safe counts.
-        by_class: equalise the vulnerability classes.
-        seed: for the reproducible choice of which samples survive. Taken
-            from the run's own config snapshot when not given, so re-running
-            this on the same run twice keeps the same set.
-        on_progress: callable taking one string; receives every log line.
-
-    Returns:
-        A summary including the report at each step.
-    """
+    """Run stage 2c over one run."""
     run = runstore.load_run(run_id)
     log = get_logger(run_id, on_progress)
     manifest = run.read_verified_manifest()

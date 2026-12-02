@@ -116,6 +116,18 @@ function fmt(value, places) {
   return Number(value).toFixed(places === undefined ? 3 : places);
 }
 
+/* The short display form of a toolset id. Mirrors TOOLSET_LABELS in
+   src/detectors/__init__.py, so a table column reads "Static", "ML" or "LLM"
+   rather than the lower-case key the result files carry. Older reports wrote
+   the key under a different field name, so an empty value renders as a dash
+   instead of "Undefined". */
+const TOOLSET_LABELS = {static: 'Static', ml: 'ML', llm: 'LLM'};
+function toolsetLabel(value) {
+  if (!value) return '-';
+  return TOOLSET_LABELS[value]
+      || String(value).charAt(0).toUpperCase() + String(value).slice(1);
+}
+
 /* Build a table from a header list and an array of row-arrays. Cells may be
    strings or {text, className} objects. Centralised so every table on every
    page renders identically and safely. */

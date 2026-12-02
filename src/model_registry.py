@@ -1,63 +1,8 @@
 """User-editable model registry: add or remove models without touching code.
 
-WHY THIS EXISTS
-    config.py ships the models this thesis was measured with, and that list is
-    deliberately specific: it names a university endpoint, an Anthropic
-    account, an early-access API and two local checkpoints. Nobody else has
-    that combination. A reader who clones this framework has their own
-    endpoint, their own keys, and no reason to care which Qwen tag Passau was
-    serving in October 2026.
-
-    Editing config.py to fix that is the wrong answer twice over. It mixes a
-    local installation's settings into the file that records what the
-    published numbers were produced with, and it means every upgrade is a
-    merge conflict.
-
-    So the shipped registries stay in config.py as the *defaults*, and this
-    module holds a separate, per-installation overlay:
-
-        models.local.json       gitignored; names local endpoints and tags
-
-    The overlay can do two things: add a model the framework never heard of,
-    and hide a shipped one the installation has no access to. Nothing is ever
-    deleted from config.py, so a run's `config_snapshot` still resolves and
-    old results remain explicable.
-
-ROLES
-    A model is registered for one or more of the four roles the pipeline has,
-    because the requirements differ and a model good for one may be useless
-    for another:
-
-        generator      writes the benchmark pairs. Needs to emit long,
-                       schema-valid JSON. Normally a local Ollama tag.
-        judge          votes on whether a sample carries its stated label.
-                       Needs guided JSON; see config.JUDGE_CONSENSUS.
-        llm_detector   is scored as a tool under test.
-        ml             a pretrained word2vec + recurrent model family, loaded
-                       from a directory under models/. Data only -- see
-                       detectors/ml_models.py `_FAMILIES`.
-
-    A model registered as both `judge` and `llm_detector` is allowed and is
-    normal; detect.py refuses the combination per *run*, not per registry, so
-    a model cannot grade a sample it certified.
-
-WHAT THIS DOES NOT DO
-    It does not store API keys. Keys stay in the `api-key-*.txt` files that
-    .gitignore excludes, and a registry entry whose key file is absent is
-    listed as unavailable rather than hidden -- so a missing key reads as
-    "not configured" instead of the model silently not existing.
-
-    It does not make a new *architecture* work. An `ml` entry describes where
-    to find weights for the pipeline that detectors/ml_models.py already
-    implements (word2vec embedding -> recurrent net -> per-window score). A
-    model that is not that shape needs a detector module, not a registry row.
-
-Run with:
-    python src/manage_models.py list
-    python src/manage_models.py add --id mymodel --name "My Model" \\
-        --provider passau --roles judge,llm_detector
-    python src/manage_models.py remove --id mymodel
-    python src/manage_models.py disable --id claude-haiku-4-5
+Reads and writes models.local.json, an overlay on the models config.py ships,
+so an installation can point the pipeline at its own endpoints. Validates ids
+strictly because an id reaches both a filename and a URL path.
 """
 
 from __future__ import annotations
@@ -84,13 +29,7 @@ API_PROVIDERS = ("passau", "anthropic", "systemone", "ollama")
 
 
 def api_providers() -> tuple[str, ...]:
-    """The shipped backends plus every endpoint added to api-keys.txt.
-
-    An added endpoint speaks the OpenAI protocol and is called by the same
-    client as the Passau one, so naming it here is all that is needed to
-    register a model against it. Resolved at call time: a credential added on
-    the Models page must widen this list without a restart.
-    """
+    """The shipped backends plus every endpoint added to api-keys.txt."""
     try:
         from common import custom_endpoints
 
@@ -111,12 +50,7 @@ _EMPTY: dict = {"version": 1, "models": [], "disabled": []}
 # storage
 
 def load() -> dict:
-    """Read the overlay, returning an empty one if it does not exist.
-
-    A corrupt file is reported and treated as empty rather than raising: the
-    registry is a convenience layer, and a bad edit to it should not stop the
-    benchmark from running with its shipped defaults.
-    """
+    """Read the overlay, returning an empty one if it does not exist."""
     if not REGISTRY_FILE.exists():
         return dict(_EMPTY)
     try:
@@ -147,13 +81,7 @@ def save(data: dict) -> None:
 # the shipped defaults, per role
 
 def builtin_models(role: str) -> dict[str, str]:
-    """The models config.py ships for one role, as {id: display name}.
-
-    Ollama tags are deliberately absent. They are whatever happens to be
-    pulled on this machine, so they are discovered at request time by
-    web/app.py rather than being a fixed list -- and a tag that is not pulled
-    should not appear in a menu.
-    """
+    """The models config.py ships for one role, as {id: display name}."""
     if role == "generator":
         # The configured generator is the only one named in config; everything
         # else for this role is a locally pulled tag.
@@ -194,13 +122,7 @@ def disabled_ids() -> set[str]:
 
 
 def models_for(role: str) -> dict[str, str]:
-    """Every model available for a role, as {id: display name}.
-
-    Shipped defaults first, then the overlay's additions, then anything
-    disabled is removed. Overlay entries win on name collision, so an
-    installation can relabel a shipped model -- useful when the same id is
-    served by a different endpoint locally.
-    """
+    """Every model available for a role, as {id: display name}."""
     merged = dict(builtin_models(role))
     for entry in _entries(role):
         merged[entry["id"]] = entry.get("name") or entry["id"]
@@ -211,10 +133,6 @@ def models_for(role: str) -> dict[str, str]:
 
 def provider_of(model_id: str) -> str | None:
     """The backend an overlay entry declares, or None if it is not registered.
-
-    Consulted by providers.provider_for_model BEFORE the shipped registries,
-    because an explicit declaration by whoever installed this beats inference
-    from the shape of an id.
     """
     for entry in _entries():
         if entry["id"] == model_id:
@@ -223,12 +141,7 @@ def provider_of(model_id: str) -> str | None:
 
 
 def api_model_for(model_id: str) -> str | None:
-    """The name to send on the wire for a registered id, or None.
-
-    None means "send the id itself", which is the case for every shipped model
-    and for any entry that did not need the distinction. Only an entry whose
-    endpoint publishes a namespaced id sets this.
-    """
+    """The name to send on the wire for a registered id, or None."""
     for entry in _entries():
         if entry["id"] == model_id:
             return (entry.get("api_model") or "").strip() or None
@@ -236,11 +149,7 @@ def api_model_for(model_id: str) -> str | None:
 
 
 def max_tokens_for(model_id: str) -> int | None:
-    """A registered per-model response budget, or None to use the default.
-
-    Read by providers.chat_json, so it applies wherever the model is used --
-    judging, detection or generation -- rather than being set once per stage.
-    """
+    """A registered per-model response budget, or None to use the default."""
     for entry in _entries():
         if entry["id"] == model_id:
             value = entry.get("max_tokens")
@@ -257,11 +166,6 @@ def max_tokens_for(model_id: str) -> int | None:
 
 def ml_families() -> dict[str, dict]:
     """Overlay `ml` entries in the shape detectors/ml_models.py `_FAMILIES` wants.
-
-    Returned keyed by detector key. The key is prefixed `ml_` if the
-    registered id does not already start with it, so a registry row called
-    `mymodel` becomes the detector `ml_mymodel` and cannot collide with a
-    static or LLM tool key.
     """
     families: dict[str, dict] = {}
     for entry in _entries("ml"):
@@ -284,11 +188,7 @@ def ml_families() -> dict[str, dict]:
 # mutation
 
 def validate(entry: dict) -> list[str]:
-    """Check one proposed entry. Returns a list of problems, empty if valid.
-
-    Returned rather than raised so a web form can show every problem at once
-    instead of only the first.
-    """
+    """Check one proposed entry. Returns a list of problems, empty if valid."""
     problems: list[str] = []
     model_id = (entry.get("id") or "").strip()
 
@@ -301,22 +201,16 @@ def validate(entry: dict) -> list[str]:
             "id must not contain spaces, quotes, slashes or backslashes"
         )
 
-    # The wire name may carry a namespace; the id may not. NVIDIA NIM,
-    # OpenRouter and most aggregators publish ids like
-    # `meta/llama-4-scout-17b-16e-instruct`, which the id rule above refuses
-    # for good reason -- it reaches a filename. Splitting the two means the
-    # local id stays filename-safe while the call still names the model the
-    # endpoint expects. Spaces and quotes are still refused, because nothing
-    # legitimate carries them and they break the JSON payload.
+    # The wire name may carry a namespace (`meta/llama-4-scout-...`); the id may
+    # not, because it reaches a filename and a URL path. Splitting the two keeps
+    # the id filename-safe while the call still names the model the endpoint
+    # expects. Spaces and quotes are refused: they break the JSON payload.
     api_model = (entry.get("api_model") or "").strip()
     if api_model and any(c in api_model for c in " \t\"'"):
         problems.append("api_model must not contain spaces or quotes")
 
-    # A per-model response budget. Added because one global constant cannot
-    # fit both kinds of model: gemma4-31b-it answers a verdict in ~610 tokens
-    # while qwen-agentworld-35b-a3b spends 6,200-8,000 of them reasoning
-    # before it writes anything, and at the shared 4,000 cap 52% of its calls
-    # returned an empty string. Blank means "use the stage's default".
+    # A per-model response budget, because one constant cannot fit both kinds of
+    # model -- see docs/operations.md. Blank means the stage default.
     budget = entry.get("max_tokens")
     if budget not in (None, ""):
         try:
@@ -374,18 +268,7 @@ def validate(entry: dict) -> list[str]:
 
 
 def add(entry: dict, replace: bool = False) -> list[str]:
-    """Add or update one overlay entry.
-
-    Args:
-        entry: the model to register.
-        replace: overwrite an existing entry with the same id. Without it, a
-            duplicate id is an error, so a typo cannot silently rewrite a
-            working entry.
-
-    Returns:
-        A list of problems; empty means it was written. A "note:" line is
-        advisory and does not block the write.
-    """
+    """Add or update one overlay entry."""
     problems = [p for p in validate(entry) if not p.startswith("note:")]
     notes = [p for p in validate(entry) if p.startswith("note:")]
     if problems:
@@ -411,13 +294,7 @@ def add(entry: dict, replace: bool = False) -> list[str]:
 
 
 def remove(model_id: str) -> list[str]:
-    """Remove an overlay entry, or hide a shipped model.
-
-    These are different operations with one name on purpose, because from the
-    outside they have the same effect -- the model stops appearing in menus --
-    and which one applies depends on something the caller should not need to
-    know. A shipped model cannot be deleted; it is added to `disabled`.
-    """
+    """Remove an overlay entry, or hide a shipped model."""
     data = load()
     before = len(data["models"])
     data["models"] = [e for e in data["models"]

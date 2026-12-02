@@ -1,74 +1,12 @@
 """Download the pretrained ML detector weights into models/.
 
+Fetches each family's network and the one word2vec table it was trained
+against, verifying what it gets rather than assuming the download succeeded.
+The weights are large binaries and are not committed.
+
+Run with:
     python src/fetch_models.py            # fetch what is missing
     python src/fetch_models.py --force    # re-download everything
-
-The ML arm runs two published model families. Their weights are roughly 30 MB,
-belong to their original authors, and are not redistributed in this
-repository -- this script fetches them from the authors' own sources on
-demand. `models/` is gitignored, so nothing downloaded here is ever committed.
-
-WHAT IS FETCHED
-
-    models/farasat-bilstm/     7 x BiLSTM .h5  + word2vec (300-dim)
-        Farasat & Posegga, "Machine Learning Techniques for Python Source Code
-        Vulnerability Detection", ACM CODASPY 2024.
-        github.com/Tf-arch/Python-Source-Code-Vulnerability-Detection
-        Released under the Unlicense.
-
-    models/vudenc-lstm/        7 x LSTM .h5    + word2vec (200-dim)
-        Wartschinski et al., "VUDENC", Information and Software Technology
-        144 (2022).
-        github.com/LauraWartschinski/VulnerabilityDetection
-
-THE VUDENC EMBEDDING GAP -- read this before reporting VUDENC as broken
-
-    VUDENC's seven LSTM models download and load cleanly. Its word2vec model
-    does not work, and cannot be made to work from published files alone.
-
-    gensim 3.x wrote any array over 10 MB to a separate `.npy` sidecar. The
-    published `word2vec_withString10-100-200.model` is therefore only the
-    vocabulary -- 132,891 tokens, 8.6 MB -- while the 106 MB
-    `...model.wv.vectors.npy` holding the actual vectors is absent from the
-    GitHub repository (all branches, no releases) and from all four VUDENC
-    Zenodo records (3559841, 3559480, 3559203, 10903584), each of which was
-    checked.
-
-    The repository's `Code/w2v/othermodels.rar` is the last place it could
-    have been, and it is not there either: the archive holds 31 further
-    word2vec models -- every vocabulary size and window the paper swept -- and
-    every one is a bare header of the same ~9 MB, with no `.npy` among the 31
-    entries. The sidecar was never published for any variant, so this is not
-    an oversight on one file.
-
-    WHY it is missing is almost certainly mechanical rather than deliberate:
-    132,891 tokens x 200 dimensions x 4 bytes is 101.4 MiB, which is 1.4 MiB
-    over GitHub's hard 100 MiB per-file push limit. The file could not have
-    been committed even if the authors had tried, and none of the 50 forks
-    carries it either (every one is the same size as the original or smaller).
-
-    This is not only our problem. Issue #14 on the repository, "Cannot load
-    pretrained Word2vec model", reports the identical FileNotFoundError; it
-    was filed in October 2023, has had no reply from the authors, and a second
-    user asked in March 2025 whether anyone had found a solution. The
-    repository's last commit is from March 2020. So the benchmark's
-    "unavailable" verdict for VUDENC is the reproducible state of the
-    artefact, independently observed, and not a local setup fault.
-
-    Retraining word2vec on the published corpus does NOT fix this. Word2Vec is
-    initialised randomly and has no canonical orientation, so a fresh run on
-    identical data yields a different vector space. The pretrained LSTM was
-    fitted against one specific space; feeding it another is feeding it noise,
-    and it would produce confident nonsense rather than an honest failure.
-
-    So the VUDENC detector reports itself unavailable until the file exists.
-    To enable it, obtain the sidecar from the authors and drop it in beside
-    the model:
-
-        models/vudenc-lstm/word2vec_withString10-100-200.model.wv.vectors.npy
-
-    The Passau models are unaffected: their word2vec is 300-dimensional over a
-    3,576-token vocabulary, small enough that gensim stored it inline.
 """
 
 from __future__ import annotations
@@ -88,19 +26,6 @@ FARASAT_RAW = (
     "https://raw.githubusercontent.com/Tf-arch/"
     "Python-Source-Code-Vulnerability-Detection/main"
 )
-VUDENC_RAW = (
-    "https://raw.githubusercontent.com/LauraWartschinski/"
-    "VulnerabilityDetection/master/Code"
-)
-# VUDENC's word2vec is published on Zenodo rather than in the repository. The
-# repository carries a different hyperparameter setting (10-300-200) than the
-# one its training script actually uses (10-100-200), so the Zenodo copy is
-# the correct partner for the published LSTM weights.
-VUDENC_WORD2VEC_URL = (
-    "https://zenodo.org/records/3559480/files/"
-    "word2vec_withString10-100-200.model?download=1"
-)
-
 # The authors' own weight filenames. The Passau repository capitalises
 # inconsistently -- five files start with an upper-case B and two do not --
 # so the exact spellings are listed rather than generated from a pattern.
@@ -114,14 +39,12 @@ FARASAT_WEIGHTS = {
     "xsrf": "bidirectional_LSTM_model_xsrf.h5",
 }
 
-# word2vec filenames encode their hyperparameters as mincount-iterations-size.
-# Each family's LSTM was trained against one specific table and only works
-# with that one, so these are fixed by the weights.
+# Filenames encode mincount-iterations-size. Each family's network was trained
+# against one specific table, so these are fixed by the weights.
 FARASAT_WORD2VEC = "word2vec_withString10-200-300.model"   # 300-dim, complete
-VUDENC_WORD2VEC = "word2vec_withString10-100-200.model"    # 200-dim, no vectors
 
 # Local names the pipeline expects. Normalised to one pattern so
-# vudenc_pipeline can address both families with a single format string.
+# lstm_pipeline can address every family with a single format string.
 LOCAL_PATTERN = "model_{vulnerability}.h5"
 
 
@@ -157,10 +80,87 @@ def fetch_family(name: str, base_url: str, subdir: str,
         status = _download(f"{base_url}/{weight_prefix}/{remote_name}", local, force)
         results.append((f"{name}: {vulnerability}", status))
 
-    url = (f"{base_url}/wordtovec_models/{word2vec}"
-           if name == "Passau BiLSTM" else VUDENC_WORD2VEC_URL)
     results.append((f"{name}: word2vec",
-                    _download(url, target_dir / word2vec, force)))
+                    _download(f"{base_url}/wordtovec_models/{word2vec}",
+                              target_dir / word2vec, force)))
+    return results
+
+
+# --- DetectVul (Tran, Tran & Le 2024) ---
+# Published on the Hugging Face hub rather than in the paper's repository.
+# Each variant is an MPNet encoder plus the statement classifier trained on
+# top of it, about 586 MB per variant. Opt-in: `--detectvul`, because it is
+# two orders of magnitude larger than the word2vec families above.
+DETECTVUL_REPO = "https://huggingface.co/DetectVul/DetectVul/resolve/main"
+
+# The tokenizer files matter as much as the weights here: the checkpoint's
+# vocabulary carries the 500 VAR_/FUNC_/CLASS_ placeholder tokens the model
+# was trained with, and the masking in detectors/detectvul.py is defined
+# against the base vocabulary size. A stock all-mpnet-base-v2 tokenizer would
+# silently change what the model sees.
+DETECTVUL_FILES = {
+    "embs": (
+        "config.json",
+        "pytorch_model.bin",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "added_tokens.json",
+        "vocab.txt",
+    ),
+    "classifier": (
+        "config.json",
+        "pytorch_model.bin",
+    ),
+}
+
+
+def _download_streaming(url: str, target: Path, force: bool) -> str:
+    """Fetch one large file in chunks.
+
+    Separate from `_download` above, which reads the whole response into
+    memory -- fine for a few hundred KB of word2vec, not for a 438 MB tensor
+    file on a machine that is also running a model.
+    """
+    if target.exists() and target.stat().st_size > 0 and not force:
+        return "present"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    staging = target.with_suffix(target.suffix + ".part")
+    try:
+        request = urllib.request.Request(
+            url, headers={"User-Agent": "VulEvalBench/fetch_models"}
+        )
+        with urllib.request.urlopen(request, timeout=120) as response,                 staging.open("wb") as handle:
+            while True:
+                chunk = response.read(1 << 20)           # 1 MiB
+                if not chunk:
+                    break
+                handle.write(chunk)
+        size = staging.stat().st_size
+        if size == 0:
+            staging.unlink()
+            return "empty response"
+        staging.replace(target)
+        return f"{size // (1 << 20)} MB" if size >= (1 << 20) \
+            else f"{size // 1024} KB"
+    except (urllib.error.URLError, OSError) as exc:
+        staging.unlink(missing_ok=True)
+        return f"FAILED ({exc})"
+
+
+def fetch_detectvul(variant: str, force: bool) -> list[tuple[str, str]]:
+    """Download one DetectVul checkpoint into models/detectvul/<variant>/."""
+    target_dir = MODELS_DIR / config.DETECTVUL_DIR / variant
+    results: list[tuple[str, str]] = []
+
+    for part, filenames in DETECTVUL_FILES.items():
+        for filename in filenames:
+            url = f"{DETECTVUL_REPO}/models/{variant}/{part}/{filename}"
+            status = _download_streaming(
+                url, target_dir / part / filename, force
+            )
+            results.append((f"DetectVul {variant}: {part}/{filename}", status))
+
     return results
 
 
@@ -169,21 +169,35 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--force", action="store_true",
                         help="re-download files that are already present")
+    # Opt-in rather than default: this one checkpoint is ~586 MB against a
+    # few hundred KB for the two word2vec families, so a plain run of this
+    # script does what it always did.
+    parser.add_argument("--detectvul", action="store_true",
+                        help="also fetch the DetectVul checkpoint "
+                             "(~586 MB, from the Hugging Face hub)")
+    parser.add_argument("--detectvul-variant",
+                        default=config.DETECTVUL_VARIANT,
+                        help="which DetectVul checkpoint to fetch "
+                             f"(default: {config.DETECTVUL_VARIANT})")
+    parser.add_argument("--only-detectvul", action="store_true",
+                        help="fetch the DetectVul checkpoint and nothing else")
     args = parser.parse_args()
 
     ensure_dirs()
     print("\nFetching pretrained ML detector weights into", MODELS_DIR)
     print("-" * 72)
 
-    results = fetch_family(
-        "Passau BiLSTM", FARASAT_RAW, config.VUDENC_FARASAT_DIR,
-        FARASAT_WEIGHTS, FARASAT_WORD2VEC, args.force, "Model-BiLSTM",
-    )
-    results += fetch_family(
-        "VUDENC LSTM", VUDENC_RAW, config.VUDENC_ORIGINAL_DIR,
-        {v: f"LSTM_model_{v}.h5" for v in config.VUDENC_VULNERABILITIES},
-        VUDENC_WORD2VEC, args.force, "model",
-    )
+    results: list[tuple[str, str]] = []
+
+    if not args.only_detectvul:
+        results += fetch_family(
+            "Passau BiLSTM", FARASAT_RAW, config.BILSTM_DIR,
+            FARASAT_WEIGHTS, FARASAT_WORD2VEC, args.force, "Model-BiLSTM",
+        )
+
+    if args.detectvul or args.only_detectvul:
+        print(f"  (DetectVul: {args.detectvul_variant}, ~586 MB)")
+        results += fetch_detectvul(args.detectvul_variant, args.force)
 
     width = max(len(label) for label, _ in results) + 2
     for label, status in results:
@@ -195,16 +209,7 @@ def main() -> int:
         print(f"  {len(failures)} download(s) failed -- check the network and retry.")
         return 1
 
-    sidecar = (MODELS_DIR / config.VUDENC_ORIGINAL_DIR
-               / f"{VUDENC_WORD2VEC}.wv.vectors.npy")
     print("  Passau BiLSTM detector: ready.")
-    if sidecar.exists():
-        print("  VUDENC LSTM detector:   ready.")
-    else:
-        print("  VUDENC LSTM detector:   weights downloaded, but UNAVAILABLE --")
-        print("     its word2vec vector array was never published. See the")
-        print("     'VUDENC embedding gap' note at the top of this file.")
-        print(f"     Expected: {sidecar}")
     print("  Next: python src/check_setup.py")
     return 0
 

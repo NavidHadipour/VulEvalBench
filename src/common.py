@@ -1,44 +1,8 @@
 """Shared infrastructure: filesystem layout, credentials, logging, small utils.
 
 Every pipeline stage imports from here, so the location of a run, the format of
-the credential files and the way logs are written are each defined in exactly
-one place. If the project layout changes, this is the only file that changes
-with it.
-
-Contains no benchmark logic -- only plumbing.
-
-CREDENTIAL FILE FORMAT
-    One file holds every credential: `api-keys.txt` in the project root. Each
-    line names the endpoint it belongs to, the field, and the value:
-
-        # api-keys.txt
-        judgment.url   = "https://host.example"
-        judgment.key   = "sk-..."
-        anthropic.key  = "sk-ant-..."
-        typesafe.key   = "..."
-        openrouter.url = "https://openrouter.ai/api"
-        openrouter.key = "sk-or-..."
-
-    An entry name is free text. Three names are reserved because the shipped
-    providers read them -- `judgment`, `anthropic`, `typesafe` -- and any
-    other name carrying both a `url` and a `key` becomes a selectable
-    OpenAI-compatible backend, so a new API can be added without a code
-    change. A template ships as `api-keys.txt.example`.
-
-    WHY NAMED RATHER THAN SNIFFED
-        The three files this replaces -- api-key-judgment.txt, api-key-llm.txt
-        and api-key-typesafe.txt -- classified values by *shape*: `http...`
-        was a base URL, `sk-ant-` an Anthropic key, any other `sk-` an
-        OpenAI-compatible one. That survived the labels being reworded, but it
-        cannot represent two OpenAI-compatible endpoints at once, which is
-        exactly what "add any API" needs. Names are explicit, so two keys of
-        the same shape no longer collide.
-
-    THOSE THREE FILES ARE STILL READ
-        Where `api-keys.txt` has no entry, the legacy file is consulted with
-        the old shape-based parser, field by field. An existing checkout keeps
-        working untouched, and `import_legacy_keys()` folds them into the
-        unified file when asked. Nothing here deletes them.
+the credential files and the way logs are written are defined in exactly one
+place. Holds no benchmark logic.
 """
 
 from __future__ import annotations
@@ -52,16 +16,9 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# Project layout
-# ---------------------------------------------------------------------------
-# Paths derive from this file's own location rather than the current working
-# directory, so the scripts behave identically whether launched from the
-# project root, from inside src/, from the web app, or from an IDE.
-#
-#   __file__            -> <project>/src/common.py
-#   .resolve().parent   -> <project>/src
-#   .parent             -> <project>          (the project root)
+# --- Project layout ---
+# Paths derive from this file's own location, not the working directory, so
+# the scripts behave identically wherever they are launched from.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Persistent, append-only store of every run ever made. This is the change the
@@ -84,9 +41,8 @@ INGEST_DIR = PROJECT_ROOT / "ingested"
 KEYS_FILE = PROJECT_ROOT / "api-keys.txt"
 
 # Superseded credential files, still read so an existing installation keeps
-# working. Both spellings of "judgment"/"judgement" are accepted
-# because the file on disk and the project brief disagree, and a missing key
-# is a confusing failure to debug.
+# working. Both spellings of "judgment"/"judgement" are accepted, because a
+# missing key is a confusing failure to debug.
 JUDGMENT_KEY_FILES = [
     PROJECT_ROOT / "api-key-judgment.txt",
     PROJECT_ROOT / "api-key-judgement.txt",
@@ -97,28 +53,21 @@ LLM_KEY_FILES = [
     PROJECT_ROOT / "api-key-llm.txt",
     PROJECT_ROOT / "api-key-LLM.txt",
 ]
-# The TypeSafe endpoint, which serves the Jev System One model. A file of its
-# own rather than another entry in the LLM file: the key's prefix is not
-# documented, so it cannot be told apart from an OpenAI-style key by shape the
-# way _parse_credential_file() separates the others.
+# The TypeSafe endpoint, serving the Jev System One model. A file of its own
+# because the key's prefix is undocumented, so it cannot be told from an
+# OpenAI-style key by shape the way _parse_credential_file() separates them.
 TYPESAFE_KEY_FILES = [
     PROJECT_ROOT / "api-key-typesafe.txt",
 ]
 
 
 def ensure_dirs() -> None:
-    """Create every top-level output directory if it does not already exist.
-
-    `parents=True` also creates intermediates; `exist_ok=True` makes the call
-    safe to repeat, so every entry point can call it unconditionally.
-    """
+    """Create every top-level output directory if it does not already exist."""
     for directory in (RUNS_DIR, LOGS_DIR, MODELS_DIR, INGEST_DIR):
         directory.mkdir(parents=True, exist_ok=True)
 
 
-# ---------------------------------------------------------------------------
-# Credentials
-# ---------------------------------------------------------------------------
+# --- Credentials ---
 
 # Matches a double-quoted value on its own. Non-greedy so two quoted values on
 # one line are captured separately rather than swallowed as one.
@@ -126,19 +75,7 @@ _QUOTED_RE = re.compile(r'"([^"\n]+)"')
 
 
 def _parse_credential_file(path: Path) -> dict[str, str]:
-    """Extract the credentials from one key file.
-
-    Values are classified by shape rather than by the label above them -- see
-    the module docstring for why.
-
-    Args:
-        path: the credential file to read.
-
-    Returns:
-        A dict with any of the keys `base_url`, `api_key`, `anthropic_key`.
-        Missing entries are simply absent rather than empty, so a caller can
-        distinguish "not supplied" from "supplied but blank".
-    """
+    """Extract the credentials from one key file."""
     if not path.exists():
         return {}
 
@@ -176,14 +113,11 @@ def _first_existing(paths: list[Path]) -> Path | None:
     return next((p for p in paths if p.exists()), None)
 
 
-# ---------------------------------------------------------------------------
-# The unified store
-# ---------------------------------------------------------------------------
+# --- The unified store ---
 
-# Entry names the shipped providers read. Everything else in the file is a
-# user-added endpoint, and the Models page says which is which: deleting
-# `judgment` breaks the Passau judges, while deleting `openrouter` breaks only
-# the models registered against it.
+# Entry names the shipped providers read; everything else in the file is a
+# user-added endpoint. Deleting `judgment` breaks the Passau judges, deleting
+# a user entry breaks only the models registered against it.
 RESERVED_ENTRIES = {
     "judgment": "the OpenAI-compatible judgment endpoint (url + key)",
     "anthropic": "Anthropic, for Claude models (key)",
@@ -223,13 +157,7 @@ _KEYS_HEADER = """\
 
 
 def _parse_keys_file(path: Path) -> dict[str, dict[str, str]]:
-    """Parse the unified store into `{entry name: {field: value}}`.
-
-    A malformed line is skipped rather than raising. The file is meant to be
-    hand-editable, and one bad line must not take every other credential down
-    with it -- a missing key is a legible failure, an exception on import is
-    not.
-    """
+    """Parse the unified store into `{entry name: {field: value}}`."""
     if not path.exists():
         return {}
 
@@ -286,13 +214,7 @@ def _legacy_keys() -> dict[str, dict[str, str]]:
 
 
 def load_keys() -> dict[str, dict[str, str]]:
-    """Every credential this installation has, as `{name: {field: value}}`.
-
-    The unified file wins field by field rather than entry by entry, so an
-    installation that has moved only its Anthropic key across keeps reading
-    the legacy file for the rest. A half-migrated state behaves exactly like a
-    finished one, which is what makes the migration optional.
-    """
+    """Every credential this installation has, as `{name: {field: value}}`."""
     merged = _legacy_keys()
     for name, fields in _parse_keys_file(KEYS_FILE).items():
         merged.setdefault(name, {}).update(fields)
@@ -301,10 +223,6 @@ def load_keys() -> dict[str, dict[str, str]]:
 
 def save_keys(entries: dict[str, dict[str, str]]) -> None:
     """Write the unified store, reserved entries first, then the rest sorted.
-
-    Written whole rather than patched line by line: the file is small, and
-    rewriting it is the only way to guarantee a deleted entry is gone rather
-    than shadowed by a duplicate further down.
     """
     lines = [_KEYS_HEADER.rstrip()]
     ordered = [n for n in RESERVED_ENTRIES if n in entries]
@@ -320,11 +238,7 @@ def save_keys(entries: dict[str, dict[str, str]]) -> None:
 
 
 def validate_key_entry(name: str, field: str, value: str) -> list[str]:
-    """Check one proposed credential. Returns problems, empty if acceptable.
-
-    Returned rather than raised so a web form can report every problem at once
-    instead of only the first.
-    """
+    """Check one proposed credential. Returns problems, empty if acceptable."""
     problems: list[str] = []
     name = (name or "").strip()
     field = (field or "").strip().lower()
@@ -363,10 +277,9 @@ def set_key(name: str, field: str, value: str) -> list[str]:
     if field == "url":
         value = value.rstrip("/")
 
-    # Seeded from the merged view, so the first write through the UI carries
-    # the legacy credentials across with it. Writing only the new entry would
-    # leave api-keys.txt holding one field while the rest still came from the
-    # old files -- correct, but confusing to read.
+    # Seeded from the merged view, so the first write through the UI carries the
+    # superseded files across: writing only the new entry would leave
+    # api-keys.txt holding one field and the rest elsewhere.
     entries = load_keys()
     entries.setdefault(name, {})[field] = value
     save_keys(entries)
@@ -374,13 +287,7 @@ def set_key(name: str, field: str, value: str) -> list[str]:
 
 
 def delete_key(name: str, field: str | None = None) -> list[str]:
-    """Remove one field, or the whole entry when `field` is None.
-
-    Only the unified store is rewritten. This never edits or deletes the
-    legacy api-key-*.txt files -- it did not create them, and silently
-    truncating a file the user wrote by hand is not a deletion they asked for
-    -- so a credential that still lives in one is reported, not removed.
-    """
+    """Remove one field, or the whole entry when `field` is None."""
     name = (name or "").strip().lower()
     entries = load_keys()
     if name not in entries:
@@ -407,12 +314,7 @@ def delete_key(name: str, field: str | None = None) -> list[str]:
 
 
 def import_legacy_keys() -> list[str]:
-    """Fold the three superseded files into the unified store.
-
-    Returns a human-readable report of what moved. The old files are left in
-    place: this copies rather than moves, so a mistake here costs nothing and
-    can be undone by deleting api-keys.txt.
-    """
+    """Fold the three superseded files into the unified store."""
     legacy = _legacy_keys()
     if not legacy:
         return ["No legacy api-key-*.txt files found; nothing to import."]
@@ -436,14 +338,7 @@ def import_legacy_keys() -> list[str]:
 
 
 def mask_secret(value: str, field: str = "key") -> str:
-    """Render a credential for display without disclosing it.
-
-    A url is shown in full: it is not a secret, and the whole point of showing
-    it is to confirm which endpoint is configured. A key shows its first eight
-    and last four characters -- enough to tell two keys apart and to match one
-    against a provider's console, and nothing more. A short value is replaced
-    outright rather than mostly revealed.
-    """
+    """Render a credential for display without disclosing it."""
     if field == "url":
         return value
     if len(value) <= 16:
@@ -452,12 +347,7 @@ def mask_secret(value: str, field: str = "key") -> str:
 
 
 def custom_endpoints() -> dict[str, dict[str, str]]:
-    """User-added OpenAI-compatible endpoints, as `{name: {url, key}}`.
-
-    An entry qualifies when it is not one of the reserved names and carries
-    both a url and a key. Anything half-configured is left out, so a backend
-    becomes selectable only once it could actually be called.
-    """
+    """User-added OpenAI-compatible endpoints, as `{name: {url, key}}`."""
     return {
         name: fields
         for name, fields in load_keys().items()
@@ -467,13 +357,7 @@ def custom_endpoints() -> dict[str, dict[str, str]]:
 
 
 def keys_summary() -> list[dict]:
-    """Every credential, masked, for the Models page.
-
-    Never returns a secret. `reserved` tells the page whether removing the row
-    would break a shipped provider, and `source` says which file the value
-    came from, so one that cannot be removed here is not presented as if it
-    could be.
-    """
+    """Every credential, masked, for the Models page."""
     unified = _parse_keys_file(KEYS_FILE)
     rows = []
     for name, fields in sorted(load_keys().items()):
@@ -492,30 +376,12 @@ def keys_summary() -> list[dict]:
 
 def load_judgment_credentials() -> dict[str, str]:
     """Return `{base_url, api_key}` for the judgment / OpenAI-compatible API.
-
-    Raises:
-        SystemExit: if the file is missing or does not contain both a URL and
-            a key. This is a configuration error rather than a bug, so it stops
-            with a readable message instead of raising a traceback at the user.
     """
     return endpoint_credentials("judgment")
 
 
 def endpoint_credentials(name: str) -> dict[str, str]:
-    """Return `{base_url, api_key}` for one OpenAI-compatible endpoint.
-
-    The same lookup serves the shipped `judgment` endpoint and every endpoint
-    the user adds, which is what lets one client implementation call all of
-    them.
-
-    Args:
-        name: the credential entry name, e.g. "judgment" or "openrouter".
-
-    Raises:
-        SystemExit: if the entry is missing a url or a key. This is a
-            configuration error rather than a bug, so it stops with a readable
-            message instead of raising a traceback at the user.
-    """
+    """Return `{base_url, api_key}` for one OpenAI-compatible endpoint."""
     fields = load_keys().get(name, {})
     missing = [f for f in ("url", "key") if not fields.get(f)]
     if missing:
@@ -532,51 +398,22 @@ def endpoint_credentials(name: str) -> dict[str, str]:
 
 
 def load_anthropic_key() -> str | None:
-    """Return the Anthropic key from the LLM key file, or None if absent.
-
-    Returns None rather than raising: Anthropic models are an *option* in this
-    pipeline, not a requirement, so their absence must not stop a run that uses
-    only the local generator and the Passau judges.
-    """
+    """Return the Anthropic key from the LLM key file, or None if absent."""
     return load_keys().get("anthropic", {}).get("key")
 
 
 def load_openai_key() -> str | None:
-    """Return the OpenAI API key, or None if absent.
-
-    Returns None rather than raising, for the same reason as the Anthropic
-    loader: the GPT models are a third-vendor *option*, and a run using only
-    the local generator and the Passau judges must not be stopped by their
-    absence.
-
-    Note that this is NOT the `judgment` entry, although that endpoint speaks
-    the same protocol. They are separate credentials for separate services:
-    `judgment` is the university's self-hosted vLLM proxy, and this is
-    api.openai.com. Conflating them would route Passau model ids at OpenAI
-    prices, and bill the wrong account for a 753-sample judging pass.
-    """
+    """Return the OpenAI API key, or None if absent."""
     return load_keys().get("openai", {}).get("key")
 
 
 def load_typesafe_key() -> str | None:
-    """Return the TypeSafe API key for Jev, or None if absent.
-
-    The whole file is the key, whether quoted or bare. Nothing is inferred
-    from a prefix, because TypeSafe does not document one -- so a key that
-    does not start with "sk-" is accepted exactly as given.
-
-    Returns None rather than raising: Jev is one optional judge among several,
-    and a run using the other judges must not be stopped by its absence.
-    """
+    """Return the TypeSafe API key for Jev, or None if absent."""
     return load_keys().get("typesafe", {}).get("key")
 
 
 def credential_status() -> dict[str, bool]:
-    """Report which credentials are available, for display in the web UI.
-
-    Never returns the secrets themselves -- only whether each one was found --
-    so the status can be rendered in a browser page without leaking a key.
-    """
+    """Report which credentials are available, for display in the web UI."""
     keys = load_keys()
     judgment = keys.get("judgment", {})
     return {
@@ -591,58 +428,30 @@ def credential_status() -> dict[str, bool]:
     }
 
 
-# ---------------------------------------------------------------------------
-# Logging
-# ---------------------------------------------------------------------------
-# Two destinations, always both:
-#   - a per-run file under logs/, which is the durable record, and
-#   - an in-memory callback, which is what the web UI streams to the browser.
-#
-# Routing every stage's progress through one helper is what guarantees the
-# terminal, the log file and the browser show the same lines.
 
 def new_run_id(prefix: str = "run") -> str:
-    """Build a sortable, human-readable identifier for a new run.
-
-    Format: `run_2026-08-10_17-30-00`. Sorting these as strings sorts them
-    chronologically, which is why the timestamp is written big-endian and
-    zero-padded rather than in a local format.
-    """
+    """Build a sortable, human-readable identifier for a new run."""
     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     return f"{prefix}_{stamp}"
 
 
-# The most recently created run logger. Low-level modules -- a provider, a
-# token-budget guard -- occasionally have something a run's operator needs to
-# read, but they sit below the pipeline and are handed no logger: threading one
-# through every backend signature to carry the rare message would be worse than
-# this. Safe because the web layer runs one job at a time on a single worker
-# thread (see web/app.py), so there is only ever one run to report into.
+# The most recently created run logger, for low-level modules that occasionally
+# have something the operator must read but are handed no logger. Safe because
+# the web layer runs one job at a time on a single worker thread.
 _ACTIVE_LOGGER: logging.Logger | None = None
 
 
 def active_logger() -> logging.Logger | None:
-    """The current run's logger, or None outside a run.
-
-    A caller must tolerate None: `check_setup.py` and the module tests call
-    into providers with no run in progress.
-    """
+    """The current run's logger, or None outside a run."""
     return _ACTIVE_LOGGER
 
 
+# --- Logging ---
+# Two destinations, always both: a durable per-run file under logs/ and an
+# in-memory callback the web UI streams. One helper for both is what keeps the
+# terminal, the file and the browser showing the same lines.
 def get_logger(run_id: str, on_progress=None) -> logging.Logger:
-    """Create a logger that writes to `logs/<run_id>.log` and to a callback.
-
-    Args:
-        run_id: identifies the run; also names the log file.
-        on_progress: optional callable taking one string. Receives the same
-            lines that reach the file, which is how the browser follows a run.
-
-    Returns:
-        A configured `logging.Logger`. Handlers are cleared first so that
-        calling this twice for the same run -- which happens when a stage is
-        re-run from the web UI -- does not duplicate every line.
-    """
+    """Create a logger that writes to `logs/<run_id>.log` and to a callback."""
     ensure_dirs()
 
     logger = logging.getLogger(f"vulevalbench.{run_id}")
@@ -673,11 +482,7 @@ def get_logger(run_id: str, on_progress=None) -> logging.Logger:
 
 
 class _CallbackHandler(logging.Handler):
-    """Logging handler that forwards each formatted line to a callable.
-
-    Used by the web app to stream a run's progress into the job log without
-    the pipeline modules needing to know a web app exists.
-    """
+    """Logging handler that forwards each formatted line to a callable."""
 
     def __init__(self, callback) -> None:
         super().__init__()
@@ -689,49 +494,14 @@ class _CallbackHandler(logging.Handler):
         # never take down the pipeline thread that is doing the real work.
         try:
             self.callback(record.getMessage())
-        except Exception:  # noqa: BLE001 - deliberately swallowed, see above
+        except Exception:  # noqa: BLE001 - swallowed, see above
             pass
 
 
-# ---------------------------------------------------------------------------
-# Progress reporting
-# ---------------------------------------------------------------------------
-#
-# WHY A SECOND CHANNEL ALONGSIDE THE LOG
-#   A judge, or an LLM detector, works through every sample in the run -- some
-#   hundreds of them -- and the log used to say only which model had started.
-#   A stage that takes forty minutes and prints nothing in between is
-#   indistinguishable from a stage that has hung, and the only way to tell the
-#   two apart was to look at the process's open sockets.
-#
-#   Counting every completion into the log is not the answer either: it would
-#   cost one line per sample and bury the lines that carry meaning. So
-#   completions go to a separate callback, which the web layer keeps as a
-#   single "done of total" figure that the browser redraws in place, and only
-#   every tenth of the way through is ALSO written to the log -- enough that
-#   logs/<run_id>.log still shows the shape of the run once the process is
-#   gone, and enough to follow a command-line run in a terminal.
 
 
 def progress_snapshot(info: dict | None) -> dict | None:
-    """A progress figure with its clock-derived fields brought up to date.
-
-    A counter reports only facts that cannot go stale -- which model, how many
-    done, how many there are, and when it started. Elapsed time and the
-    estimate of what is left are derived here instead, every time the figure
-    is read, because the read and the last completion can be far apart: a
-    model stuck on its first sample would otherwise report a frozen count
-    beside a frozen clock, and "how long has it been stuck" is the whole
-    question being asked of it.
-
-    Args:
-        info: a dict from `Progress`, or None.
-
-    Returns:
-        None for None, otherwise a copy with `elapsed_seconds` and
-        `eta_seconds` set. `eta_seconds` is None until there is a rate worth
-        extrapolating from -- see the threshold below.
-    """
+    """A progress figure with its clock-derived fields brought up to date."""
     if not info:
         return None
 
@@ -743,43 +513,23 @@ def progress_snapshot(info: dict | None) -> dict | None:
     done = info.get("done", 0)
     total = info.get("total", 0)
 
-    # Withheld until a few items and a whole second are in: an estimate drawn
-    # from one sample of a parallel pool, or from a stage whose first items
-    # landed inside the clock's resolution, is wild enough to be worse than no
-    # estimate at all. Also withheld at the end, where it would read "0s left"
-    # beside a stage that is already writing its results.
     eta = None
+    # Withheld until a few items and a whole second are in -- an estimate from
+    # one sample of a parallel pool is worse than none -- and at the end, where
+    # it would read "0s left" beside a stage already writing results.
     if 3 <= done < total and elapsed >= 1:
         eta = round((total - done) * elapsed / done)
 
     return {**info, "elapsed_seconds": round(elapsed), "eta_seconds": eta}
 
 
+# --- Progress reporting ---
+# A second channel alongside the log: a stage printing nothing for hundreds of
+# samples looks hung, while a line per sample buries everything else.
+# Completions go to a callback the browser redraws in place, and every tenth of
+# the way is also logged. See docs/decisions.md.
 class Progress:
-    """Thread-safe completion counter for one stage's per-sample work.
-
-    One instance covers one unit of work that has a known size: a single judge
-    over the manifest, or one detector over it. A stage that runs several in
-    sequence builds one per model, so the label the browser shows is always the
-    model actually in flight.
-
-    Args:
-        label: what is doing the work -- normally a model id, which is what
-            makes a three-judge pass legible as it moves from one to the next.
-        total: how many items there are. Zero is tolerated (an empty run) and
-            simply means nothing is reported.
-        log: optional logger for the every-tenth milestone lines. Pass None
-            for a stage that already prints a line per item, so the two do not
-            interleave.
-        on_count: optional callable taking one dict, or None to clear. Called
-            on every completion, so it must be cheap -- the web layer stores
-            the dict and returns. Exceptions from it are swallowed: a closed
-            browser connection must not take down the thread doing the work.
-            The dict carries no elapsed time or estimate; pass it through
-            `progress_snapshot` when displaying it, and see that function for
-            why those are derived at the point of reading.
-        unit: plural noun for the items, used in the reported text.
-    """
+    """Thread-safe completion counter for one stage's per-sample work."""
 
     def __init__(self, label: str, total: int, log=None, on_count=None,
                  unit: str = "samples") -> None:
@@ -811,7 +561,7 @@ class Progress:
                 "total": self.total,
                 "monotonic_start": self._started,
             })
-        except Exception:  # noqa: BLE001 - deliberately swallowed, see Args
+        except Exception:  # noqa: BLE001 - swallowed, see Args
             pass
 
     def tick(self, n: int = 1) -> int:
@@ -833,14 +583,7 @@ class Progress:
             return self.done
 
     def wrap(self, function):
-        """Wrap a one-argument function so each call ticks when it returns.
-
-        For `ThreadPoolExecutor.map`, which is how the judges and the LLM
-        detectors work through the manifest. The tick is in a `finally` so a
-        failed item still counts: it is finished either way, and `map`
-        re-raises when the result is consumed, so the count would otherwise
-        stall at the first failure.
-        """
+        """Wrap a one-argument function so each call ticks when it returns."""
         def counted(item):
             try:
                 return function(item)
@@ -849,12 +592,7 @@ class Progress:
         return counted
 
     def close(self) -> None:
-        """Clear the live counter, leaving the stage's own summary to speak.
-
-        Called when the unit of work is done. Without it the browser would
-        keep showing a full bar for the previous model while the next one
-        loads, which reads as progress that has stalled.
-        """
+        """Clear the live counter, leaving the stage's own summary to speak."""
         if self._on_count is None:
             return
         try:
@@ -863,19 +601,10 @@ class Progress:
             pass
 
 
-# ---------------------------------------------------------------------------
-# Small utilities
-# ---------------------------------------------------------------------------
+# --- Small utilities ---
 
 def slugify(text: str) -> str:
-    """Reduce arbitrary text to a safe filename fragment.
-
-    Model identifiers contain dots, slashes and colons (`qwen2.5-coder:7b`),
-    all of which are either illegal in a Windows filename or would silently
-    create a subdirectory. This maps them to hyphens so a model name can be
-    embedded in a result filename -- which is what makes those filenames
-    self-describing.
-    """
+    """Reduce arbitrary text to a safe filename fragment."""
     normalised = unicodedata.normalize("NFKD", text)
     ascii_only = normalised.encode("ascii", "ignore").decode("ascii")
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", ascii_only)
@@ -883,22 +612,12 @@ def slugify(text: str) -> str:
 
 
 def read_json(path: Path) -> dict | list:
-    """Read a UTF-8 JSON file.
-
-    `encoding` is always explicit because Windows would otherwise use the
-    system code page (cp1252) and corrupt any non-ASCII character a model
-    happened to emit.
-    """
+    """Read a UTF-8 JSON file."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write_json(path: Path, payload: dict | list) -> None:
-    """Write `payload` as indented UTF-8 JSON, creating parent directories.
-
-    `indent=2` keeps files readable in a diff and in an editor, which matters
-    because manifests and judgment records are reviewed by hand. The trailing
-    newline is the usual text-file convention.
-    """
+    """Write `payload` as indented UTF-8 JSON, creating parent directories."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
