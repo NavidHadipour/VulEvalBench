@@ -51,9 +51,6 @@ def check_packages() -> None:
         "tf_keras": "pip install tensorflow-cpu tf-keras   (pretrained ML toolset)",
     }
     optional = {
-        "torch": "only needed for DetectVul: pip install torch "
-                 "--index-url https://download.pytorch.org/whl/cpu",
-        "transformers": "only needed for DetectVul: pip install transformers",
         "anthropic": "only needed for Claude models: pip install anthropic",
         "laya": "only needed for the Laya typed model, as judge or "
                 "detector: pip install laya",
@@ -187,22 +184,6 @@ def check_pretrained_models() -> None:
         report(FAIL, "pretrained: BiLSTM (Passau)",
                "weights missing -- run: python src/fetch_models.py")
 
-    # DetectVul is a separate download and a separate format, so it has its
-    # own check. Optional: without it that one detector is unavailable.
-    try:
-        from detectors.detectvul import available as detectvul_available
-        from detectors.detectvul import variant_dir
-        present = detectvul_available()
-    except Exception as exc:                                 # noqa: BLE001
-        report(WARN, "pretrained: DetectVul",
-               f"cannot import the detector: {exc} (optional)")
-        return
-    if present:
-        report(OK, "pretrained: DetectVul", str(variant_dir()))
-    else:
-        report(WARN, "pretrained: DetectVul",
-               f"checkpoint missing from {variant_dir()} -- run: python "
-               "src/fetch_models.py --detectvul   (~614 MB) (optional)")
 
 
 def check_cwe_hierarchy() -> None:

@@ -38,24 +38,11 @@ nothing runnable on Windows even though pip reports success.
 ollama pull qwen2.5-coder:3b
 ```
 
-**3. Fetch the pretrained weights** (they belong to their authors and are not
-redistributed here)
+**3. Fetch the pretrained weights** (~30 MB; they belong to their authors and
+are not redistributed here)
 
 ```bash
-.venv\Scripts\python src\fetch_models.py               # BiLSTM, ~30 MB
-.venv\Scripts\python src\fetch_models.py --detectvul   # DetectVul, ~586 MB
-```
-
-Both detectors are in the default set, so run both commands. Skipping the
-second leaves DetectVul unavailable: a run then logs one warning and records it
-as unavailable rather than scoring it, so the comparison is a detector short.
-DetectVul also needs `torch` — install the CPU wheel from PyTorch's own index
-before `requirements.txt`, or pip resolves it to the CUDA build and downloads
-several GB that inference here never uses:
-
-```bash
-.venv\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cpu
-.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python src\fetch_models.py
 ```
 
 **4. Add credentials**

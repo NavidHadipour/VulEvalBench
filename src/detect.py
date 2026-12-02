@@ -16,7 +16,6 @@ import config
 import runstore
 from common import get_logger, write_json
 from detectors import DETECTOR_REGISTRY
-from detectors.detectvul import run_detectvul
 from detectors.llm_tools import run_llm_detector
 from detectors.ml_models import (InsufficientData, run_embedding,
                                  run_farasat, run_tfidf)
@@ -32,7 +31,6 @@ RUNNERS = {
     "static_semgrep": run_semgrep,
     "static_codeql": run_codeql,
     "ml_farasat": run_farasat,
-    "ml_detectvul": run_detectvul,
     "ml_tfidf": run_tfidf,
     "ml_embedding": run_embedding,
     "llm_detector": run_llm_detector,
@@ -68,20 +66,12 @@ except Exception as _exc:                                    # noqa: BLE001
 # the tooling actually is. Its licence restricts analysis to open-source
 # codebases -- see README.
 #
-# ml_detectvul is a default on the same reasoning, and for a second one. It is
-# a transformer where ml_farasat is recurrent, so a default pass separates
-# architecture from training data rather than leaving the pretrained toolset
-# represented by one shape of model; and it is the only pretrained detector
-# here that localises a statement natively, so without it a default run has no
-# line-level ML prediction to score at all. Its checkpoint is a separate
-# 586 MB download.
-#
-# Neither costs a silent wrong number when its prerequisite is missing: the
-# runner raises ModelUnavailable, the run logs one warning and records the
-# tool as unavailable, and it is never scored as having found the files clean.
+# A missing prerequisite costs no silent wrong number: the runner raises
+# ModelUnavailable, the run logs one warning and records the tool as
+# unavailable, and it is never scored as having found the files clean.
 DEFAULT_TOOLS = [
     "static_bandit", "static_semgrep", "static_codeql",
-    "ml_farasat", "ml_detectvul", "llm_detector",
+    "ml_farasat", "llm_detector",
 ]
 if config.ENABLE_TRAINED_ML:
     DEFAULT_TOOLS.insert(4, "ml_tfidf")
@@ -297,13 +287,6 @@ def available_tools() -> dict[str, bool]:
     except Exception:  # noqa: BLE001
         status["ml_farasat"] = False
 
-    # DetectVul keeps its weights elsewhere and in another format, so it has
-    # its own check. This also only stats files.
-    try:
-        from detectors.detectvul import available as detectvul_available
-        status["ml_detectvul"] = detectvul_available()
-    except Exception:  # noqa: BLE001
-        status["ml_detectvul"] = False
 
     # The lexical detector needs only scikit-learn, which is a hard dependency
     # of the evaluation code anyway -- so in practice it is always available.

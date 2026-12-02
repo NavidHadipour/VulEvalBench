@@ -517,11 +517,11 @@ IMPORT_REPAIRS.update({
 # processor for ops that gain nothing from them.
 TF_INTRA_OP_THREADS = 0
 
-# PyTorch's intra-op pool, used by DetectVul. Defaults to physical cores,
-# which is what torch already chooses on this build -- so it is a no-op here
-# and a guard elsewhere, against a build that defaults to the logical count
-# and so puts half its threads on efficiency cores. Unmeasured: DetectVul's
-# weights are not downloaded on the machine this was written on.
+# PyTorch's intra-op pool, for any torch-backed model in the environment --
+# Laya, or one added later. Defaults to physical cores, which is what torch
+# already chooses on this build, so it is a no-op here and a guard elsewhere,
+# against a build that defaults to the logical count and so puts half its
+# threads on efficiency cores.
 TORCH_NUM_THREADS = 0
 
 # Job count for external tools that take one. CodeQL is not included: it is
@@ -677,90 +677,6 @@ LSTM_COVERED_CWES = sorted(
 # with the published ones.
 LSTM_THRESHOLD = 0.5
 
-
-# --- DetectVul (Tran, Tran & Le 2024) --------------------------------------
-# A statement-level detector: MPNet encodes each statement to one vector, then
-# a 6-layer BERT attends ACROSS the statements of a file and classifies each
-# one. Published weights, so it runs without training -- unlike the other
-# transformer work on this dataset. Paper: "DetectVul: A statement-level code
-# vulnerability detection for Python", Future Generation Computer Systems 163
-# (2024), doi:10.1016/j.future.2024.107504.
-DETECTVUL_DIR = "detectvul"
-
-# Two checkpoints were published. Only the VUDENC one has a label set we can
-# map to CWEs: its classifier has 8 labels, which is exactly "safe" plus the
-# seven VUDENC classes below. The CVEFixes checkpoint has 6 and the authors
-# never documented what they are, so under it this detector can answer the
-# label question but not the category question.
-DETECTVUL_VARIANT = os.environ.get("DETECTVUL_VARIANT", "mpnet_vudenc_w_masked")
-
-# Class index -> VUDENC class name, in the order of the authors' `vul_dict`
-# (be/cwe_dict.py). Index 0 is "no vulnerability" and has no entry. The CWE
-# itself comes from LSTM_CWE_MAP above rather than from a second table, for
-# the reason given there: two mappings for the same seven classes would
-# eventually disagree.
-#
-# Their own table is internally inconsistent and is NOT followed literally.
-# It gives class 1 as "CWE-22" while linking to CWE-200, and class 2 as
-# "CWE-77" while linking to CWE-78. CWE-77 is the PARENT of CWE-78, and this
-# framework's hierarchy policy accepts descendants of a catalogue entry, not
-# ancestors -- so taking "CWE-77" at face value would score every
-# command-injection sample as a wrong category for a reason that has nothing
-# to do with the model. The class names are unambiguous, so the names decide.
-DETECTVUL_LABEL_CLASSES = {
-    1: "path_disclosure",
-    2: "command_injection",
-    3: "xss",
-    4: "sql",
-    5: "xsrf",
-    6: "open_redirect",
-    7: "remote_code_execution",
-}
-
-# Which of those classes count. None is the authors' own decision rule --
-# softmax over all eight, argmax wins -- and is what this detector reports.
-#
-# It is NOT restricted to one class the way BILSTM_VULNERABILITIES is,
-# because the reason for restricting that does not apply here. The word2vec
-# family is seven independent binary models, each with its own threshold, and
-# taking the strongest of seven is seven chances to clear one threshold; that
-# is what made the BiLSTM a near-constant classifier. DetectVul is one
-# classifier whose eight probabilities compete in a single softmax, so there
-# is no stack of thresholds to accumulate false
-# positives across, and restricting it would throw away the only multi-class,
-# natively localising detector in the suite for no corresponding gain.
-#
-# It also buys nothing in compute, which is worth recording because it is
-# easy to assume otherwise: the final layer emits all eight logits in one
-# operation regardless, and the cost is the MPNet encoder in front of it.
-# Measured on one sample, 21 statements: 0.587 s restricted to {safe, sql}
-# against 0.568 s unrestricted -- the same, within noise.
-#
-# Setting it to a list restricts the argmax to the safe class plus those
-# classes, so a statement's score for them competes against "no
-# vulnerability" and nothing else. On the weighted 60-sample slice that took
-# flags from 34 to 14 and predicted categories from five CWEs to CWE-89
-# alone, so it is a real change in what is measured, not a filter. Only
-# meaningful on a checkpoint whose labels are known (the 8-label VUDENC one);
-# on the 6-label CVEFixes variant the names are undocumented, so the
-# restriction cannot be applied and is skipped with a warning.
-DETECTVUL_SCORED_VULNERABILITIES = None
-
-# The authors' own limits, from be/DetectBERT.py. Not tunable: they describe
-# the shape the published weights were trained on.
-DETECTVUL_MAX_TOKENS = 128          # per statement, with truncation
-DETECTVUL_MAX_STATEMENTS = 1024     # the classifier's position embeddings
-
-# Their `masked=True` default: attention is zeroed on every token id at or
-# above the tokenizer's base vocabulary, which is exactly the 500 VAR_/FUNC_/
-# CLASS_ placeholder tokens added for training. The published checkpoints are
-# the "_w_masked" ones, so this must stay on to match them.
-DETECTVUL_MASKED = True
-
-# Statements encoded per forward pass. Bounds peak memory on a long file; it
-# does not change the result, because the classifier still sees every
-# statement at once afterwards.
-DETECTVUL_BATCH = 64
 
 # NOT tunable: they describe the shape the published weights were trained on.
 LSTM_STEP = 5             # tokens between successive window centres

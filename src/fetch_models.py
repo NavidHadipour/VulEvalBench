@@ -86,101 +86,11 @@ def fetch_family(name: str, base_url: str, subdir: str,
     return results
 
 
-# --- DetectVul (Tran, Tran & Le 2024) ---
-# Published on the Hugging Face hub rather than in the paper's repository.
-# Each variant is an MPNet encoder plus the statement classifier trained on
-# top of it, about 586 MB per variant. Opt-in: `--detectvul`, because it is
-# two orders of magnitude larger than the word2vec families above.
-DETECTVUL_REPO = "https://huggingface.co/DetectVul/DetectVul/resolve/main"
-
-# The tokenizer files matter as much as the weights here: the checkpoint's
-# vocabulary carries the 500 VAR_/FUNC_/CLASS_ placeholder tokens the model
-# was trained with, and the masking in detectors/detectvul.py is defined
-# against the base vocabulary size. A stock all-mpnet-base-v2 tokenizer would
-# silently change what the model sees.
-DETECTVUL_FILES = {
-    "embs": (
-        "config.json",
-        "pytorch_model.bin",
-        "tokenizer.json",
-        "tokenizer_config.json",
-        "special_tokens_map.json",
-        "added_tokens.json",
-        "vocab.txt",
-    ),
-    "classifier": (
-        "config.json",
-        "pytorch_model.bin",
-    ),
-}
-
-
-def _download_streaming(url: str, target: Path, force: bool) -> str:
-    """Fetch one large file in chunks.
-
-    Separate from `_download` above, which reads the whole response into
-    memory -- fine for a few hundred KB of word2vec, not for a 438 MB tensor
-    file on a machine that is also running a model.
-    """
-    if target.exists() and target.stat().st_size > 0 and not force:
-        return "present"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    staging = target.with_suffix(target.suffix + ".part")
-    try:
-        request = urllib.request.Request(
-            url, headers={"User-Agent": "VulEvalBench/fetch_models"}
-        )
-        with urllib.request.urlopen(request, timeout=120) as response,                 staging.open("wb") as handle:
-            while True:
-                chunk = response.read(1 << 20)           # 1 MiB
-                if not chunk:
-                    break
-                handle.write(chunk)
-        size = staging.stat().st_size
-        if size == 0:
-            staging.unlink()
-            return "empty response"
-        staging.replace(target)
-        return f"{size // (1 << 20)} MB" if size >= (1 << 20) \
-            else f"{size // 1024} KB"
-    except (urllib.error.URLError, OSError) as exc:
-        staging.unlink(missing_ok=True)
-        return f"FAILED ({exc})"
-
-
-def fetch_detectvul(variant: str, force: bool) -> list[tuple[str, str]]:
-    """Download one DetectVul checkpoint into models/detectvul/<variant>/."""
-    target_dir = MODELS_DIR / config.DETECTVUL_DIR / variant
-    results: list[tuple[str, str]] = []
-
-    for part, filenames in DETECTVUL_FILES.items():
-        for filename in filenames:
-            url = f"{DETECTVUL_REPO}/models/{variant}/{part}/{filename}"
-            status = _download_streaming(
-                url, target_dir / part / filename, force
-            )
-            results.append((f"DetectVul {variant}: {part}/{filename}", status))
-
-    return results
-
-
 def main() -> int:
-    """Download both families and print a status table."""
+    """Download the pretrained family and print a status table."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--force", action="store_true",
                         help="re-download files that are already present")
-    # Opt-in rather than default: this one checkpoint is ~586 MB against a
-    # few hundred KB for the two word2vec families, so a plain run of this
-    # script does what it always did.
-    parser.add_argument("--detectvul", action="store_true",
-                        help="also fetch the DetectVul checkpoint "
-                             "(~586 MB, from the Hugging Face hub)")
-    parser.add_argument("--detectvul-variant",
-                        default=config.DETECTVUL_VARIANT,
-                        help="which DetectVul checkpoint to fetch "
-                             f"(default: {config.DETECTVUL_VARIANT})")
-    parser.add_argument("--only-detectvul", action="store_true",
-                        help="fetch the DetectVul checkpoint and nothing else")
     args = parser.parse_args()
 
     ensure_dirs()
@@ -189,15 +99,10 @@ def main() -> int:
 
     results: list[tuple[str, str]] = []
 
-    if not args.only_detectvul:
-        results += fetch_family(
-            "Passau BiLSTM", FARASAT_RAW, config.BILSTM_DIR,
-            FARASAT_WEIGHTS, FARASAT_WORD2VEC, args.force, "Model-BiLSTM",
-        )
-
-    if args.detectvul or args.only_detectvul:
-        print(f"  (DetectVul: {args.detectvul_variant}, ~586 MB)")
-        results += fetch_detectvul(args.detectvul_variant, args.force)
+    results += fetch_family(
+        "Passau BiLSTM", FARASAT_RAW, config.BILSTM_DIR,
+        FARASAT_WEIGHTS, FARASAT_WORD2VEC, args.force, "Model-BiLSTM",
+    )
 
     width = max(len(label) for label, _ in results) + 2
     for label, status in results:

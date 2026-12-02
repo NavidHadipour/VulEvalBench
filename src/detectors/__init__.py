@@ -88,22 +88,6 @@ DETECTOR_REGISTRY: dict[str, dict] = {
             "rather than labelling the file as a whole."
         ),
     },
-    "ml_detectvul": {
-        "key": "ml_detectvul",
-        "name": "DetectVul",
-        "toolset": "ml",
-        "needs": "pretrained-weights",
-        "blurb": (
-            "A transformer on the same corpus as the two recurrent models: "
-            "MPNet turns each statement into a vector, then a BERT attends "
-            "across the statements of the file and labels each one. Running "
-            "it beside the BiLSTM separates architecture from training data "
-            "as explanations for how the ML toolset performs, and it is the "
-            "only "
-            "pretrained detector here that localises a statement natively."
-        ),
-    },
-
     # The trained pair. Unlike everything else here these learn from the run
     # they are scored on, so their predictions are made out of fold and their
     # numbers are NOT on the same protocol as the rest. They are kept because
