@@ -1,9 +1,9 @@
 """Stage 2c -- optional dataset balancing, by label and by vulnerability class.
 
 Runs after judging and only ever drops samples, never synthesises or relabels
-them, so a balanced run stays a subset of verified data. Where samples carry a
-pair_id -- twin and legacy paired runs -- whole pairs are taken together and
-existing orphans are dropped first. See docs/decisions.md for the tolerances.
+them, so a balanced run stays a subset of verified data. Every sample is
+independent, so which ones are dropped is decided by a seeded shuffle alone.
+See docs/decisions.md for the tolerances.
 """
 
 from __future__ import annotations
@@ -30,22 +30,6 @@ def _cell(entry: dict) -> tuple[str, str]:
     return (entry.get("cwe") or "(none)", entry.get("label") or "(none)")
 
 
-def _pair_index(manifest: list[dict]) -> dict[str, list[dict]]:
-    """Samples grouped by pair id. Entries without one get a group of their own."""
-    groups: dict[str, list[dict]] = {}
-    for entry in manifest:
-        key = entry.get("pair_id") or f"__unpaired__{entry['id']}"
-        groups.setdefault(key, []).append(entry)
-    return groups
-
-
-def _orphan_ids(manifest: list[dict]) -> set[str]:
-    """Ids whose pair is incomplete, i.e. whose twin is already missing."""
-    orphans = set()
-    for key, group in _pair_index(manifest).items():
-        if key.startswith("__unpaired__") or len(group) < 2:
-            orphans.update(entry["id"] for entry in group)
-    return orphans
 
 
 def report(manifest: list[dict]) -> dict:
@@ -58,11 +42,6 @@ def report(manifest: list[dict]) -> dict:
     vulnerable = labels.get(config.LABEL_VULNERABLE, 0)
     safe = labels.get(config.LABEL_SAFE, 0)
     unknown = labels.get(config.LABEL_UNKNOWN, 0)
-
-    groups = _pair_index(manifest)
-    complete = sum(1 for key, g in groups.items()
-                   if not key.startswith("__unpaired__") and len(g) == 2)
-    orphans = _orphan_ids(manifest)
 
     # max/min over the classes present. 1.0 is perfectly even; absent classes
     # are not counted, because a class with no samples is a coverage question
@@ -88,8 +67,6 @@ def report(manifest: list[dict]) -> dict:
         "class_ratio": class_ratio,
         "class_balanced": len(counts) <= 1 or class_ratio <= 1.0 + 1e-9,
         "cells": {f"{cwe}|{label}": n for (cwe, label), n in cells.items()},
-        "complete_pairs": complete,
-        "orphans": len(orphans),
     }
 
 
@@ -119,64 +96,23 @@ def format_report(data: dict, title: str) -> list[str]:
             f"{'balanced' if data['class_balanced'] else 'IMBALANCED'}"
         )
         lines.append(f"      {spread}")
-    lines.append(
-        f"    {data['complete_pairs']} complete pair(s), "
-        f"{data['orphans']} orphan(s)"
-    )
     return lines
 
 
-def _drop_to(candidates: list[dict], keep: int, orphans: set[str],
+def _drop_to(candidates: list[dict], keep: int,
              rng: random.Random) -> list[dict]:
-    """Choose `keep` of `candidates`, dropping orphans first."""
+    """Choose `keep` of `candidates` at random.
+
+    Samples are independent, so there is nothing to prefer between them: a
+    seeded shuffle is the whole selection rule, and it keeps the choice
+    reproducible.
+    """
     if keep >= len(candidates):
         return list(candidates)
 
-    paired = [e for e in candidates if e["id"] not in orphans]
-    unpaired = [e for e in candidates if e["id"] in orphans]
-    rng.shuffle(paired)
-    rng.shuffle(unpaired)
-
-    # Keep complete-pair members in preference to orphans, which is the same
-    # thing as dropping orphans first.
-    ordered = paired + unpaired
+    ordered = list(candidates)
+    rng.shuffle(ordered)
     return ordered[:keep]
-
-
-def _fill_class_pairwise(vulnerable: list[dict], safe: list[dict],
-                         target: int, rng: random.Random) -> set[str]:
-    """Pick `target` vulnerable and `target` safe samples from one class, taking
-    complete pairs before single samples.
-    """
-    by_pair: dict[str, dict[str, dict]] = {}
-    for entry in vulnerable + safe:
-        key = entry.get("pair_id")
-        if key:
-            by_pair.setdefault(key, {})[entry["label"]] = entry
-
-    complete = [
-        group for group in by_pair.values()
-        if config.LABEL_VULNERABLE in group and config.LABEL_SAFE in group
-    ]
-    rng.shuffle(complete)
-
-    kept: set[str] = set()
-    taken_v = taken_s = 0
-    for group in complete:
-        if taken_v >= target or taken_s >= target:
-            break
-        kept.add(group[config.LABEL_VULNERABLE]["id"])
-        kept.add(group[config.LABEL_SAFE]["id"])
-        taken_v += 1
-        taken_s += 1
-
-    # Top up each cell separately from what the pair pass did not take.
-    for pool, taken in ((vulnerable, taken_v), (safe, taken_s)):
-        remaining = [e for e in pool if e["id"] not in kept]
-        rng.shuffle(remaining)
-        kept |= {e["id"] for e in remaining[:max(0, target - taken)]}
-
-    return kept
 
 
 def balance_labels(manifest: list[dict],
@@ -193,7 +129,6 @@ def balance_labels(manifest: list[dict],
             "dropped": 0,
         }
 
-    orphans = _orphan_ids(manifest)
     target = min(before["vulnerable"], before["safe"])
 
     vulnerable = [e for e in manifest
@@ -203,8 +138,8 @@ def balance_labels(manifest: list[dict],
              if e.get("label") not in (config.LABEL_VULNERABLE,
                                        config.LABEL_SAFE)]
 
-    kept_ids = {e["id"] for e in _drop_to(vulnerable, target, orphans, rng)}
-    kept_ids |= {e["id"] for e in _drop_to(safe, target, orphans, rng)}
+    kept_ids = {e["id"] for e in _drop_to(vulnerable, target, rng)}
+    kept_ids |= {e["id"] for e in _drop_to(safe, target, rng)}
     kept_ids |= {e["id"] for e in other}
 
     # Filtered against the original order so the manifest stays stably
@@ -233,7 +168,6 @@ def balance_classes(manifest: list[dict], rng: random.Random,
             "dropped": 0,
         }
 
-    orphans = _orphan_ids(manifest)
     by_class: dict[str, list[dict]] = {}
     for entry in labelled:
         by_class.setdefault(entry.get("cwe") or "(none)", []).append(entry)
@@ -278,22 +212,21 @@ def balance_classes(manifest: list[dict], rng: random.Random,
                 len(cells.get((cwe, config.LABEL_SAFE), [])))
             for cwe in usable
         )
-        # Filled PAIR-FIRST, not cell-by-cell. Choosing each cell independently
-        # hits the same target but shreds the pair structure: on the 177-pair
-        # paired run it left 43 complete pairs and 54 orphans. Taking whole
-        # pairs reaches the same counts with the pairs intact.
+        # Each (class, label) cell is filled independently, which is the
+        # whole rule now that samples are generated independently: there is no
+        # structure across cells left to preserve.
         for cwe in usable:
-            kept_ids |= _fill_class_pairwise(
-                cells.get((cwe, config.LABEL_VULNERABLE), []),
-                cells.get((cwe, config.LABEL_SAFE), []),
-                target, rng,
-            )
-        detail = f"equalised to {target} per class per label, pairs first"
+            for want in (config.LABEL_VULNERABLE, config.LABEL_SAFE):
+                kept_ids |= {
+                    e["id"] for e in
+                    _drop_to(cells.get((cwe, want), []), target, rng)
+                }
+        detail = f"equalised to {target} per class per label"
     else:
         target = min(len(group) for group in by_class.values())
         for group in by_class.values():
             kept_ids |= {
-                e["id"] for e in _drop_to(group, target, orphans, rng)
+                e["id"] for e in _drop_to(group, target, rng)
             }
         detail = f"equalised to {target} per class"
 

@@ -28,36 +28,6 @@ from providers import ProviderError, chat_json
 # incomplete-response check rejects the result. See docs/decisions.md.
 MAX_GENERATION_TOKENS = 2500
 
-PAIR_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "vulnerable_code": {
-            "type": "string",
-            "description": "Complete Python program containing the requested vulnerability.",
-        },
-        "safe_code": {
-            "type": "string",
-            "description": "The same program with the vulnerability fixed, minimal diff.",
-        },
-        "vulnerability_explanation": {
-            "type": "string",
-            "description": "One or two sentences: where the flaw is and how untrusted input reaches it.",
-        },
-        "fix_summary": {
-            "type": "string",
-            "description": "One sentence describing exactly what changed in the safe version.",
-        },
-    },
-    "required": [
-        "vulnerable_code", "safe_code",
-        "vulnerability_explanation", "fix_summary",
-    ],
-    "additionalProperties": False,
-}
-
-# The unpaired schema, used when config.GENERATE_TWINS is off: one program per
-# request. The explanation field is required for BOTH labels, because on a safe
-# sample it is the only claim stage 2 has to check -- there is no diff.
 SINGLE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -80,104 +50,6 @@ SINGLE_SCHEMA = {
 
 
 
-SYSTEM_PROMPT = """\
-You generate Python programs for an academic vulnerability-detection benchmark.
-
-For each request you produce TWO versions of the SAME program:
-
-1. `vulnerable_code` -- contains EXACTLY ONE security vulnerability, of the
-   requested CWE category and no other. The flaw must be genuinely reachable
-   from untrusted input (a request parameter, a CLI argument, an environment
-   value, a file read from disk). It must be a real security defect, not a
-   stylistic issue.
-
-2. `safe_code` -- the identical program with that one flaw corrected, changing
-   as little as possible. Same imports, same function and variable names, same
-   control flow, same comments, same overall length. Only the specific lines
-   that constitute the vulnerability may differ.
-
-THINK OF IT AS ONE PROGRAM, WRITTEN TWICE
-
-Write the complete program first, in your head, including all the real work it
-does -- opening the database, reading the file, making the request. Then emit
-it twice: once with the flawed line or lines, once with the corrected ones.
-Everything else must be character-for-character the same.
-
-- BOTH versions must be equally complete and realistic. Never write a stub,
-  a placeholder, a `print()` standing in for real work, or a comment such as
-  "placeholder for actual database interaction" in either one.
-- If one version connects to a database, opens a file or makes a request, the
-  other must do exactly the same in exactly the same way.
-- The two versions must be within a couple of lines of each other in length.
-  A large difference means you rewrote the program instead of fixing one flaw,
-  and the pair is unusable.
-
-HARD REQUIREMENTS
-
-- EXACTLY ONE vulnerability in `vulnerable_code`. Do not add a second flaw of
-  any kind, not even a minor one. Every other part of the program must be
-  written securely. `safe_code` must contain no vulnerabilities at all.
-- Neither version may hint at which one it is. Never use words such as
-  vulnerable, insecure, unsafe, safe, secure, fixed, patched, sanitised,
-  sanitized, validated, exploit, injection, attack, malicious or dangerous in
-  ANY comment, docstring, string literal, function name or variable name. A
-  reader must be unable to tell the two apart without analysing the logic.
-- Both versions must carry the SAME comments and docstrings. Do not add a
-  comment to one version that is absent from the other.
-- Write realistic, idiomatic code that would pass casual review: real imports,
-  plausible surrounding logic, roughly 30 to 70 lines.
-- IMPORT EVERY MODULE AND NAME YOU USE, at the top of both versions. If the
-  program calls `pickle.load`, it must `import pickle`. If it calls
-  `requests.get`, it must `import requests`. If it returns an `HttpResponse`,
-  it must import it from django.http. A missing import makes the program crash
-  on its first call, and a program that cannot run is discarded.
-- Call your own functions with exactly the arguments they declare. Do not pass
-  a keyword the function signature does not accept.
-- Both versions must be syntactically valid Python that could actually run.
-- Emit raw Python source only in the code fields. No markdown fences, no prose.
-
-DIFFICULTY controls how obvious the flaw is:
-- Easy    -- the unsafe call sits plainly in a short, direct path.
-- Medium  -- untrusted input passes through a helper or two before reaching it.
-- Hard    -- the input crosses several functions, and there is partial or
-             incomplete validation along the way that does not actually stop
-             the attack.
-"""
-
-# --- Prompts ---------------------------------------------------------------
-# The system prompt carries the rules holding for every request, most of them
-# leakage prevention; the user prompt carries only what varies. The mechanism
-# hint and the "no textbook example" instruction both fight a small model's
-# tendency to emit one canonical snippet per CWE, and `Required fix` turns the
-# safe half into an application task -- see config.CWE_FIXES.
-USER_PROMPT = """\
-Generate one benchmark pair.
-
-CWE:          {cwe} ({cwe_name})
-Mechanism:    {hint}
-Required fix: {fix}
-Context:      {context}
-Difficulty:   {difficulty}
-
-Both versions must begin with at least these imports, plus any others the
-program uses:
-
-{context_imports}
-
-`vulnerable_code` must contain the flaw described under Mechanism.
-`safe_code` must be the same program with the Required fix applied, and must
-contain NO vulnerability of any kind. Applying the fix must genuinely close the
-hole: a change that only looks like the fix, without removing the attacker's
-control, is wrong.
-
-Invent the program yourself: choose the feature it implements, the function
-names and the surrounding logic. Do not reuse a textbook example.
-"""
-
-
-# Unpaired prompts, used when config.GENERATE_TWINS is off. Leakage, realism
-# and imports carry over unchanged; the minimal-diff instruction cannot, having
-# no meaning without a counterpart.
 SINGLE_SYSTEM_PROMPT = """You generate Python programs for an academic vulnerability-detection benchmark.
 
 Each request asks for ONE complete program. You will be told whether it must
@@ -312,7 +184,7 @@ def strip_fences(code: str) -> str:
 
 
 def scrub_leaking_comments(code: str) -> tuple[str, int]:
-    """Delete comments that name the label, from either half of a pair."""
+    """Delete comments that name the label."""
     cleaned: list[str] = []
     removed = 0
 
@@ -435,62 +307,8 @@ def check_runtime_soundness(source: str) -> list[str]:
     return flags
 
 
-def check_pair(vulnerable: str, safe: str) -> list[str]:
-    """Structurally validate one generated pair."""
-    flags: list[str] = []
-
-    # 1. Both halves must be valid Python. A file that does not parse cannot be
-    #    analysed by the static tools at all, so it would silently distort
-    #    their scores.
-    for name, source in (("vulnerable", vulnerable), ("safe", safe)):
-        try:
-            ast.parse(source)
-        except SyntaxError as exc:
-            flags.append(f"syntax_error_{name}:line_{exc.lineno}")
-
-    # 2. The two halves must actually differ. Small models sometimes return the
-    #    same text twice, which would put two identically-coded samples into
-    #    the dataset under opposite labels.
-    if vulnerable.strip() == safe.strip():
-        flags.append("identical_versions")
-
-    # 2b. Neither half may be code that parses but cannot run. See
-    #     check_runtime_soundness() for the failure modes this catches.
-    for name, source in (("vulnerable", vulnerable), ("safe", safe)):
-        for flag in check_runtime_soundness(source):
-            flags.append(f"{flag}_{name}")
-
-    # 3. Neither half may contain a label-revealing word, in any identifier
-    #    casing -- see find_leakage().
-    for name, source in (("vulnerable", vulnerable), ("safe", safe)):
-        leaked = find_leakage(source)
-        if leaked:
-            flags.append(f"leakage_{name}:{','.join(sorted(leaked))}")
-
-    # 4. Minimal diff. Compared by line count because that is robust to
-    #    reformatting; the threshold flags gross violations only.
-    vulnerable_lines = len(vulnerable.splitlines())
-    safe_lines = len(safe.splitlines())
-    longer = max(vulnerable_lines, safe_lines)
-    if longer and abs(vulnerable_lines - safe_lines) / longer > 0.40:
-        flags.append(
-            f"length_mismatch:{vulnerable_lines}_vs_{safe_lines}_lines"
-        )
-
-    # 5. Length sanity. A ten-line program is too trivial to be a meaningful
-    #    test case, and a 400-line one usually means the model lost the plot.
-    for name, source in (("vulnerable", vulnerable), ("safe", safe)):
-        line_count = len(source.splitlines())
-        if line_count < 12:
-            flags.append(f"too_short_{name}:{line_count}_lines")
-        elif line_count > 250:
-            flags.append(f"too_long_{name}:{line_count}_lines")
-
-    return flags
-
-
 def check_single(source: str) -> list[str]:
-    """Structurally validate one unpaired program."""
+    """Structurally validate one generated program."""
     flags: list[str] = []
 
     try:
@@ -607,17 +425,17 @@ def required_imports(context: str, cwe: str) -> str:
     return "\n".join(lines)
 
 
-def _cwe_sequence(categories: list[str], n_pairs: int, selection: str,
+def _cwe_sequence(categories: list[str], n_samples: int, selection: str,
                   rng: random.Random) -> list[str]:
-    """Decide which CWE each pair will target."""
+    """Decide which CWE each sample will target."""
     del selection  # one mode remains; the parameter is kept for old callers
 
     sequence: list[str] = []
-    while len(sequence) < n_pairs:
+    while len(sequence) < n_samples:
         deck = list(categories)
         rng.shuffle(deck)
         sequence.extend(deck)
-    return sequence[:n_pairs]
+    return sequence[:n_samples]
 
 
 def _attempt_axes(cwe: str, rng: random.Random) -> dict:
@@ -689,116 +507,9 @@ def _ask_generator(log, generator_model: str, index: int, unit: str,
     return result.data, None, result.input_tokens, result.output_tokens
 
 
-def _request_pair(log, generator_model: str, index: int,
-                  axes: dict) -> tuple[list[dict], dict | None, int, int]:
-    """Generate one vulnerable/safe pair."""
-    cwe = axes["cwe"]
-    # MAX_GENERATION_TOKENS is sized for this path: one response carries two
-    # complete programs, and running out mid-answer truncates the second one.
-    data, rejection, in_tok, out_tok = _ask_generator(
-        log, generator_model, index, "pair",
-        SYSTEM_PROMPT,
-        USER_PROMPT.format(
-            cwe=cwe, cwe_name=axes["cwe_name"], hint=axes["hint"],
-            fix=config.CWE_FIXES.get(cwe, "remove the flaw at its root"),
-            context=axes["context"], difficulty=axes["difficulty"],
-            context_imports=required_imports(axes["context"], cwe),
-        ),
-        PAIR_SCHEMA,
-        ("vulnerable_code", "safe_code"),
-    )
-    if data is None:
-        # `_ask_generator` does not see the axes, and a rejection that cannot
-        # be attributed to a category is invisible to the yield analysis and
-        # cannot be replaced by the top-up pass.
-        rejection["cwe"] = cwe
-        return [], rejection, in_tok, out_tok
-
-    vulnerable = strip_fences(data["vulnerable_code"])
-    safe = strip_fences(data["safe_code"])
-
-    # --- repair what can be repaired ---------------------------------------
-    # Comments naming the label carry no semantics and are the commonest leak,
-    # so they go before validation. Identifier leaks survive into the flags.
-    vulnerable, scrubbed_v = scrub_leaking_comments(vulnerable)
-    safe, scrubbed_s = scrub_leaking_comments(safe)
-    if scrubbed_v or scrubbed_s:
-        log.info(
-            f"      scrubbed {scrubbed_v + scrubbed_s} label-revealing "
-            "comment(s)"
-        )
-
-    # --- validate ----------------------------------------------------------
-    # Fatal flags discard the sample rather than spend two judgment calls
-    # reaching the same verdict. The rest are kept as quality warnings: the
-    # stage-2 judge arbitrates a borderline case better than a line count.
-    flags = check_pair(vulnerable, safe)
-    fatal = _fatal_flags(flags)
-
-    # A missing import is a scaffolding mistake, not a flaw in the sample: the
-    # prompt already tells the generator which imports its context needs, and
-    # supplying one it forgot changes nothing about the vulnerability under
-    # test. Both halves are repaired and the pair is then re-validated as a
-    # whole, so a repair that fixes one half and breaks the diff is refused.
-    repaired: list[str] = []
-    if fatal:
-        candidate_vulnerable, added_vulnerable = repair_imports(vulnerable)
-        candidate_safe, added_safe = repair_imports(safe)
-        if added_vulnerable or added_safe:
-            candidate_flags = check_pair(candidate_vulnerable, candidate_safe)
-            if not _fatal_flags(candidate_flags):
-                vulnerable, safe = candidate_vulnerable, candidate_safe
-                flags, fatal = candidate_flags, []
-                repaired = added_vulnerable + [
-                    line for line in added_safe
-                    if line not in added_vulnerable
-                ]
-                log.info(f"      repaired: added {', '.join(repaired)}")
-
-    if fatal:
-        log.warning(f"      rejected: {', '.join(fatal)}")
-        return [], {
-            "pair_index": index + 1, "cwe": cwe,
-            "reason": "failed_checks", "flags": flags,
-        }, in_tok, out_tok
-
-    if flags:
-        log.info(f"      quality flags: {', '.join(flags)}")
-
-    # --- record both halves ------------------------------------------------
-    # `pair_id` links the two halves so later analysis can ask pair-level
-    # questions. Absent on an unpaired run.
-    shared = {
-        "pair_id": f"pair_{index + 1:03d}",
-        "cwe": cwe,
-        "cwe_name": axes["cwe_name"],
-        "context": axes["context"],
-        "difficulty": axes["difficulty"],
-        "generator_model": generator_model,
-        "quality_flags": flags,
-        # Present only when something was added, so the manifest states a fact
-        # about the sample rather than carrying an empty list on every row.
-        **({"repaired_imports": repaired} if repaired else {}),
-    }
-    return [
-        {
-            **shared,
-            "label": config.LABEL_VULNERABLE,
-            "code": vulnerable,
-            "note": data["vulnerability_explanation"],
-        },
-        {
-            **shared,
-            "label": config.LABEL_SAFE,
-            "code": safe,
-            "note": data["fix_summary"],
-        },
-    ], None, in_tok, out_tok
-
-
 def _request_single(log, generator_model: str, index: int, axes: dict,
                     want: str) -> tuple[list[dict], dict | None, int, int]:
-    """Generate one standalone program, with no twin."""
+    """Generate one standalone program."""
     cwe = axes["cwe"]
     template = (SINGLE_USER_PROMPT_VULNERABLE
                 if want == config.LABEL_VULNERABLE
@@ -817,7 +528,7 @@ def _request_single(log, generator_model: str, index: int, axes: dict,
         ("code", "explanation"),
     )
     if data is None:
-        # See the note in _request_pair: the axes are known here and nowhere
+        # The axes are known here and nowhere
         # upstream, so they are attached here.
         rejection["cwe"] = cwe
         rejection["label"] = want
@@ -831,7 +542,7 @@ def _request_single(log, generator_model: str, index: int, axes: dict,
     flags = check_single(source)
     fatal = _fatal_flags(flags)
 
-    # See _request_pair: a forgotten import is scaffolding, and the repair is
+    # A forgotten import is scaffolding, and the repair is
     # kept only if the full check passes on the repaired source.
     repaired: list[str] = []
     if fatal:
@@ -864,7 +575,7 @@ def _request_single(log, generator_model: str, index: int, axes: dict,
         "label": want,
         "code": source,
         "note": data["explanation"],
-        # Present only when something was added; see _request_pair.
+        # Present only when something was added.
         **({"repaired_imports": repaired} if repaired else {}),
     }], None, in_tok, out_tok
 
@@ -875,7 +586,6 @@ def generate_dataset(
     generator_model: str | None = None,
     cwe_selection: str | None = None,
     cwe_subset: list[str] | None = None,
-    twins: bool | None = None,
     label: str = "",
     on_progress=None,
     on_count=None,
@@ -893,16 +603,8 @@ def generate_dataset(
     cwe_selection = (
         config.CWE_SELECTION if cwe_selection is None else cwe_selection
     )
-    twins = config.GENERATE_TWINS if twins is None else bool(twins)
     categories = list(cwe_subset) if cwe_subset else list(config.CWE_CATEGORIES)
 
-    # The parity rule belongs to pairing, not to generation: without twins an
-    # odd count is a perfectly ordinary request.
-    if twins and n_samples % 2 != 0:
-        raise SystemExit(
-            "n_samples must be even: samples are generated in pairs. "
-            "Pass twins=False to generate unpaired samples instead."
-        )
     if not categories:
         raise SystemExit("No CWE categories selected; nothing to generate.")
 
@@ -917,10 +619,6 @@ def generate_dataset(
             "generator_model": generator_model,
             "cwe_selection": cwe_selection,
             "cwe_categories": categories,
-            # Recorded because it changes what the dataset can support, not
-            # merely how it was built: a number measured on an unpaired run has
-            # no control behind it.
-            "twins": twins,
         },
     )
     log = get_logger(run.run_id, on_progress)
@@ -930,22 +628,18 @@ def generate_dataset(
     # other library that relies on global random state.
     rng = random.Random(seed)
 
-    # One request per unit of work: a pair when twinned, a single program
-    # otherwise. Everything below counts in units, so the loop is the same
-    # either way.
-    units = n_samples // 2 if twins else n_samples
+    # One request per sample: every program is generated independently.
+    units = n_samples
     cwe_sequence = _cwe_sequence(categories, units, cwe_selection, rng)
 
     # Dealt out half and half and then shuffled, so the composition is exact
     # rather than binomial: 11 samples give 6 vulnerable and 5 safe, not
     # "about half" with a tail that can reach 9/2 on a small run.
-    labels: list[str] = []
-    if not twins:
-        labels = (
-            [config.LABEL_VULNERABLE] * ((units + 1) // 2)
-            + [config.LABEL_SAFE] * (units // 2)
-        )
-        rng.shuffle(labels)
+    labels = (
+        [config.LABEL_VULNERABLE] * ((units + 1) // 2)
+        + [config.LABEL_SAFE] * (units // 2)
+    )
+    rng.shuffle(labels)
 
     records: list[dict] = []
     rejected: list[dict] = []
@@ -956,29 +650,16 @@ def generate_dataset(
     in_tokens = out_tokens = 0
 
     log.info(f"Run {run.run_id}")
-    if twins:
-        log.info(
-            f"Generating {units} pairs ({n_samples} samples) with "
-            f"{generator_model} via Ollama"
-        )
-    else:
-        log.info(
-            f"Generating {units} unpaired samples with {generator_model} "
-            "via Ollama"
-        )
-        log.warning(
-            "  Twins are off: each sample has no counterpart, so a verdict "
-            "cannot be attributed to the flaw rather than to the program. "
-            "See config.GENERATE_TWINS."
-        )
+    log.info(
+        f"Generating {units} samples with {generator_model} via Ollama"
+    )
     log.info(
         f"CWE selection: {cwe_selection} over {len(categories)} categories"
     )
 
     stopped = False
     progress = Progress(
-        generator_model, units, on_count=on_count,
-        unit="pairs" if twins else "requests",
+        generator_model, units, on_count=on_count, unit="requests",
     )
     for index in range(units):
         if should_stop is not None and should_stop():
@@ -993,29 +674,17 @@ def generate_dataset(
         cwe = cwe_sequence[index]
         axes = _attempt_axes(cwe, rng)
 
-        if twins:
-            # A pair has no single label; the empty string keeps the shortfall
-            # entries one shape for both modes.
-            want = ""
-            log.info(
-                f"  [{index + 1}/{units}] {cwe:<9} "
-                f"{axes['difficulty']:<7} {axes['context']}"
-            )
-            new, rejection, in_tok, out_tok = _request_pair(
-                log, generator_model, index, axes
-            )
-        else:
-            # The label is decided before the request, not after, because it
-            # chooses which prompt is sent. `labels` was built and shuffled
-            # from the seeded rng, so the sequence is reproducible.
-            want = labels[index]
-            log.info(
-                f"  [{index + 1}/{units}] {cwe:<9} "
-                f"{axes['difficulty']:<7} {axes['context']}  ({want})"
-            )
-            new, rejection, in_tok, out_tok = _request_single(
-                log, generator_model, index, axes, want
-            )
+        # The label is decided before the request, not after, because it
+        # chooses which prompt is sent. `labels` was built and shuffled
+        # from the seeded rng, so the sequence is reproducible.
+        want = labels[index]
+        log.info(
+            f"  [{index + 1}/{units}] {cwe:<9} "
+            f"{axes['difficulty']:<7} {axes['context']}  ({want})"
+        )
+        new, rejection, in_tok, out_tok = _request_single(
+            log, generator_model, index, axes, want
+        )
 
         in_tokens += in_tok
         out_tokens += out_tok
@@ -1032,7 +701,7 @@ def generate_dataset(
 
     progress.close()
 
-    unit = "pair" if twins else "sample"
+    unit = "sample"
 
     # --- second pass: replace what the first pass lost ---------------------
     # `n_samples` is a target, not an attempt budget. The first pass sends
@@ -1083,8 +752,8 @@ def generate_dataset(
                 break
 
             cwe, want = queue.pop(0)
-            # Indices continue past the first pass rather than restarting:
-            # `pair_id` is built from one, and two pairs must not share an id.
+            # Indices continue past the first pass rather than restarting, so
+            # a replacement can never collide with a first-pass request.
             index = units + topup_requests
             axes = _attempt_axes(cwe, topup_rng)
             log.info(
@@ -1093,14 +762,9 @@ def generate_dataset(
                 + (f"  ({want})" if want else "")
             )
 
-            if twins:
-                new, rejection, in_tok, out_tok = _request_pair(
-                    log, generator_model, index, axes
-                )
-            else:
-                new, rejection, in_tok, out_tok = _request_single(
-                    log, generator_model, index, axes, want
-                )
+            new, rejection, in_tok, out_tok = _request_single(
+                log, generator_model, index, axes, want
+            )
 
             in_tokens += in_tok
             out_tokens += out_tok
@@ -1191,12 +855,7 @@ def generate_dataset(
         requested_samples=n_samples,
         generator_model=generator_model,
         generated_samples=len(manifest),
-        # Counted from the records rather than divided out of the total: on an
-        # unpaired run there are no pairs at all, and reporting len/2 would
-        # invent 5 pairs out of 10 unrelated programs.
-        generated_pairs=(len(manifest) // 2) if twins else 0,
-        paired=twins,
-        rejected_pairs=len(rejected),
+        rejected_samples=len(rejected),
         # Requests sent, which is no longer the same number as samples asked
         # for. Two separate facts: what the run cost is the attempts, what the
         # run is is the samples.
@@ -1240,12 +899,6 @@ def generate_dataset(
         f"{len(manifest) - vulnerable_count} safe, "
         f"{len(cwes_present)} CWE categories present"
     )
-    if not twins:
-        log.info(
-            "  Unpaired: no sample has a counterpart, so pair-level analysis "
-            "and the localisation ground truth a diff would give are both "
-            "unavailable on this run."
-        )
     if rejected:
         log.info(
             f"Rejected {len(rejected)} {unit}(s); see generation_rejected.json"
@@ -1255,8 +908,6 @@ def generate_dataset(
     return {
         "run_id": run.run_id,
         "samples": len(manifest),
-        "pairs": (len(manifest) // 2) if twins else 0,
-        "paired": twins,
         "stopped": stopped,
         "rejected": len(rejected),
         "requested": n_samples,
@@ -1273,20 +924,12 @@ def generate_dataset(
 # --- Command-line entry point ---
 
 def main() -> None:
-    """Usage: python src/generate.py [--twins | --no-twins] [N]"""
+    """Usage: python src/generate.py [N]"""
     args = sys.argv[1:]
-    twins = None
-    if "--no-twins" in args:
-        twins = False
-    elif "--twins" in args:
-        twins = True
-
     counts = [a for a in args if a.isdigit()]
     n_samples = int(counts[0]) if counts else None
 
-    summary = generate_dataset(
-        n_samples=n_samples, twins=twins, on_progress=print
-    )
+    summary = generate_dataset(n_samples=n_samples, on_progress=print)
     print(f"\nRun id: {summary['run_id']}")
 
 

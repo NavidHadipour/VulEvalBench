@@ -9,7 +9,10 @@ A verdict that flips was keying on surface form.
 from __future__ import annotations
 
 import ast
+import io
 import random
+import re
+import tokenize
 from pathlib import Path
 
 import config
@@ -23,6 +26,102 @@ _PROTECTED_NAMES = frozenset(dir(__builtins__) if isinstance(__builtins__, dict)
                              else dir(__builtins__)) | {
     "self", "cls", "__name__", "__main__", "__file__", "__doc__",
 }
+
+
+# --- Carrying comments through the rewrite ---
+#
+# Python's AST does not record comments, so `ast.unparse` drops every one of
+# them. That made comment removal a SEVENTH, undeclared perturbation: a
+# detector that reads comments -- which is to say every LLM -- saw a second
+# change nobody asked for, and a flipped verdict could not be attributed to
+# the transformation that was supposed to cause it.
+#
+# Rather than rewrite the six transformers against a concrete-syntax-tree
+# library, each comment is swapped for a marker string-expression statement
+# before parsing and swapped back after unparsing. The transformers never see
+# a comment and need no knowledge of this; the only thing they must respect is
+# that a marker is not a string to obfuscate, which `_protected_strings`
+# below enforces.
+_MARKER_PREFIX = "\x00CMT"
+_MARKER = _MARKER_PREFIX + "{index}\x00"
+
+# `ast.unparse` escapes the NUL bytes, and picks TRIPLE quotes when a marker
+# lands where a docstring would go -- so both spellings and both quote widths
+# have to be matched, or the comment is silently lost. The docstring position
+# is harmless: the marker only occupies it in the intermediate tree, and the
+# emitted source carries a comment there, not a string.
+_MARKER_LINE_RE = re.compile(
+    r"""^(\s*)('{3}|"{3}|'|")(?:\\x00CMT|\x00CMT)(\d+)(?:\\x00|\x00)\2\s*$"""
+)
+
+
+def _hide_comments(source: str) -> tuple[str, list[str], int]:
+    """Swap every comment for a marker statement.
+
+    Returns the rewritten source, the comment texts indexed by marker, and how
+    many trailing comments had to be lifted onto a line of their own.
+    """
+    lines = source.splitlines()
+    found: list[tuple[int, int, str, bool]] = []
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(source).readline):
+            if token.type == tokenize.COMMENT:
+                row, col = token.start
+                own_line = not lines[row - 1][:col].strip()
+                found.append((row, col, token.string, own_line))
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        # Unparseable source is the caller's problem, not this helper's: hand
+        # it back untouched and let the normal parse gate report it.
+        return source, [], 0
+
+    texts: list[str] = [""] * len(found)
+    lifted = 0
+    # Applied back to front so an earlier edit cannot shift a later row.
+    for index in range(len(found) - 1, -1, -1):
+        row, col, text, own_line = found[index]
+        texts[index] = text
+        marker = repr(_MARKER.format(index=index))
+        line = lines[row - 1]
+        if own_line:
+            lines[row - 1] = f"{line[:col]}{marker}"
+        else:
+            # A trailing comment cannot stay on its code line once it becomes
+            # a statement, so it moves to the line directly above. The comment
+            # survives; its column does not.
+            lifted += 1
+            indent = line[: len(line) - len(line.lstrip())]
+            lines[row - 1] = line[:col].rstrip()
+            lines.insert(row - 1, f"{indent}{marker}")
+
+    return "\n".join(lines), texts, lifted
+
+
+def _restore_comments(rewritten: str, texts: list[str]) -> tuple[str, int]:
+    """Turn marker statements back into the comments they stand for."""
+    if not texts:
+        return rewritten, 0
+    out: list[str] = []
+    restored = 0
+    for line in rewritten.splitlines():
+        match = _MARKER_LINE_RE.match(line)
+        if match:
+            indent, _, index = match.groups()
+            position = int(index)
+            if 0 <= position < len(texts):
+                out.append(f"{indent}{texts[position]}")
+                restored += 1
+                continue
+        out.append(line)
+    return "\n".join(out), restored
+
+
+def _marker_constant_ids(tree: ast.AST) -> set[int]:
+    """Constant nodes holding a marker, which must stay literal."""
+    return {
+        id(node) for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        and node.value.startswith(_MARKER_PREFIX)
+    }
 
 
 # --- Transformation 1 -- identifier renaming ---
@@ -118,7 +217,9 @@ def rename_identifiers(tree: ast.AST, rng: random.Random) -> bool:
 
 def _protected_strings(tree: ast.AST) -> set[int]:
     """Ids of Constant nodes that must stay literal string constants."""
-    found: set[int] = set()
+    # Comment markers first: splitting or ASCII-encoding one destroys the
+    # marker, and the comment it stands for is then dropped on the way out.
+    found: set[int] = _marker_constant_ids(tree)
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.FunctionDef,
                              ast.AsyncFunctionDef, ast.ClassDef)):
@@ -339,17 +440,27 @@ DEFAULT_PERTURBATIONS = list(PERTURBATIONS)
 # --- Applying them to one program ---
 
 def perturb_source(source: str, kinds: list[str],
-                   rng: random.Random) -> tuple[str, list[str], list[str]]:
-    """Rewrite one program, preserving what it does."""
+                   rng: random.Random
+                   ) -> tuple[str, list[str], list[str], dict]:
+    """Rewrite one program, preserving what it does.
+
+    Returns the rewritten source, the transformations that applied, the
+    reasons it was left alone, and what became of its comments.
+    """
     # Import here rather than at module scope: generate.py pulls in the
     # provider stack, and the web layer imports this module just to render the
     # checkbox labels.
     from generate import check_runtime_soundness
 
+    # Comments become marker statements here and come back at the end, so the
+    # transformations below operate on a tree that has no comments in it and
+    # the emitted source still has all of them.
+    marked, comments, lifted = _hide_comments(source)
+
     try:
-        tree = ast.parse(source)
+        tree = ast.parse(marked)
     except SyntaxError as exc:
-        return source, [], [f"original_does_not_parse:{exc.lineno}"]
+        return source, [], [f"original_does_not_parse:{exc.lineno}"], {}
 
     baseline = set(check_runtime_soundness(source))
 
@@ -362,22 +473,32 @@ def perturb_source(source: str, kinds: list[str],
             if function(tree, rng):
                 applied.append(kind)
         except Exception as exc:  # noqa: BLE001 - one bad rewrite, not a dead run
-            return source, [], [f"{kind}_raised:{type(exc).__name__}"]
+            return source, [], [f"{kind}_raised:{type(exc).__name__}"], {}
 
     if not applied:
-        return source, [], ["no_transformation_applied"]
+        return source, [], ["no_transformation_applied"], {}
 
     ast.fix_missing_locations(tree)
     try:
         rewritten = ast.unparse(tree)
     except Exception as exc:  # noqa: BLE001
-        return source, [], [f"unparse_failed:{type(exc).__name__}"]
+        return source, [], [f"unparse_failed:{type(exc).__name__}"], {}
+
+    # Comments go back in BEFORE the gates, so both gates judge the text that
+    # will actually be written to disk rather than an intermediate form.
+    rewritten, restored = _restore_comments(rewritten, comments)
+    if restored != len(comments):
+        # Never silent: losing a comment here would reintroduce exactly the
+        # undeclared seventh perturbation this machinery exists to prevent.
+        return source, [], [
+            f"comments_lost:{len(comments) - restored}of{len(comments)}"
+        ], {}
 
     # Gate 1: it must still parse.
     try:
         ast.parse(rewritten)
     except SyntaxError as exc:
-        return source, [], [f"result_does_not_parse:{exc.lineno}"]
+        return source, [], [f"result_does_not_parse:{exc.lineno}"], {}
 
     # Gate 2: it must be no less runnable than the original. Comparing against
     # the baseline rather than requiring zero flags matters -- some generated
@@ -385,9 +506,15 @@ def perturb_source(source: str, kinds: list[str],
     # for a problem it did not introduce.
     introduced = sorted(set(check_runtime_soundness(rewritten)) - baseline)
     if introduced:
-        return source, [], [f"soundness_regressed:{','.join(introduced)}"]
+        return source, [], [f"soundness_regressed:{','.join(introduced)}"], {}
 
-    return rewritten, applied, []
+    # Reported, not merely done: the write-up has to be able to state that the
+    # noisy copy kept its comments, and lifting is the one way this rewrite
+    # does move a comment, so it is surfaced rather than glossed over.
+    return rewritten, applied, [], {
+        "comments_preserved": restored,
+        "comments_lifted": lifted,
+    }
 
 
 # --- Applying them to a whole run ---
@@ -441,10 +568,17 @@ def perturb_run(source_run_id: str, kinds: list[str] | None = None,
     new_run.samples_dir.mkdir(parents=True, exist_ok=True)
     new_manifest: list[dict] = []
     unchanged = 0
+    # Comments are carried through the rewrite rather than dropped by it, so
+    # the totals are tracked and reported: "the noisy copy kept its comments"
+    # is a claim the write-up makes, and it should rest on a count.
+    comments_kept = 0
+    comments_lifted = 0
 
     for entry in manifest:
         source = source_run.read_sample_code(entry)
-        rewritten, applied, problems = perturb_source(source, kinds, rng)
+        rewritten, applied, problems, notes = perturb_source(source, kinds, rng)
+        comments_kept += notes.get("comments_preserved", 0)
+        comments_lifted += notes.get("comments_lifted", 0)
 
         (new_run.samples_dir / entry["file"]).write_text(
             rewritten, encoding="utf-8"
@@ -464,6 +598,10 @@ def perturb_run(source_run_id: str, kinds: list[str] | None = None,
             "perturbations_applied": applied,
             "perturbation_problems": problems,
             "derived_from_run": source_run_id,
+            # Per sample, so a reader can check any single file rather than
+            # trusting the run-level total.
+            "comments_preserved": notes.get("comments_preserved", 0),
+            "comments_lifted": notes.get("comments_lifted", 0),
         })
 
     write_json(new_run.generation_manifest_file, new_manifest)
@@ -476,8 +614,33 @@ def perturb_run(source_run_id: str, kinds: list[str] | None = None,
         kind: sum(1 for e in new_manifest if kind in e["perturbations_applied"])
         for kind in kinds
     }
+    total = len(new_manifest)
     for kind, count in counts.items():
-        log.info(f"    {PERTURBATION_LABELS.get(kind, kind):<24} {count}")
+        log.info(f"    {PERTURBATION_LABELS.get(kind, kind):<24} "
+                 f"{count}/{total} sample(s)")
+
+    # A selected transformation that never fired is reported as its own
+    # warning, not left as a zero in the table above. A zero there reads like
+    # any other number, but it means the run applied FEWER transformations
+    # than were asked for -- on a single-CWE run that is the normal outcome
+    # for a transformation whose pattern belongs to another category, and the
+    # write-up has to say so rather than imply all six were exercised.
+    inert = [k for k, count in counts.items() if not count]
+    if inert:
+        log.warning(
+            f"  {len(inert)} of {len(kinds)} selected transformation(s) found "
+            "no applicable site in ANY sample and changed nothing: "
+            + ", ".join(PERTURBATION_LABELS.get(k, k) for k in inert)
+        )
+        log.warning(
+            "  These samples were therefore perturbed by "
+            f"{len(kinds) - len(inert)} transformation(s), not {len(kinds)}. "
+            "Report that figure rather than the number selected."
+        )
+    log.info(f"Comments preserved: {comments_kept}"
+             + (f" ({comments_lifted} trailing comment(s) moved onto a line "
+                "of their own, which is the only placement the rewrite "
+                "changes)" if comments_lifted else ""))
 
     new_run.update_metadata(
         status="perturbed",
@@ -489,6 +652,14 @@ def perturb_run(source_run_id: str, kinds: list[str] | None = None,
         perturbation_seed=seed,
         generated_samples=len(new_manifest),
         samples_unchanged=unchanged,
+        # Recorded on the run so a later reader can tell that comment removal
+        # was NOT one of the changes applied here.
+        comments_preserved=comments_kept,
+        comments_lifted=comments_lifted,
+        # Recorded so a reader of the run -- not just of the log -- can see
+        # that a selected transformation never fired.
+        perturbations_inert=inert,
+        perturbations_effective=[k for k in kinds if k not in inert],
     )
 
     return {

@@ -45,8 +45,8 @@ app = Flask(__name__)
 
 # Guard rail rather than a technical limit; the command line has no cap. A
 # request above it is refused rather than clamped.
-MIN_PAIRS = 1
-MAX_PAIRS = 1000
+MIN_SAMPLES = 1
+MAX_SAMPLES = 1000
 
 # Cap on files taken from an ingested repository, for the same reason: each
 # file costs one embedding call and one LLM call per LLM detector.
@@ -234,15 +234,11 @@ def run_pipeline(options: dict) -> None:
             set_state("generating")
             log_line("=== Stage 1: generating benchmark ===")
             summary = generate_dataset(
-                # The form's count is a count of REQUESTS: pairs when twinned,
-                # programs when not, so it is doubled only in the first case.
-                n_samples=(options["pairs"] * 2 if options["twins"]
-                           else options["pairs"]),
+                n_samples=options["n_samples"],
                 seed=options["seed"],
                 generator_model=options["generator_model"],
                 cwe_selection=options["cwe_selection"],
                 cwe_subset=options["cwe_subset"],
-                twins=options["twins"],
                 label=options["label"],
                 on_progress=log_line,
                 on_count=set_progress,
@@ -506,11 +502,11 @@ def page_index():
         # as individual CWEs, so each button carries the CWE ids it stands for
         # and the payload still arrives as a flat list.
         owasp=config.owasp_groups(),
-        min_pairs=MIN_PAIRS,
-        max_pairs=MAX_PAIRS,
+        min_samples=MIN_SAMPLES,
+        max_samples=MAX_SAMPLES,
         max_judges=MAX_JUDGES,
         # One request, one sample: the field counts samples directly.
-        default_pairs=config.N_SAMPLES,
+        default_samples=config.N_SAMPLES,
         max_ingest_files=MAX_INGEST_FILES,
         # From detect.DEFAULT_TOOLS rather than repeated here, so the boxes
         # ticked in the browser cannot drift from what the CLI runs.
@@ -551,7 +547,7 @@ def page_run_detail(run_id: str):
 
 
 ROLE_HELP = {
-    "generator": "writes the benchmark pairs; needs long schema-valid JSON, "
+    "generator": "writes the benchmark samples; needs long schema-valid JSON, "
                  "normally a local Ollama tag",
     "judge": "votes on whether a sample really carries its stated label",
     "llm_detector": "is scored as a tool under test",
@@ -720,14 +716,14 @@ def api_run():
         source = "generated"
 
     try:
-        pairs = int(payload.get("pairs", config.N_SAMPLES // 2))
+        n_samples = int(payload.get("n_samples", config.N_SAMPLES))
     except (TypeError, ValueError):
-        pairs = config.N_SAMPLES // 2
-    if source == "generated" and not MIN_PAIRS <= pairs <= MAX_PAIRS:
+        n_samples = config.N_SAMPLES
+    if source == "generated" and not MIN_SAMPLES <= n_samples <= MAX_SAMPLES:
         return jsonify({"error": (
-            f"Run size must be between {MIN_PAIRS} and {MAX_PAIRS}; "
-            f"you asked for {pairs}. The command line has no cap: "
-            f"python src/generate.py {pairs}"
+            f"Run size must be between {MIN_SAMPLES} and {MAX_SAMPLES}; "
+            f"you asked for {n_samples}. The command line has no cap: "
+            f"python src/generate.py {n_samples}"
         )}), 400
 
     try:
@@ -824,11 +820,6 @@ def api_run():
     if source in ("github", "local") and not ingest_source:
         return jsonify({"error": "No source path or URL was given."}), 400
 
-    # Pinned here rather than read from the request: the browser always asks
-    # for independent samples, and the paired path is reached only from the
-    # command line (`python src/generate.py --twins`).
-    twins = False
-
     # --- the generator may not grade its own work --------------------------
     # The only role conflict that is refused. A judge may also be a detector:
     # that overlap is logged and recorded rather than blocked, because how a
@@ -854,8 +845,7 @@ def api_run():
     options = {
         "source": source,
         "run_id": run_id,
-        "pairs": pairs,
-        "twins": twins,
+        "n_samples": n_samples,
         "seed": seed,
         "generator_model": generator_model,
         "cwe_selection": cwe_selection,

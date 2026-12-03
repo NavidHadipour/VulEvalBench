@@ -32,18 +32,16 @@
   <div id="generate-fields">
     <label class="field">
       <span class="field-label">Samples</span>
-      <input type="number" id="pairs" value="{{ default_pairs }}"
-             min="{{ min_pairs }}" max="{{ max_pairs }}">
-      <small>One request per sample, up to {{ max_pairs }} from this
+      <input type="number" id="n_samples" value="{{ default_samples }}"
+             min="{{ min_samples }}" max="{{ max_samples }}">
+      <small>One request per sample, up to {{ max_samples }} from this
         page.</small>
     </label>
 
-    <!-- Paired generation is gone: every run produces standalone programs,
-         each asked for on its own. There is no control twin to compare a
-         verdict against, so the negative class is an independently generated
-         program on the same topic and the label balance is whatever the
-         judges admit -- which is what the balancing step below exists to
-         even out. See config.GENERATE_TWINS. -->
+    <!-- Every run produces standalone programs, each asked for on its own.
+         The negative class is an independently generated program on the same
+         topic, and the label balance is whatever the judges admit -- which is
+         what the balancing step below exists to even out. -->
 
     <!-- The generator block is labelled explicitly with its backend. Ollama is
          a model *server*, not a model, so there is no "use Ollama" option to
@@ -756,7 +754,7 @@ async function startRun() {
 
   const body = {
     source: document.getElementById('source').value,
-    pairs: Number(document.getElementById('pairs').value),
+    n_samples: Number(document.getElementById('n_samples').value),
     generator_model: document.getElementById('generator_model').value,
     cwe_subset: selectedCwes(),
     do_judge: document.getElementById('do_judge').checked,
@@ -864,10 +862,6 @@ async function showSelection(runId, reviewing, balancing) {
    otherwise pull every program before the user looks at any of them. */
 function sampleRow(runId, sample, data) {
   const row = el('details', 'fold sample-row');
-  // Only ever present on a run generated before paired generation was
-  // removed, and read nowhere now. Kept on the element because such a run
-  // can still be re-analysed and its id is worth seeing in the DOM.
-  if (sample.pair_id) row.dataset.pair = sample.pair_id;
   const summary = el('summary');
 
   const box = el('input');
@@ -1018,11 +1012,8 @@ function updateSelectionCount(data) {
       + `smallest ${Math.min(...sizes)}, largest ${Math.max(...sizes)}.`;
   }
 
-  /* The split-pair warning that stood here is gone with paired generation:
-     samples are independent, so there is no control twin for keeping one
-     half of a pair to break. A run made before that change still carries
-     pair_ids, but it is read, not generated, and nothing here can split one
-     that the judging it has already been through did not. */
+  /* Samples are independent, so no selection can break a relationship
+     between two of them and there is nothing here to warn about. */
   document.getElementById('selection-warning').hidden = true;
   document.getElementById('selection-continue').disabled = kept.length === 0;
 }

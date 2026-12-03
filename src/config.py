@@ -365,10 +365,6 @@ DIFFICULTIES = ["Easy", "Medium", "Hard"]
 # --- Dataset size and reproducibility --------------------------------------
 N_SAMPLES = 10
 
-# Off: each sample is generated independently. True asks the generator for
-# vulnerable/safe pairs sharing a pair_id (docs/decisions.md).
-GENERATE_TWINS = False
-
 # Seeds the category/context/difficulty draw, never the generated code: the
 # model is not deterministic. A number repeats one run's draw exactly.
 SEED = None

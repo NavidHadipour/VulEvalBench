@@ -422,11 +422,9 @@ async function showSample(sampleId) {
     ['CWE', `${sample.cwe || '-'} ${sample.cwe_name || ''}`],
     ['Difficulty', sample.difficulty || '-'],
     ['Context', sample.context || '-'],
-    // Runs are no longer paired, so this is an origin line: the source file
-    // for an ingested sample, or the pair id of a run generated before the
-    // change. Labelled for what it holds rather than for what it used to.
-    [sample.pair_id ? 'Pair' : 'Origin',
-     sample.pair_id || sample.origin_path || '-'],
+    // The source file an ingested sample came from. Generated samples have
+    // no origin beyond the run itself.
+    ['Origin', sample.origin_path || '-'],
   ];
   for (const [label, value] of facts) {
     const box = el('div', 'stat');
