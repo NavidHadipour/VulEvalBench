@@ -352,7 +352,8 @@ def custom_endpoints() -> dict[str, dict[str, str]]:
         name: fields
         for name, fields in load_keys().items()
         if name not in RESERVED_ENTRIES
-        and fields.get("url") and fields.get("key")
+        and not is_placeholder(fields.get("url"))
+        and not is_placeholder(fields.get("key"))
     }
 
 
@@ -397,19 +398,51 @@ def endpoint_credentials(name: str) -> dict[str, str]:
     return {"base_url": fields["url"], "api_key": fields["key"]}
 
 
+# Template text from api-keys.txt.example. src/bootstrap.py copies that file
+# into place so a new installation has something to edit, which makes an
+# unedited placeholder the normal FIRST state of every install -- and a
+# placeholder is a non-empty string, so without this it would register as a
+# working credential and fail much later, at the first API call, with an
+# authentication error that says nothing about the real cause.
+#
+# Both tests are deliberately narrow, because a false positive here would tell
+# a user with working credentials that they have none: no real key ends in
+# three dots, and no real endpoint is hosted on an example domain.
+_PLACEHOLDER_HOSTS = (
+    "example.edu", "example.com", "example.org", "example.net",
+    "your-endpoint",
+)
+
+
+def is_placeholder(value: str | None) -> bool:
+    """True if a credential value is unedited template text, or empty."""
+    text = (value or "").strip().strip('"').strip()
+    if not text:
+        return True
+    if text.endswith("..."):
+        return True
+    lowered = text.lower()
+    return any(host in lowered for host in _PLACEHOLDER_HOSTS)
+
+
+def _real(value: str | None) -> str | None:
+    """A credential value, or None if it is absent or still template text."""
+    return None if is_placeholder(value) else value
+
+
 def load_anthropic_key() -> str | None:
     """Return the Anthropic key from the LLM key file, or None if absent."""
-    return load_keys().get("anthropic", {}).get("key")
+    return _real(load_keys().get("anthropic", {}).get("key"))
 
 
 def load_openai_key() -> str | None:
     """Return the OpenAI API key, or None if absent."""
-    return load_keys().get("openai", {}).get("key")
+    return _real(load_keys().get("openai", {}).get("key"))
 
 
 def load_typesafe_key() -> str | None:
     """Return the TypeSafe API key for Jev, or None if absent."""
-    return load_keys().get("typesafe", {}).get("key")
+    return _real(load_keys().get("typesafe", {}).get("key"))
 
 
 def credential_status() -> dict[str, bool]:
@@ -417,8 +450,8 @@ def credential_status() -> dict[str, bool]:
     keys = load_keys()
     judgment = keys.get("judgment", {})
     return {
-        "judgment_url": bool(judgment.get("url")),
-        "judgment_key": bool(judgment.get("key")),
+        "judgment_url": not is_placeholder(judgment.get("url")),
+        "judgment_key": not is_placeholder(judgment.get("key")),
         "anthropic_key": load_anthropic_key() is not None,
         "openai_key": load_openai_key() is not None,
         "typesafe_key": load_typesafe_key() is not None,

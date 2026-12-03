@@ -1,0 +1,105 @@
+# Credentials -- every spelling and casing the project has used, so a renamed
+# key file can never be committed by accident. The wildcard is the real guard;
+# the explicit names are kept for readability. `api-keys.txt` is the unified
+# store every credential now lives in; the rest are the files it supersedes,
+# still read and still excluded. The `.example` templates are tracked, and do
+# not match these patterns because they do not end in `.txt`.
+api-key*.txt
+api-keys.txt
+api-key.txt
+api-key-llm.txt
+api-key-LLM.txt
+api-key-typesafe.txt
+api-key-judgment.txt
+api-key-judgement.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Run artefacts.
+#
+# runs/ and logs/ are excluded because they are generated output, they grow
+# without bound, and a run directory can contain code cloned from a third-party
+# repository whose licence is not this project's to redistribute.
+#
+# To share a specific result, commit that one run deliberately:
+#     git add -f runs/run_2026-08-10_18-40-58
+runs/
+logs/
+ingested/
+models/
+# Third-party training corpora. Hundreds of MB of other people's commit data;
+# not ours to redistribute.
+datasets/
+# Third-party binaries installed per machine, not ours to redistribute -- the
+# CodeQL CLI in particular, which is not open source and is ~700 MB unpacked.
+# src/fetch_codeql.py puts it here, so this rule is what stops a fresh clone
+# from offering to commit it back. Do not remove it.
+tools/
+
+# Legacy directories from the pre-run-store layout, superseded by runs/.
+dataset/
+results/
+
+# Per-installation model registry, written by src/manage_models.py and the
+# /models page. It names local endpoints and pulled tags, so it belongs to one
+# machine rather than to the project; the shipped model list lives in
+# config.py and IS committed.
+models.local.json
+
+# What each model's output looks like in practice, learned at run time by
+# src/token_budgets.py: which ones pad their responses to the token cap and
+# how long their useful answers actually are. A measurement of one
+# installation's models and endpoints, not a property of the project, so it is
+# excluded for the same reason as models.local.json above.
+budgets.local.json
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# Not part of the published project.
+#
+# Papers/   third-party PDFs; their licences are not this project's to
+#           redistribute.
+# expose/   the thesis exposé -- a personal document, kept out of the public
+#           code repository.
+# notes/    working notes written up for the thesis text. Personal writing,
+#           kept out of the code repository for the same reason as expose/.
+# docs/     the long-form companion documents (SETUP.md, ARCHITECTURE.md, the
+#           typed-model performance write-up and its PDF). Kept local at the
+#           author's request: they carry measurements and prose that belong to
+#           the thesis text rather than to the published code. README.md is
+#           therefore written to stand alone -- installation, the code map and
+#           every caveat are in it, not behind a link into this directory.
+#           Removing them from tracking needed `git rm --cached`, because
+#           .gitignore does not untrack a file that is already committed.
+# email-to-talaya.txt
+#           correspondence. Personal, same reason as expose/.
+# .vscode/  editor configuration specific to one machine.
+# .kilo/    another editor's workspace state, same reason.
+Papers/
+expose/
+notes/
+docs/
+email-to-talaya.txt
+.vscode/
+.kilo/
+
+# Docker deployment files, kept local.
+Dockerfile
+docker-compose.yml
+docker-compose.*.yml
+.dockerignore
+compose.yaml
+compose.yml
+
+# This file IS tracked. It has to be: src/bootstrap.py installs 700 MB of
+# CodeQL into tools/ and the ML weights into models/, so a clone without these
+# rules shows thousands of untracked files and a `git add -A` would try to
+# commit third-party binaries this project may not redistribute -- along with
+# api-keys.txt. It holds patterns only, never a credential value.

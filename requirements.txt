@@ -21,12 +21,29 @@ semgrep>=1.173           # pattern matching PLUS taint analysis
 #
 # Semgrep fetches its ruleset (p/python) from semgrep.dev on first use and
 # caches it, so the first run on a machine needs network access.
+#
+# CodeQL is the third detector in this toolset and pip cannot install it: it is
+# a standalone CLI, not a Python package, and its licence does not permit this
+# project to redistribute it. It has its own fetch step, which downloads
+# GitHub's own release, verifies the published SHA-256 and unpacks it into
+# tools/codeql/:
+#
+#     python src/fetch_codeql.py
+#
+# Read the licence it prints first -- the CLI is not open source.
 
 # --- detector toolset 2: machine learning ---
 tensorflow-cpu>=2.16     # inference runtime for the pretrained models
 tf-keras>=2.16           # Keras 2 API; Keras 3 cannot load the published .h5
 numpy>=1.26              # array handling for the embedding lookup
 scikit-learn>=1.4        # TF-IDF, logistic regression, stratified CV
+gensim>=4.3              # REQUIRED to read the published word2vec table
+# gensim is an implicit dependency that no module imports by name: the
+# embedding table ships as a pickled gensim model, so unpickling it needs the
+# gensim classes importable. Without it `pickle.load` raises
+# ModuleNotFoundError, the pretrained detector reports itself unavailable, and
+# nothing in the output says why -- so it is declared here even though grep
+# for "import gensim" finds nothing.
 # tensorflow-cpu rather than tensorflow: the GPU build buys nothing for
 # inference on seven small recurrent nets and costs a much larger download.
 

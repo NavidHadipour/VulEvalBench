@@ -585,6 +585,12 @@ STATIC_SCOPE_TO_BENCHMARK_CWES = True
 # PATH. Set it to the binary or to the directory holding it to override that.
 CODEQL_PATH = os.environ.get("CODEQL_PATH", "")
 
+# The release src/fetch_codeql.py installs. Pinned rather than "latest" so a
+# second installation gets the same analyser the reported numbers came from --
+# CodeQL's queries change between releases, so an unpinned fetch would make
+# two machines disagree for a reason no result file records.
+CODEQL_VERSION = os.environ.get("CODEQL_VERSION", "v2.27.6")
+
 # security-extended rather than the default suite: the default omits queries
 # that this benchmark asks about (the whole point of the toolset is CWE coverage),
 # and the extended suite trades a higher false-positive rate for recall, which
@@ -593,6 +599,17 @@ CODEQL_SUITE = os.environ.get(
     "CODEQL_SUITE",
     "codeql/python-queries:codeql-suites/python-security-extended.qls",
 )
+
+
+def codeql_pack() -> str:
+    """The pack half of CODEQL_SUITE, which is what `pack download` takes.
+
+    A suite is addressed as "<scope>/<name>:<path-inside-the-pack>.qls", and
+    the download command wants the pack, so the suite path is dropped. Derived
+    rather than stored as a second constant: two spellings of the same pack
+    would eventually disagree after someone edited only one of them.
+    """
+    return CODEQL_SUITE.split(":", 1)[0]
 
 # Tolerance on a reported line. Zero would score correct findings as misses:
 # tools point at the call, fix commits touch the line above (docs/methodology.md).

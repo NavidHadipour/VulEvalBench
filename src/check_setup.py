@@ -49,6 +49,10 @@ def check_packages() -> None:
         "numpy": "pip install numpy",
         "pyflakes": "pip install pyflakes",
         "tf_keras": "pip install tensorflow-cpu tf-keras   (pretrained ML toolset)",
+        # Checked by name even though no module imports it: the word2vec table
+        # is a pickled gensim model, so without gensim the pretrained detector
+        # reports itself unavailable and nothing explains why.
+        "gensim": "pip install gensim   (needed to read the word2vec table)",
     }
     optional = {
         "anthropic": "only needed for Claude models: pip install anthropic",
@@ -87,23 +91,37 @@ def check_static_tools() -> None:
                 hint += "   (needs >= 1.173 for a Windows binary)"
             report(FAIL, f"tool: {tool}", hint)
 
-    # CodeQL is optional: it is not a pip package, it is not installed by
-    # requirements.txt, and its licence restricts what it may be run on. It is
-    # in DEFAULT_TOOLS, so a missing copy means the default pass runs one
-    # detector short rather than failing.
+    # CodeQL is not a pip package, so requirements.txt cannot install it and
+    # it has its own fetch step. It is in DEFAULT_TOOLS, so a missing copy
+    # means the default pass runs one detector short rather than failing.
     try:
         from detectors.static_tools import codeql_path
         found = codeql_path()
     except Exception:                                        # noqa: BLE001
         found = None
     if found:
-        report(OK, "tool: codeql", f"{found} (separate install)")
+        report(OK, "tool: codeql", str(found))
     else:
-        report(WARN, "tool: codeql",
-               "not installed -- it is in the default detector set, so a "
-               "default run will be one detector short. Unpack the CLI to "
-               "tools/codeql/, put it on PATH, or set CODEQL_PATH; check its "
-               "licence first")
+        report(FAIL, "tool: codeql",
+               "not installed -- run: python src/fetch_codeql.py   (it is in "
+               "the default detector set, so a default run would otherwise be "
+               "one detector short; check its licence first)")
+        return
+
+    # The queries live in a pack that ships separately from the CLI. Reported
+    # on its own because a present CLI with no pack fails at analysis time,
+    # several minutes into a run, with an error that reads like a tool fault.
+    import config
+    pack = config.codeql_pack()
+    cached = Path.home() / ".codeql" / "packages" / pack
+    if cached.is_dir() and any(cached.iterdir()):
+        versions = sorted(p.name for p in cached.iterdir() if p.is_dir())
+        report(OK, f"codeql pack: {pack}",
+               ", ".join(versions) if versions else str(cached))
+    else:
+        report(WARN, f"codeql pack: {pack}",
+               "not cached; the first run will download it. Fetch it now "
+               "with: python src/fetch_codeql.py")
 
 
 def check_credentials() -> None:
@@ -114,10 +132,16 @@ def check_credentials() -> None:
         report(OK, "credentials: judgment API", "URL and key found")
     else:
         missing = [k for k in ("judgment_url", "judgment_key") if not status[k]]
+        # The file usually exists on a fresh install, because bootstrap.py
+        # copies the template in -- so "missing" without this would send the
+        # user looking for a file that is sitting right there, unedited.
+        exists = (common.PROJECT_ROOT / "api-keys.txt").exists()
+        where = ("api-keys.txt still holds the example values -- replace them"
+                 if exists else
+                 "add them to api-keys.txt (copy api-keys.txt.example)")
         report(FAIL, "credentials: judgment API",
-               f"missing {', '.join(missing)} -- add them to api-keys.txt "
-               "as judgment.url and judgment.key, or set them on the "
-               "Models page")
+               f"missing {', '.join(missing)}: {where}, as judgment.url and "
+               "judgment.key, or set them on the Models page")
     if status["anthropic_key"]:
         report(OK, "credentials: Anthropic", "(optional)")
     else:

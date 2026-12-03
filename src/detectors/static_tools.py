@@ -344,9 +344,11 @@ def _tool_version(executable: Path) -> str:
 # LICENCE. The CodeQL CLI is not open source. GitHub's terms permit academic
 # research per user, but grant analysis only of an "Open Source Codebase", and
 # restrict automated analysis outside that case. Running this detector is
-# therefore a decision about the licence as much as about the method, which is
-# why CodeQL is absent from DEFAULT_TOOLS and must be selected explicitly.
-# See docs/decisions.md.
+# therefore a decision about the licence as much as about the method. It IS in
+# DEFAULT_TOOLS -- leaving it out made the static toolset look weaker than the
+# tooling actually is -- so the licence is surfaced where the decision is
+# taken instead: src/fetch_codeql.py prints it on install, and the CLI is
+# never fetched without that command being run. See docs/decisions.md.
 def codeql_path() -> Path | None:
     """Locate the CodeQL CLI, or None if this installation has no copy."""
     explicit = (config.CODEQL_PATH or "").strip()
@@ -493,7 +495,8 @@ def _codeql_analyze(executable: Path, db_dir: Path, sarif_file: Path,
         if "download" in stderr.lower() or "registry" in stderr.lower():
             hint = (
                 "\nThe query pack may not be reachable. Fetch it once with: "
-                f"codeql pack download {config.CODEQL_SUITE}"
+                "python src/fetch_codeql.py   (or directly: "
+                f"codeql pack download {config.codeql_pack()})"
             )
         raise RuntimeError(
             f"CodeQL analysis failed (exit {process.returncode}). "
@@ -506,10 +509,11 @@ def run_codeql(run, manifest: list[dict], log) -> dict:
     executable = codeql_path()
     if executable is None:
         raise RuntimeError(
-            "The CodeQL CLI was not found. Install the distribution from "
-            "https://github.com/github/codeql-cli-binaries/releases and "
-            "either put it on PATH, unpack it to tools/codeql/ in the "
-            "project, or set CODEQL_PATH in src/config.py. Note its licence "
+            "The CodeQL CLI was not found. Install it with: "
+            "python src/fetch_codeql.py   -- which downloads GitHub's own "
+            "release into tools/codeql/ and verifies it. Alternatively put an "
+            "existing copy on PATH or set CODEQL_PATH in src/config.py. Note "
+            "its licence "
             "terms before running it on a codebase that is not open source "
             "-- see docs/decisions.md."
         )
