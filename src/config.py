@@ -61,8 +61,8 @@ JUDGMENT_MODELS = {
 DEFAULT_JUDGE_A = "gemma4-31b-it"
 DEFAULT_JUDGE_B = "claude-haiku-4-5"
 
-# Selectable but not a default: under "all" a third judge can only shrink the
-# admitted set. It is what makes JUDGE_CONSENSUS = "majority" meaningful.
+# Selectable but not a default: a third judge is what lets "majority" differ
+# from unanimity, since at two judges a majority already means both.
 DEFAULT_JUDGE_C = ""
 
 # Typed models: an encoder answers fixed questions and returns probabilities,
@@ -555,9 +555,28 @@ LABEL_UNKNOWN = "unknown"
 
 
 # --- Judgment stage --------------------------------------------------------
-# "all", "majority" (needs 3+ judges to differ from "all") or "any".
-# Abstentions do not count towards the total. See docs/decisions.md.
-JUDGE_CONSENSUS = "all"
+# "majority" (strictly more than half of the judges that answered) or "any"
+# (one confirmation is enough). Abstentions do not count towards the total.
+#
+# At two judges "majority" requires both, so it is unanimity; a third judge
+# is what makes it a weaker rule than that. The former "all" setting was
+# removed because it named a rule "majority" already applies at the default
+# panel size. See docs/decisions.md.
+JUDGE_CONSENSUS = "majority"
+
+JUDGE_CONSENSUS_RULES = ("majority", "any")
+
+# Checked at import rather than in judge.py: the rule decides which samples
+# become ground truth, and the consensus branch ends in a catch-all `any`.
+# An unrecognised value would otherwise admit every sample one judge liked
+# -- the loosest rule reached by accident, and invisible in the results.
+if JUDGE_CONSENSUS not in JUDGE_CONSENSUS_RULES:
+    raise SystemExit(
+        f"config.JUDGE_CONSENSUS is {JUDGE_CONSENSUS!r}, which is not a "
+        f"rule. Choose one of: {', '.join(JUDGE_CONSENSUS_RULES)}. "
+        "('all' was removed: at two judges 'majority' already requires "
+        "both to agree, which is what 'all' meant.)"
+    )
 
 # Two flaws break per-CWE scoring: a detector finding the second is marked
 # right on the label and wrong on the category.

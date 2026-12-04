@@ -53,8 +53,9 @@ MAX_SAMPLES = 1000
 MAX_INGEST_FILES = 100
 
 # Three is where the consensus rule stops changing meaning: one judge is no
-# agreement check, two make "all" and "majority" identical, and a fourth only
-# reintroduces ties. Enforced here too; the browser's copy is a convenience.
+# agreement check, two make "majority" the same as unanimity, and a fourth
+# only reintroduces ties. Enforced here too; the browser's copy is a
+# convenience.
 MAX_JUDGES = 3
 
 

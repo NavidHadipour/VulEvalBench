@@ -575,14 +575,14 @@ def run_judgement(
         # abstaining the sample is dropped for that stated reason.
         if not agreements:
             admitted = False
-        elif config.JUDGE_CONSENSUS == "all":
-            admitted = all(agreements)
         elif config.JUDGE_CONSENSUS == "majority":
             # Strictly more than half, so two of four is not a majority. With
-            # two judges this is the same as "all", which is why the rule only
-            # becomes a different rule at three.
+            # two judges this is unanimity, which is why a third judge is
+            # what makes the rule weaker than that.
             admitted = sum(agreements) * 2 > len(agreements)
         else:
+            # "any". config validates the setting at import, so this is
+            # reached only by the rule itself, never by a typo.
             admitted = any(agreements)
 
         # Recorded but not enforced: two categories can legitimately overlap

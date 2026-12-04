@@ -19,6 +19,7 @@ three read the files directly.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -448,6 +449,28 @@ def _codeql_rule_index(sarif_run: dict) -> dict[str, dict]:
     return index
 
 
+def _codeql_env() -> dict:
+    """Environment for a CodeQL subprocess, with a resolvable `python`.
+
+    CodeQL's Python extractor shells out to its own autobuild.cmd, whose last
+    line calls a BARE `python` from a fresh cmd.exe. That resolves against the
+    system PATH, where a virtual environment does not appear -- so on a
+    machine whose Python was installed only through the `py` launcher, or
+    where `python` is the Microsoft Store stub, extraction dies with a bare
+    "Exit status 4" that never mentions Python at all. Putting this
+    interpreter's own directory first makes `python` resolve to the same
+    interpreter that is running the framework, on every machine.
+
+    CODEQL_PYTHON is set as well. The 2.27 launchers do not read it, but it is
+    the documented knob and costs nothing if a later release restores it.
+    """
+    env = os.environ.copy()
+    interpreter = Path(sys.executable).resolve()
+    env["PATH"] = str(interpreter.parent) + os.pathsep + env.get("PATH", "")
+    env.setdefault("CODEQL_PYTHON", str(interpreter))
+    return env
+
+
 def _codeql_database(executable: Path, samples_dir: Path, db_dir: Path,
                      log) -> None:
     """Build a CodeQL database over the samples directory."""
@@ -463,12 +486,17 @@ def _codeql_database(executable: Path, samples_dir: Path, db_dir: Path,
             "--threads=0",
         ],
         capture_output=True, text=True, timeout=1800,
+        env=_codeql_env(),
     )
     if process.returncode != 0:
+        # Both streams: CodeQL reports the extractor's own failure on stdout
+        # as "[build-stderr] ..." lines, so a stderr-only message hides the
+        # one line that says what actually went wrong.
+        detail = ((process.stdout or "") + (process.stderr or "")).strip()
         raise RuntimeError(
             "CodeQL could not build a database from the samples "
-            f"(exit {process.returncode}). "
-            f"stderr: {(process.stderr or '')[-500:]}"
+            f"(exit {process.returncode}).\n"
+            f"{detail[-1200:]}"
         )
 
 

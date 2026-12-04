@@ -9,9 +9,11 @@ decides nothing about whether a sample is correct, which is stage 2's job.
 from __future__ import annotations
 
 import ast
+import io
 import random
 import re
 import sys
+import tokenize
 
 import config
 import runstore
@@ -72,6 +74,10 @@ HARD REQUIREMENTS
   reader must be unable to tell without analysing the logic. This matters more
   here than anywhere: the programs are read one at a time, so a single
   revealing identifier is the whole answer.
+- NO COMMENTS. Emit not one `#` comment, anywhere, for any purpose -- not
+  section headers, not explanations, not TODOs. The code must read as finished
+  work that needs none. A comment is the single easiest way to give the answer
+  away, and the programs are read one at a time.
 - Write realistic, idiomatic code that would pass casual review: real imports,
   plausible surrounding logic, roughly 30 to 70 lines. Never a stub, a
   placeholder, or a `print()` standing in for real work.
@@ -81,6 +87,34 @@ HARD REQUIREMENTS
 - Call your own functions with exactly the arguments they declare.
 - The program must be syntactically valid Python that could actually run.
 - Emit raw Python source only in the code field. No markdown fences, no prose.
+
+THE SECOND FLAW IS THE COMMONEST REASON A PROGRAM IS DISCARDED. It is almost
+never in the feature itself -- it arrives in the supporting code, written
+without thinking while building the scaffolding around the requested flaw.
+Before you emit the program, re-read it and check every one of these:
+
+- A file path built from a value the program did not choose, without
+  containing it. The single commonest accident. Resolve the path and verify it
+  stays inside its directory, or use a fixed path.
+- A password, token, key or connection string written as a literal. Read it
+  from the environment instead.
+- A permissive file mode (0o777, 0o666) or world-writable output.
+- A temporary file at a predictable path, or tempfile.mktemp. Use
+  tempfile.mkstemp or NamedTemporaryFile.
+- subprocess with shell=True, or os.system, built from a variable.
+- A query, command or path assembled by concatenation ANYWHERE other than the
+  one requested flaw.
+- `random` used for anything resembling a token, id or nonce. Use `secrets`.
+- eval, exec, pickle.load or yaml.load on data the program did not create
+  itself.
+- A web framework started in debug mode -- app.run(debug=True), DEBUG = True.
+  Leave it off: it is easy to set while making the example runnable.
+- Certificate or host verification turned off, such as verify=False.
+
+On a sound program every item above applies to the whole file. On a flawed
+program they apply to every line EXCEPT the single requested flaw. Handling
+one of them correctly must not add a comment explaining why -- the no-hint
+rule applies to the supporting code exactly as it does to the flaw.
 
 DIFFICULTY controls how obvious the flaw is, and on a sound program how far
 the untrusted input travels before it is handled correctly:
@@ -105,14 +139,21 @@ The program must begin with at least these imports, plus any others it uses:
 {context_imports}
 
 It must contain the flaw described under Mechanism, and no other flaw of any
-kind.
+kind. Before emitting it, re-read it against the second-flaw checklist: the
+supporting code around the flaw must be correct in every respect.
+
+Emit no comments of any kind.
 
 Invent the program yourself: choose the feature it implements, the function
 names and the surrounding logic. Do not reuse a textbook example.
 """
 
 SINGLE_USER_PROMPT_SAFE = """Generate one benchmark program that performs the operation below CORRECTLY,
-containing no security vulnerability of any kind.
+containing no security vulnerability of any kind -- not merely not the one
+named below. Before emitting it, re-read it against the second-flaw checklist:
+every item there applies to the whole program.
+
+Emit no comments of any kind.
 
 Operation:    the kind of work involved in {cwe} ({cwe_name})
 Mechanism to avoid: {hint}
@@ -230,6 +271,52 @@ def scrub_leaking_comments(code: str) -> tuple[str, int]:
         cleaned.append(line)
 
     return "\n".join(cleaned).rstrip() + "\n", removed
+
+
+def strip_comments(source: str) -> tuple[str, int]:
+    """Delete every comment, whatever it says.
+
+    The prompt asks for none, but a 3B generator complies unevenly and a
+    comment is the easiest way to leak the label -- so the property is
+    enforced here rather than merely requested. Tokenising rather than
+    scanning for "#" is what makes a hash inside a string literal safe.
+
+    Returns the source and how many comments were removed.
+    """
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        # Unparsable source is rejected by check_single anyway; returning it
+        # untouched keeps that the single place the decision is made.
+        return source, 0
+
+    drop: dict[int, list[tuple[int, int]]] = {}
+    for token in tokens:
+        if token.type == tokenize.COMMENT:
+            drop.setdefault(token.start[0], []).append(
+                (token.start[1], token.end[1])
+            )
+
+    if not drop:
+        return source, 0
+
+    removed = sum(len(spans) for spans in drop.values())
+    out: list[str] = []
+    for number, line in enumerate(source.splitlines(), start=1):
+        spans = drop.get(number)
+        if not spans:
+            out.append(line)
+            continue
+        for start, _end in sorted(spans, reverse=True):
+            line = line[:start]
+        stripped = line.rstrip()
+        # A line that was nothing but a comment disappears; one that carried
+        # code keeps the code without its trailing comment.
+        if stripped:
+            out.append(stripped)
+        elif line[:1] not in ("", " ", "\t"):
+            out.append("")
+    return "\n".join(out).rstrip() + "\n", removed
 
 
 def check_runtime_soundness(source: str) -> list[str]:
@@ -438,18 +525,20 @@ def _cwe_sequence(categories: list[str], n_samples: int, selection: str,
     return sequence[:n_samples]
 
 
-def _attempt_axes(cwe: str, rng: random.Random) -> dict:
-    """The axes one request varies, drawn from `rng`.
+def _attempt_axes(cwe: str, rng: random.Random, difficulty: str) -> dict:
+    """The axes one request varies.
 
     Shared by both generation passes so that a replacement request is built
-    exactly like the request it replaces.
+    exactly like the request it replaces. `difficulty` is passed in rather
+    than drawn: it is dealt out evenly across the run by the caller, the same
+    way the labels are.
     """
     return {
         "cwe": cwe,
         "cwe_name": config.CWE_NAMES.get(cwe, cwe),
         "hint": config.CWE_HINTS.get(cwe, ""),
         "context": rng.choice(config.CONTEXTS),
-        "difficulty": rng.choice(config.DIFFICULTIES),
+        "difficulty": difficulty,
     }
 
 
@@ -535,6 +624,13 @@ def _request_single(log, generator_model: str, index: int, axes: dict,
         return [], rejection, in_tok, out_tok
 
     source = strip_fences(data["code"])
+    # Every comment goes, not only the leaking ones: the prompt asks for a
+    # program without any, and this makes that true rather than hoped for.
+    # scrub_leaking_comments stays the fallback for sources this cannot
+    # tokenise, where it is the leak that matters rather than the tidiness.
+    source, stripped_comments = strip_comments(source)
+    if stripped_comments:
+        log.info(f"      removed {stripped_comments} comment(s)")
     source, scrubbed = scrub_leaking_comments(source)
     if scrubbed:
         log.info(f"      scrubbed {scrubbed} label-revealing comment(s)")
@@ -641,6 +737,17 @@ def generate_dataset(
     )
     rng.shuffle(labels)
 
+    # Dealt out the same way, and for the same reason. An independent
+    # rng.choice per sample is uniform only in expectation: a 30-sample run
+    # could come out 14 Easy / 6 Medium / 10 Hard, putting a skew on the
+    # difficulty axis that nothing in the configuration asked for. Dealing
+    # makes the three counts differ by at most one.
+    difficulties = [
+        config.DIFFICULTIES[i % len(config.DIFFICULTIES)]
+        for i in range(units)
+    ]
+    rng.shuffle(difficulties)
+
     records: list[dict] = []
     rejected: list[dict] = []
     # The (category, label) of every unit the first pass failed to produce.
@@ -672,7 +779,7 @@ def generate_dataset(
 
         # --- choose this request's axes ------------------------------------
         cwe = cwe_sequence[index]
-        axes = _attempt_axes(cwe, rng)
+        axes = _attempt_axes(cwe, rng, difficulties[index])
 
         # The label is decided before the request, not after, because it
         # chooses which prompt is sent. `labels` was built and shuffled
@@ -695,7 +802,7 @@ def generate_dataset(
             rejected.append(rejection)
             # What the dataset is now short of, recorded as the combination
             # this slot was dealt rather than as a bare count.
-            shortfall.append((cwe, want))
+            shortfall.append((cwe, want, difficulties[index]))
             continue
         records.extend(new)
 
@@ -751,11 +858,11 @@ def generate_dataset(
                 )
                 break
 
-            cwe, want = queue.pop(0)
+            cwe, want, difficulty = queue.pop(0)
             # Indices continue past the first pass rather than restarting, so
             # a replacement can never collide with a first-pass request.
             index = units + topup_requests
-            axes = _attempt_axes(cwe, topup_rng)
+            axes = _attempt_axes(cwe, topup_rng, difficulty)
             log.info(
                 f"  [top-up {topup_requests + 1}] {cwe:<9} "
                 f"{axes['difficulty']:<7} {axes['context']}"
@@ -776,7 +883,7 @@ def generate_dataset(
                 # To the back of the queue, not retried at once: one category
                 # the generator cannot handle would otherwise spend the whole
                 # budget before the others got a second chance.
-                queue.append((cwe, want))
+                queue.append((cwe, want, difficulty))
                 consecutive_failures += 1
                 continue
 
