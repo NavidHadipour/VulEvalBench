@@ -26,7 +26,7 @@ FARASAT_RAW = (
     "https://raw.githubusercontent.com/Tf-arch/"
     "Python-Source-Code-Vulnerability-Detection/main"
 )
-# The authors' own weight filenames. The Passau repository capitalises
+# The authors' own weight filenames. The uni repository capitalises
 # inconsistently -- five files start with an upper-case B and two do not --
 # so the exact spellings are listed rather than generated from a pattern.
 FARASAT_WEIGHTS = {
@@ -100,7 +100,7 @@ def main() -> int:
     results: list[tuple[str, str]] = []
 
     results += fetch_family(
-        "Passau BiLSTM", FARASAT_RAW, config.BILSTM_DIR,
+        "BiLSTM", FARASAT_RAW, config.BILSTM_DIR,
         FARASAT_WEIGHTS, FARASAT_WORD2VEC, args.force, "Model-BiLSTM",
     )
 
@@ -114,7 +114,7 @@ def main() -> int:
         print(f"  {len(failures)} download(s) failed -- check the network and retry.")
         return 1
 
-    print("  Passau BiLSTM detector: ready.")
+    print("  BiLSTM detector: ready.")
     print("  Next: python src/check_setup.py")
     return 0
 

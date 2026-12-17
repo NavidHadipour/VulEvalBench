@@ -21,9 +21,9 @@ from pathlib import Path
 # the scripts behave identically wherever they are launched from.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# Persistent, append-only store of every run ever made. This is the change the
-# supervisor asked for: a new run never overwrites an old one, so a dataset
-# that produced an interesting result can always be revisited.
+# Persistent, append-only store of every run ever made: a new run never
+# overwrites an old one, so a dataset that produced an interesting result can
+# always be revisited.
 RUNS_DIR = PROJECT_ROOT / "runs"
 
 # One log file per run, plus a rolling application log for the web server.
@@ -116,7 +116,7 @@ def _first_existing(paths: list[Path]) -> Path | None:
 # --- The unified store ---
 
 # Entry names the shipped providers read; everything else in the file is a
-# user-added endpoint. Deleting `judgment` breaks the Passau judges, deleting
+# user-added endpoint. Deleting `judgment` breaks the uni judges, deleting
 # a user entry breaks only the models registered against it.
 RESERVED_ENTRIES = {
     "judgment": "the OpenAI-compatible judgment endpoint (url + key)",
@@ -141,7 +141,8 @@ _BARE_ENTRY_RE = re.compile(
 )
 
 _KEYS_HEADER = """\
-# VulEvalBench credentials -- every API this installation can reach.
+# An LLM-Based Benchmark Generation and Evaluation Framework
+# Credentials -- every API this installation can reach.
 #
 # One entry per line:
 #
@@ -487,7 +488,7 @@ def get_logger(run_id: str, on_progress=None) -> logging.Logger:
     """Create a logger that writes to `logs/<run_id>.log` and to a callback."""
     ensure_dirs()
 
-    logger = logging.getLogger(f"vulevalbench.{run_id}")
+    logger = logging.getLogger(f"benchmark.{run_id}")
     logger.setLevel(logging.INFO)
     # Stop records propagating to the root logger, which Flask also writes to;
     # without this every pipeline line would appear twice in the console.

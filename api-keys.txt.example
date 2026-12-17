@@ -1,4 +1,5 @@
-# VulEvalBench credentials -- every API this installation can reach.
+# An LLM-Based Benchmark Generation and Evaluation Framework
+# Credentials -- every API this installation can reach.
 #
 # Copy to `api-keys.txt` and fill in what you have. `api-keys.txt` is excluded
 # from version control; this template is tracked, so keep real keys out of it.

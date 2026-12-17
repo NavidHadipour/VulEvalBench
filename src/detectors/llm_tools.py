@@ -351,7 +351,7 @@ def run_llm_detector(run, manifest: list[dict], log,
     """Run an LLM detector over a run's samples."""
     model = model or config.DEFAULT_LLM_DETECTOR
     # Derived from the model id unless the caller forces one, so a single
-    # selection list can mix Passau, Anthropic and local models.
+    # selection list can mix uni-hosted, Anthropic and local models.
     provider = provider or provider_for_model(model)
 
     typed = provider == "systemone"

@@ -345,7 +345,7 @@ def build_baseline(run) -> dict | None:
         return None
 
     # Older reports predate some columns. Fill them rather than letting the
-    # template render "undefined" in a table a supervisor is reading.
+    # template render "undefined" in a rendered table.
     normalised = []
     for row in rows:
         normalised.append({

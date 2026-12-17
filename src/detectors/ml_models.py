@@ -1,7 +1,7 @@
 """Toolset 2 -- machine-learning detectors: three models in two families.
 
-Family A is pretrained elsewhere and only runs inference here: the Passau
-BiLSTM. Family B (TF-IDF and embeddings, each with logistic regression) is
+Family A is pretrained elsewhere and only runs inference here: the BiLSTM.
+Family B (TF-IDF and embeddings, each with logistic regression) is
 trained on the run it scores, out of fold. The two families are not on the
 same protocol, so their numbers carry that label wherever they are printed
 together. See docs/methodology.md.
@@ -252,7 +252,7 @@ def _run_family(detector_key: str, run, manifest: list[dict], log,
 # --- The runner entry point ---
 
 def run_farasat(run, manifest: list[dict], log, on_count=None) -> dict:
-    """Score a run with the Passau BiLSTM (Farasat & Posegga, CODASPY 2024)."""
+    """Score a run with the BiLSTM (Farasat & Posegga, CODASPY 2024)."""
     return _run_family("ml_farasat", run, manifest, log, on_count=on_count)
 
 

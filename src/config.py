@@ -1,4 +1,4 @@
-"""Central configuration for the VulEvalBench pipeline.
+"""Central configuration for An LLM-Based Benchmark Generation and Evaluation Framework.
 
 Holds the axes of the experiment -- which CWE categories, contexts and
 difficulty levels exist, how many samples to produce, which models play which
@@ -41,9 +41,10 @@ OLLAMA_MODELS = {
     "starcoder2:7b": "StarCoder2 7B",
 }
 
-# Passau endpoint, credentials under `judgment`. Ids are what its /v1/models
-# returns. The endpoint was re-provisioned in November 2026: the two withdrawn
-# Qwen models are gone from the catalogue and two new ones took their place.
+# Uni-hosted endpoint, credentials under `judgment`. Ids are what its
+# /v1/models returns. The endpoint was re-provisioned in November 2026: the
+# two withdrawn Qwen models are gone from the catalogue and two new ones took
+# their place.
 # All four answer /chat/completions (docs/decisions.md).
 JUDGMENT_MODELS = {
     "qwen38-27b": "Qwen3.8 27B",
@@ -53,7 +54,7 @@ JUDGMENT_MODELS = {
 }
 
 # A was chosen on a 20-sample benchmark of every available judge; B moved to
-# Anthropic when the Passau model was withdrawn. The two models added in
+# Anthropic when the uni-hosted model was withdrawn. The two models added in
 # November 2026 are unbenchmarked as judges, so A keeps the benchmarked choice.
 # B is the Haiku tier, which is what judged the 410-sample run; it no longer
 # doubles as the default detector, so neither default judge is a default tool
@@ -584,6 +585,62 @@ REQUIRE_SINGLE_VULNERABILITY = True
 
 # Verdicts below this are treated as abstentions and the sample is dropped.
 JUDGE_MIN_CONFIDENCE = 0.60
+
+# What to do when a MAJORITY of the judges that called a sample vulnerable
+# name a category other than the one the generator was asked for. Admission
+# itself never tests the CWE -- two categories can legitimately overlap under
+# a closed list, and refusing a sample over a naming disagreement throws away
+# good data. But a panel that mostly names a different category is not
+# disagreeing about naming: it is saying the stored category is wrong, and a
+# sample filed under a weakness it does not contain makes the per-CWE table
+# measure the wrong thing.
+#
+#   "relabel" -- trust the panel: rewrite the sample's CWE to the category the
+#                majority named, provided it is a benchmark category. The
+#                sample is kept and the original is recorded as
+#                `cwe_relabelled_from`.
+#   "drop"     -- discard the sample instead. Costs yield, keeps composition.
+#   "off"      -- record the mismatch in `cwe_agreement` and change nothing.
+#
+# Relabelling moves samples between categories, so a run can end up with a
+# category it never asked for and only a handful of samples in it. Read the
+# per-CWE table with its counts in view; the overall totals are unaffected.
+#
+# "Majority" is the same rule JUDGE_CONSENSUS applies to admission: strictly
+# more than half, so two of four is not a majority and a tie moves nothing. A
+# panel with no majority at all is a genuine naming disagreement, which is
+# what this must not punish, so its label is left exactly as it is.
+JUDGE_ENFORCE_CWE = "relabel"
+
+JUDGE_CWE_POLICIES = ("relabel", "drop", "off")
+
+# How many judges must have voted on the category before their majority may
+# move a label. Below two there is no majority to speak of: one judge's answer
+# is trivially "all of them", and letting a single model rewrite the ground
+# truth is the thing a panel exists to prevent. Judges that called the sample
+# safe, or whose call failed, are not counted -- they did not vote.
+JUDGE_CWE_MIN_JUDGES = 2
+
+# Require the stored category to have majority support before a sample counts
+# as verified. Applied AFTER JUDGE_ENFORCE_CWE, so a sample the panel agreed
+# to relabel passes on its new category; what this removes is the leftover
+# case where the panel split on the name and neither answer won -- at two
+# judges, one naming the stored category and one naming something else.
+#
+# Those samples are admissible as *vulnerable* (both judges said so, with
+# confidence, and counted one flaw) and only their category is unsettled. The
+# trade is deliberate: a sample whose category no majority supports cannot
+# carry a per-CWE score, and a benchmark that reports per-CWE results should
+# not count it. Set to False to admit them with the category unresolved.
+JUDGE_REQUIRE_CWE_MAJORITY = True
+
+# Checked at import for the same reason as JUDGE_CONSENSUS: this setting
+# decides what ends up in the ground truth, and a typo must not pass silently.
+if JUDGE_ENFORCE_CWE not in JUDGE_CWE_POLICIES:
+    raise SystemExit(
+        f"config.JUDGE_ENFORCE_CWE is {JUDGE_ENFORCE_CWE!r}, which is not a "
+        f"policy. Choose one of: {', '.join(JUDGE_CWE_POLICIES)}."
+    )
 
 
 

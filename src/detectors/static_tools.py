@@ -551,7 +551,7 @@ def run_codeql(run, manifest: list[dict], log) -> dict:
     # The database is rebuilt from the samples every time and is large, so it
     # goes to a temporary directory rather than into the run: an archived run
     # should not carry hundreds of megabytes of regenerable index.
-    workspace = Path(tempfile.mkdtemp(prefix="vulevalbench-codeql-"))
+    workspace = Path(tempfile.mkdtemp(prefix="benchmark-codeql-"))
     try:
         db_dir = workspace / "db"
         sarif_file = workspace / "results.sarif"

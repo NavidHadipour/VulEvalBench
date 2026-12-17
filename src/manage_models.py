@@ -1,8 +1,8 @@
 """Add, remove, hide or list models, per installation.
 
-The command-line face of model_registry.py: the framework ships the models this
-thesis was measured with and no one else's endpoints or keys, so every
-installation edits its own overlay. Writes models.local.json, never config.py.
+The command-line face of model_registry.py: the framework ships a default
+model list only, so every installation edits its own overlay. Writes
+models.local.json, never config.py.
 """
 
 from __future__ import annotations

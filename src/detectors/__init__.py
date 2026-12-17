@@ -81,9 +81,9 @@ DETECTOR_REGISTRY: dict[str, dict] = {
         "toolset": "ml",
         "needs": "pretrained-weights",
         "blurb": (
-            "A bidirectional LSTM over word2vec embeddings, trained at the "
-            "Chair of IT Security in Passau on security-fix commits from "
-            "thousands of real Python projects. Slides a context window across "
+            "A bidirectional LSTM over word2vec embeddings, pretrained by "
+            "its authors on security-fix commits from thousands of real "
+            "Python projects. Slides a context window across "
             "the file and scores each position, so it localises a weakness "
             "rather than labelling the file as a whole."
         ),

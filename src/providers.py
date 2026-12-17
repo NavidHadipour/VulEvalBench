@@ -31,7 +31,7 @@ from common import (
 # Providers understood by `chat_json`, exposed so the web layer can validate a
 # browser-supplied name. The shipped set only: an installation can add more
 # through api-keys.txt, so "is this callable" must ask `all_providers()`.
-PROVIDERS = ("ollama", "passau", "anthropic", "openai", "systemone")
+PROVIDERS = ("ollama", "uni", "anthropic", "openai", "systemone")
 
 
 def all_providers() -> tuple[str, ...]:
@@ -62,13 +62,13 @@ def provider_for_model(model: str) -> str:
     if model in config.SYSTEMONE_MODELS:
         return "systemone"
     if model in config.JUDGMENT_MODELS:
-        return "passau"
+        return "uni"
     if ":" in model:
         return "ollama"
     # Unknown and unshaped: the remote judgment endpoint is the only backend
     # whose model list can grow without a code change, so it is the safer
     # default than guessing at a local tag that probably is not pulled.
-    return "passau"
+    return "uni"
 
 
 @dataclass
@@ -309,10 +309,10 @@ def _chat_ollama(model: str, system: str, user: str, schema: dict,
     )
 
 
-# --- Backend: Passau (OpenAI-compatible vLLM) ---
+# --- Backend: uni-hosted (OpenAI-compatible vLLM) ---
 
-def _chat_passau(model: str, system: str, user: str, schema: dict,
-                 max_tokens: int) -> ChatResult:
+def _chat_uni(model: str, system: str, user: str, schema: dict,
+              max_tokens: int) -> ChatResult:
     """Call the shipped judgment endpoint with json_schema decoding."""
     return _chat_openai_compatible(
         "judgment", model, system, user, schema, max_tokens
@@ -788,13 +788,21 @@ def _registry_overrides(model: str) -> tuple[str, int | None]:
         return model, None
 
 
+# The uni-hosted backend was called "passau" until it was renamed. A
+# models.local.json written before the rename still carries the old name, and
+# that file belongs to the installation rather than to the project, so the old
+# spelling is accepted rather than made into an error the user has to fix.
+LEGACY_PROVIDER_NAMES = {"passau": "uni"}
+
+
 def _dispatch(provider: str, model: str, system: str, user: str,
               schema: dict, max_tokens: int) -> ChatResult:
     """Route one call to its backend. Split out so `chat_json` can wrap it."""
+    provider = LEGACY_PROVIDER_NAMES.get(provider, provider)
     if provider == "ollama":
         return _chat_ollama(model, system, user, schema, max_tokens)
-    if provider == "passau":
-        return _chat_passau(model, system, user, schema, max_tokens)
+    if provider == "uni":
+        return _chat_uni(model, system, user, schema, max_tokens)
     if provider == "anthropic":
         return _chat_anthropic(model, system, user, schema, max_tokens)
     if provider == "openai":

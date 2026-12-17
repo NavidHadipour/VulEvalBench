@@ -2,13 +2,13 @@
 {#
   The run page.
 
-  Everything configurable lives in the sidebar, as the supervisor asked; the
+  Everything configurable lives in the sidebar; the
   main column is progress and results only. Values set here override config.py
   for one run -- the file itself is never modified, so the committed defaults
   stay the reproducible ones.
 #}
 
-{% block title %}New run &mdash; VulEvalBench{% endblock %}
+{% block title %}New run &mdash; An LLM-Based Benchmark Generation and Evaluation Framework{% endblock %}
 
 {% block sidebar_extra %}
 <div class="config-panel">
@@ -146,10 +146,15 @@
        Noise application is offered for a generated run as well as an existing
        one; it runs as stage 1b, before judging, so the judges re-verify the
        rewritten code -- which is what tests the claim that the rewrite
-       preserved the label. -->
+       preserved the label.
+
+       All three start unchecked, deliberately. Each one parks the pipeline
+       waiting for a click, and a default-on pause makes an unattended run
+       stall after generation until the review times out. The user opts in to
+       the ones they want. -->
   <label class="field checkbox" id="manual_selection_field"
          title="Cause a pause after automatic judgement and give the user the control to judge the samples manually">
-    <input type="checkbox" id="manual_selection" checked>
+    <input type="checkbox" id="manual_selection">
     <span>Manual judgement</span>
   </label>
 
@@ -198,7 +203,7 @@
 
   <!-- Judges, as a click-to-toggle pick list.
        One shared macro renders every family, because the backend is derived
-       from the model id by providers.provider_for_model() -- a Passau-hosted
+       from the model id by providers.provider_for_model() -- a uni-hosted
        Qwen, an Anthropic Claude and a typed System One model can be mixed
        freely. An entry that cannot run (no key, package missing) is rendered
        disabled with the reason, rather than accepted and then failing once
@@ -232,7 +237,7 @@
       Judges <span class="pick-count" id="judge-count"></span>
     </span>
     <div class="picklist" id="judge-picks" data-max="{{ max_judges }}">
-      {{ picks('Uni Passau models', judgment_models, None, judge_defaults) }}
+      {{ picks('Hosted models', judgment_models, None, judge_defaults) }}
       {{ picks('Anthropic' ~ ('' if credentials.anthropic_key else ' (no key)'),
                anthropic_models,
                none if credentials.anthropic_key else anthropic_blocked,
@@ -299,7 +304,7 @@
       LLM detector models <span class="pick-count" id="llm-count"></span>
     </span>
     <div class="picklist" id="llm-picks">
-      {{ picks('Uni Passau models', judgment_models, None, default_llm_detectors) }}
+      {{ picks('Hosted models', judgment_models, None, default_llm_detectors) }}
       {{ picks('Anthropic' ~ ('' if credentials.anthropic_key else ' (no key)'),
                anthropic_models,
                none if credentials.anthropic_key else anthropic_blocked,

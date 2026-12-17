@@ -1,4 +1,4 @@
-"""Verify that a machine is ready to run VulEvalBench.
+"""Verify that a machine is ready to run An LLM-Based Benchmark Generation and Evaluation Framework.
 
 Checks the interpreter version, the installed packages, the static-analysis
 executables, the credential files and the model weights, and prints the fix for
@@ -202,10 +202,10 @@ def check_pretrained_models() -> None:
         return
 
     if family_available("ml_farasat"):
-        report(OK, "pretrained: BiLSTM (Passau)",
+        report(OK, "pretrained: BiLSTM",
                str(MODELS_DIR / config.BILSTM_DIR))
     else:
-        report(FAIL, "pretrained: BiLSTM (Passau)",
+        report(FAIL, "pretrained: BiLSTM",
                "weights missing -- run: python src/fetch_models.py")
 
 
@@ -298,7 +298,8 @@ def main() -> int:
     width = max(len(name) for _, name, _ in _results) + 2
 
     print()
-    print("VulEvalBench setup check")
+    print("An LLM-Based Benchmark Generation and Evaluation Framework")
+    print("setup check")
     print("-" * 72)
     for status, name, detail in _results:
         print(f"  {symbol[status]}  {name:<{width}} {detail}")

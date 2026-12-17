@@ -123,7 +123,7 @@ Analyse the following Python program.
 
 def judge_one(model: str, code: str, system_prompt) -> dict:
     """Ask one judge about one program, whichever kind of judge it is."""
-    # The backend is derived from the model id, so Passau-hosted, Anthropic and
+    # The backend is derived from the model id, so uni-hosted, Anthropic and
     # local models can all be selected as judges from the same dropdown.
     provider = provider_for_model(model)
 
@@ -393,6 +393,48 @@ def verdict_agrees(entry: dict, verdict: dict) -> tuple[bool, list[str]]:
     return (not reasons), reasons
 
 
+def judge_cwes(per_judge: dict, judge_models: list[str]) -> list[str]:
+    """The CWE each judge named, counting only judges that said "vulnerable".
+
+    A judge that called the sample safe has no opinion on which category it
+    belongs to, so including its (absent or stale) CWE would turn a clean
+    panel into an artificial disagreement.
+    """
+    return [
+        per_judge[m]["predicted_cwe"]
+        for m in judge_models
+        if m in per_judge
+        and per_judge[m].get("predicted_label") == config.LABEL_VULNERABLE
+    ]
+
+
+def majority_other_cwe(stored_cwe: str, cwes: list[str]) -> str | None:
+    """The category a majority of the panel named in place of the stored one.
+
+    `None` unless enough judges voted, strictly more than half of them named
+    the same category, that category is not the stored one, and it is one of
+    the benchmark's own. Those conditions separate "the stored label is wrong"
+    from "two overlapping names for the same flaw", which is why a panel with
+    no majority and an off-catalogue answer both return `None`.
+    """
+    if len(cwes) < config.JUDGE_CWE_MIN_JUDGES:
+        # One judge is trivially unanimous with itself. Requiring a real panel
+        # is what stops a single model from rewriting the ground truth.
+        return None
+
+    cwe, votes = Counter(cwes).most_common(1)[0]
+
+    # Strictly more than half, matching JUDGE_CONSENSUS: two of four is not a
+    # majority, so a tied panel moves nothing. Counter.most_common breaks ties
+    # arbitrarily, and this test rejects every tie before that can matter.
+    if votes * 2 <= len(cwes):
+        return None
+
+    if cwe == stored_cwe or cwe not in config.CWE_CATEGORIES:
+        return None
+    return cwe
+
+
 # --- Pipeline stage ---
 
 def run_judgement(
@@ -542,6 +584,9 @@ def run_judgement(
     # --- apply the consensus rule ------------------------------------------
     verified: list[dict] = []
     dropped: list[dict] = []
+    relabelled: list[tuple[str, str, str]] = []
+    cwe_dropped: list[tuple[str, str, str]] = []
+    cwe_unsettled: list[str] = []
 
     for entry in manifest:
         per_judge = {}
@@ -585,14 +630,40 @@ def run_judgement(
             # reached only by the rule itself, never by a typo.
             admitted = any(agreements)
 
-        # Recorded but not enforced: two categories can legitimately overlap
-        # under a closed list (a path traversal that is also an SSRF), so
-        # admission on it would prune good samples over a naming disagreement.
-        cwe_agreement = [
-            per_judge[m]["predicted_cwe"] == entry["cwe"]
-            for m in judge_models
-            if per_judge[m]["predicted_label"] == config.LABEL_VULNERABLE
-        ]
+        # The CWE is not an admission rule: two categories can legitimately
+        # overlap under a closed list (a path traversal that is also an SSRF),
+        # so refusing a sample over a naming disagreement prunes good data.
+        cwes = judge_cwes(per_judge, judge_models)
+        cwe_agreement = [c == entry["cwe"] for c in cwes]
+
+        # ...but a MAJORITY naming a different benchmark category is not
+        # disagreeing about naming, it is reporting that the stored category
+        # is wrong. JUDGE_ENFORCE_CWE decides what to do about it.
+        relabelled_from = None
+        dropped_for_cwe = ""
+        if admitted and config.JUDGE_ENFORCE_CWE != "off" and cwes:
+            other = majority_other_cwe(entry["cwe"], cwes)
+            if other and config.JUDGE_ENFORCE_CWE == "relabel":
+                relabelled_from = entry["cwe"]
+                relabelled.append((entry["id"], relabelled_from, other))
+                # A copy, not a mutation: the generation manifest records what
+                # was asked for and must keep saying so.
+                entry = {**entry, "cwe": other}
+                cwe_agreement = [c == other for c in cwes]
+            elif other:
+                admitted = False
+                dropped_for_cwe = "cwe_mismatch"
+                cwe_dropped.append((entry["id"], entry["cwe"], other))
+
+        # Whatever the policy decided above, the category a sample is filed
+        # under has to be one the panel actually backs, because that category
+        # is what the per-CWE table scores detectors against. After relabelling
+        # this removes only the split panels -- the names nobody won.
+        if (admitted and config.JUDGE_REQUIRE_CWE_MAJORITY and cwe_agreement
+                and sum(cwe_agreement) * 2 <= len(cwe_agreement)):
+            admitted = False
+            dropped_for_cwe = "cwe_no_majority"
+            cwe_unsettled.append(entry["id"])
 
         record = {
             **entry,
@@ -603,6 +674,10 @@ def run_judgement(
                 "judges": per_judge,
                 "cwe_agreement": cwe_agreement,
                 "label_source": "generator+judge",
+                **({"cwe_relabelled_from": relabelled_from}
+                   if relabelled_from else {}),
+                **({"dropped_for": dropped_for_cwe} if dropped_for_cwe
+                   else {}),
             },
         }
 
@@ -613,6 +688,15 @@ def run_judgement(
 
     write_json(run.verified_manifest_file, verified)
     write_json(run.judgement_dir / "judgement_dropped.json", dropped)
+
+    # The manifest names the admitted samples; this puts their source next to
+    # it, so the usable dataset is a directory rather than a filter the reader
+    # has to apply to the generation pool themselves.
+    copied = run.write_verified_samples(verified)
+    log.info(
+        f"  {copied} verified sample(s) copied to "
+        f"{run.verified_samples_dir.relative_to(run.root)}/"
+    )
 
     # Say out loud how often the panel shrank. A run where half the samples
     # were decided by a smaller panel than the one selected is a run whose
@@ -643,6 +727,36 @@ def run_judgement(
                     "dropped for that reason, not for disagreement."
                 )
 
+    # A label that moved is a change to the ground truth, so it is reported
+    # rather than left for a reader to find by diffing two manifests.
+    if relabelled:
+        log.warning(
+            f"  {len(relabelled)} sample(s) were RELABELLED: a majority of "
+            "the judges that called them vulnerable named the same benchmark "
+            "category, and it was not the one the generator was asked for."
+        )
+        moves = Counter((old_cwe, new_cwe)
+                        for _id, old_cwe, new_cwe in relabelled)
+        for (old_cwe, new_cwe), count in moves.most_common():
+            log.warning(f"    {old_cwe} -> {new_cwe}: {count} sample(s)")
+        log.warning(
+            "    Per-CWE counts shifted; the overall totals did not. Set "
+            "config.JUDGE_ENFORCE_CWE to \"drop\" or \"off\" to change this."
+        )
+    if cwe_dropped:
+        log.warning(
+            f"  {len(cwe_dropped)} sample(s) were dropped because a majority "
+            "named a category other than the stored one "
+            "(JUDGE_ENFORCE_CWE = \"drop\")."
+        )
+    if cwe_unsettled:
+        log.warning(
+            f"  {len(cwe_unsettled)} sample(s) were dropped because no "
+            "category had majority support: the judges agreed the program is "
+            "vulnerable but split on what to call it, so it cannot carry a "
+            "per-CWE score (JUDGE_REQUIRE_CWE_MAJORITY)."
+        )
+
     # A consolidated side-by-side view, which is what the comparison page
     # renders. Building it here rather than in the web layer keeps the browser
     # and any CLI reader looking at identical data.
@@ -660,6 +774,11 @@ def run_judgement(
                 "id": entry["id"],
                 "intended_label": entry["label"],
                 "intended_cwe": entry["cwe"],
+                # Present only on a relabelled sample, so a reader of this
+                # file can see that the category was moved and by what.
+                **({"cwe_relabelled_from":
+                    entry["judgement"]["cwe_relabelled_from"]}
+                   if entry["judgement"].get("cwe_relabelled_from") else {}),
                 "difficulty": entry.get("difficulty", ""),
                 "admitted": entry["judgement"]["admitted"],
                 "judges": entry["judgement"]["judges"],
@@ -691,6 +810,12 @@ def run_judgement(
         judged_samples=len(manifest),
         verified_samples=len(verified),
         dropped_samples=len(dropped),
+        # Recorded so the runs list can show that this run's categories are
+        # partly the judges' and not purely what was asked for.
+        cwe_policy=config.JUDGE_ENFORCE_CWE,
+        relabelled_samples=len(relabelled),
+        cwe_mismatch_dropped=len(cwe_dropped),
+        cwe_unsettled_dropped=len(cwe_unsettled),
         detection_stale_after_judging=bool(existing),
     )
 

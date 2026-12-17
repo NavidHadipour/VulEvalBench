@@ -1,4 +1,4 @@
-"""Web interface for VulEvalBench.
+"""Web interface for An LLM-Based Benchmark Generation and Evaluation Framework.
 
 A thin Flask layer over the pipeline modules in src/, holding no benchmark
 logic of its own: the browser and the command line run the same code. Stages
@@ -782,7 +782,7 @@ def api_run():
     # None means "resolve from each model id". "systemone" is not accepted as a
     # forced provider: it is two backends, and only the id says which.
     llm_provider = payload.get("llm_provider")
-    if llm_provider not in ("passau", "anthropic", "ollama"):
+    if llm_provider not in ("uni", "anthropic", "ollama"):
         llm_provider = None
 
     tools = _clean_string_list(payload.get("tools"), DETECTOR_REGISTRY)

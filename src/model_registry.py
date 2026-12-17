@@ -25,7 +25,7 @@ ROLES = ("generator", "judge", "llm_detector", "ml")
 # Backends a registered API model can name. These are the shipped ones: a
 # registry entry may not invent a backend, because something has to know how
 # to make the call.
-API_PROVIDERS = ("passau", "anthropic", "systemone", "ollama")
+API_PROVIDERS = ("uni", "anthropic", "systemone", "ollama")
 
 
 def api_providers() -> tuple[str, ...]:

@@ -1,6 +1,6 @@
 """Shared inference pipeline for the word2vec + recurrent detector family.
 
-The Passau BiLSTM and any model registered in models.local.json read code the
+The BiLSTM and any model registered in models.local.json read code the
 same way -- tokenise, embed with a word2vec table, score overlapping windows --
 so that pipeline lives here once and no detector in the family can drift from
 the others. Weights are downloaded by fetch_models.py rather than committed.

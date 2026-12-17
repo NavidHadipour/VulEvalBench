@@ -122,6 +122,17 @@ class Run:
         """Ground truth *after* judging -- the samples that survived."""
         return self.judgement_dir / "verified_manifest.json"
 
+    @property
+    def verified_samples_dir(self) -> Path:
+        """The admitted samples' source, copied out of the generation pool.
+
+        The generation pool keeps every sample ever written, judged or not,
+        because a rejected sample is evidence too. This directory holds only
+        the ones that survived judging, so the usable dataset can be read,
+        copied or handed over without filtering the pool by a manifest first.
+        """
+        return self.judgement_dir / "verified"
+
     def judgement_file(self, model: str) -> Path:
         """Path for one judge's verdicts. The model id is in the filename so
         every judge's output sits side by side and is told apart at a glance."""
@@ -141,8 +152,7 @@ class Run:
 
     @property
     def comparison_text_file(self) -> Path:
-        """Human-readable form of the comparison report, for pasting into a
-        thesis draft or attaching to an email without a JSON viewer."""
+        """Human-readable form of the comparison report."""
         return self.evaluation_dir / "comparison_report.txt"
 
     # --- metadata ----------------------------------------------------------
@@ -189,6 +199,31 @@ class Run:
     def read_sample_code(self, entry: dict) -> str:
         """Read one sample's Python source."""
         return (self.samples_dir / entry["file"]).read_text(encoding="utf-8")
+
+    def write_verified_samples(self, verified: list[dict]) -> int:
+        """Copy the admitted samples' source into `verified/`. Returns a count.
+
+        Copies rather than moves: the generation pool stays complete, so a
+        re-judge with different judges still has every sample to work from.
+        The directory is emptied first, because re-judging admits a different
+        set and a leftover file from the previous pass would read as part of
+        this one.
+        """
+        target = self.verified_samples_dir
+        target.mkdir(parents=True, exist_ok=True)
+
+        # Scoped to the copies this method itself writes, so a stray file a
+        # user put here is never deleted by a pipeline stage.
+        for stale in target.glob("*.py"):
+            stale.unlink()
+
+        written = 0
+        for entry in verified:
+            source = self.samples_dir / entry["file"]
+            if source.exists():
+                shutil.copy2(source, target / entry["file"])
+                written += 1
+        return written
 
     # --- detector results --------------------------------------------------
 

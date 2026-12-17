@@ -1,4 +1,4 @@
-# VulEvalBench
+# An LLM-Based Benchmark Generation and Evaluation Framework
 
 A benchmarking framework that compares three families of Python
 vulnerability detector — static analysers, machine-learning classifiers and
