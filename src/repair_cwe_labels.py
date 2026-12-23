@@ -39,6 +39,8 @@ def _plan(records: list[dict]) -> list[tuple[dict, str]]:
             continue
         if judgement.get("cwe_relabelled_from"):
             continue  # already repaired; running twice must be a no-op
+        if not record.get("cwe"):
+            continue  # a clean sample carries no category to contradict
         per_judge = judgement.get("judges", {})
         other = majority_other_cwe(
             record["cwe"], judge_cwes(per_judge, list(per_judge))
@@ -62,8 +64,8 @@ def _unsettled(records: list[dict]) -> list[dict]:
             continue
         per_judge = judgement.get("judges", {})
         cwes = judge_cwes(per_judge, list(per_judge))
-        if not cwes:
-            continue  # a safe sample has no category to settle
+        if not cwes or not record.get("cwe"):
+            continue  # a clean sample has no category to settle
         matches = sum(1 for c in cwes if c == record["cwe"])
         if matches * 2 <= len(cwes):
             out.append(record)
@@ -76,6 +78,12 @@ def repair_run(run_id: str, apply: bool = False) -> dict:
     if not run.verified_manifest_file.exists():
         return {"run_id": run_id, "skipped": "not judged"}
 
+    # A perturbed copy holds no verdicts of its own: its labels come from the
+    # run it was made from, and sync_derived owns them. Re-deciding here would
+    # find nothing to change and then overwrite the counters that pass set.
+    if run.metadata().get("label_source") == "inherited":
+        return {"run_id": run_id, "skipped": "labels inherited from a parent"}
+
     verified = read_json(run.verified_manifest_file)
     plan = _plan(verified)
     moves = Counter((r["cwe"], new) for r, new in plan)
@@ -85,7 +93,8 @@ def repair_run(run_id: str, apply: bool = False) -> dict:
     # then the majority requirement over what is left.
     relabel_to = {id(r): new for r, new in plan}
     projected = [
-        {**r, "cwe": relabel_to.get(id(r), r["cwe"])} for r in verified
+        {**r, **({"cwe": relabel_to[id(r)]} if id(r) in relabel_to else {})}
+        for r in verified
     ]
     unsettled_ids = (
         {r["id"] for r in _unsettled(projected)}
@@ -165,7 +174,11 @@ def repair_run(run_id: str, apply: bool = False) -> dict:
                         and config.JUDGE_ENFORCE_CWE == "drop"):
                     row["admitted"] = False
                 continue
-            row["intended_cwe"] = record["cwe"]
+            # A clean sample has no category, in either file.
+            if record.get("cwe"):
+                row["intended_cwe"] = record["cwe"]
+            else:
+                row.pop("intended_cwe", None)
             was = record["judgement"].get("cwe_relabelled_from")
             if was:
                 row["cwe_relabelled_from"] = was
@@ -193,6 +206,116 @@ def repair_run(run_id: str, apply: bool = False) -> dict:
     return summary
 
 
+# A perturbed run is a copy of another run's admitted set with noise applied.
+# It is never judged itself, so the policy reaches it only through its parent.
+PARENT_PREFIX = "perturbed copy of "
+
+
+def _parent_of(run) -> str | None:
+    """The run a perturbed copy was made from, if it is one."""
+    meta = run.metadata()
+    label = meta.get("label") or ""
+    if meta.get("source") != "perturbed" or not label.startswith(PARENT_PREFIX):
+        return None
+
+    wanted = label[len(PARENT_PREFIX):].strip()
+    # The label names the parent's run_id, which is not always its directory
+    # name: a run copied in from another machine sits in a suffixed directory
+    # while its metadata keeps the original id.
+    for candidate in runstore.list_runs():
+        if candidate.run_id == wanted:
+            return candidate.run_id
+        try:
+            if candidate.metadata().get("run_id") == wanted:
+                return candidate.run_id
+        except Exception:  # a half-written run is not the parent
+            continue
+    return None
+
+
+def sync_derived(run_id: str, apply: bool = False) -> dict:
+    """Carry a parent run's CWE decisions into a perturbed copy of it.
+
+    The copy inherited its labels from the parent's admitted set at the moment
+    it was made, so a later relabel or drop in the parent leaves it stating
+    something the parent no longer says. The generation manifest is left
+    alone -- the copy really did produce those samples -- and the corrected
+    set is written as its verified manifest, which is what evaluate.py reads.
+    """
+    run = runstore.load_run(run_id)
+    if run.verified_manifest_file.exists():
+        return {"run_id": run_id, "skipped": "judged on its own"}
+
+    parent_id = _parent_of(run)
+    if not parent_id:
+        return {"run_id": run_id, "skipped": "not a perturbed copy"}
+
+    parent = runstore.load_run(parent_id)
+    if not parent.verified_manifest_file.exists():
+        return {"run_id": run_id, "skipped": f"parent {parent_id} not judged"}
+
+    parent_verified = {
+        e["id"]: e for e in read_json(parent.verified_manifest_file)
+    }
+    dropped_file = parent.judgement_dir / "judgement_dropped.json"
+    policy_dropped = {
+        e["id"] for e in (read_json(dropped_file) if dropped_file.exists() else [])
+        if e.get("judgement", {}).get("dropped_for") in
+        ("cwe_mismatch", "cwe_no_majority")
+    }
+
+    manifest = read_json(run.generation_manifest_file)
+    verified, dropped, relabelled = [], [], []
+
+    for entry in manifest:
+        if entry["id"] in policy_dropped:
+            dropped.append(entry["id"])
+            continue
+
+        parent_entry = parent_verified.get(entry["id"])
+        record = dict(entry)
+        if (parent_entry and parent_entry.get("cwe")
+                and entry.get("cwe") != parent_entry["cwe"]):
+            relabelled.append((entry["id"], entry.get("cwe"),
+                               parent_entry["cwe"]))
+            record["cwe"] = parent_entry["cwe"]
+            record["cwe_name"] = parent_entry.get("cwe_name", "")
+
+        # Named rather than dressed up as a judgement: no judge read this
+        # copy, and a reader must be able to tell inherited labels from
+        # judged ones.
+        record["judgement"] = {
+            "admitted": True,
+            "label_source": "inherited",
+            "inherited_from": parent_id,
+            **({"cwe_relabelled_from": entry.get("cwe")}
+               if relabelled and relabelled[-1][0] == entry["id"] else {}),
+        }
+        verified.append(record)
+
+    summary = {
+        "run_id": run_id, "parent": parent_id,
+        "generated": len(manifest), "verified": len(verified),
+        "dropped": len(dropped), "relabelled": len(relabelled),
+        "applied": False,
+    }
+    if not apply or not (dropped or relabelled):
+        return summary
+
+    write_json(run.verified_manifest_file, verified)
+    run.write_verified_samples(verified)
+    run.update_metadata(
+        cwe_policy=config.JUDGE_ENFORCE_CWE,
+        label_source="inherited",
+        inherited_from=parent_id,
+        verified_samples=len(verified),
+        relabelled_samples=len(relabelled),
+        cwe_unsettled_dropped=len(dropped),
+    )
+    summary["applied"] = True
+    return summary
+
+
 def main(argv: list[str]) -> int:
     apply = "--apply" in argv
     targets = [a for a in argv if not a.startswith("-")]
@@ -215,7 +338,7 @@ def main(argv: list[str]) -> int:
         except Exception as exc:  # a half-written run must not stop the sweep
             print(f"{run_id}: could not read ({exc})")
             continue
-        if summary.get("skipped") == "not judged":
+        if summary.get("skipped"):
             continue
         total_admitted += summary["admitted"]
         total_affected += summary["affected"]
@@ -231,6 +354,24 @@ def main(argv: list[str]) -> int:
             if summary["unsettled"]:
                 print(f"    drop     {summary['unsettled']} sample(s) with no "
                       "majority for any category")
+
+    # Perturbed copies are not judged, so the policy reaches them only by
+    # following their parent. Done after the judged runs, so a parent repaired
+    # in this same sweep is already correct when its copy reads it.
+    for run_id in runs:
+        try:
+            derived = sync_derived(run_id, apply=apply)
+        except Exception as exc:
+            print(f"{run_id}: could not sync ({exc})")
+            continue
+        if derived.get("skipped") or not (derived["dropped"]
+                                          or derived["relabelled"]):
+            continue
+        state = "rewritten" if derived["applied"] else "would change"
+        print(f"{run_id}: perturbed copy of {derived['parent']} {state}")
+        print(f"    relabel  {derived['relabelled']} sample(s) from the parent")
+        print(f"    drop     {derived['dropped']} sample(s) the parent dropped")
+        print(f"    verified {derived['generated']} -> {derived['verified']}")
 
     print()
     print(f"{total_affected} relabelled and {total_unsettled} dropped across "

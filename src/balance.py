@@ -155,22 +155,34 @@ def balance_labels(manifest: list[dict],
 
 def balance_classes(manifest: list[dict], rng: random.Random,
                     keep_labels_even: bool) -> tuple[list[dict], dict]:
-    """Make every vulnerability class the same size."""
-    labelled = [e for e in manifest
-                if e.get("label") in (config.LABEL_VULNERABLE,
-                                      config.LABEL_SAFE)]
-    other = [e for e in manifest if e not in labelled]
+    """Make every vulnerability class the same size.
 
-    if not labelled:
+    A class belongs to a flawed sample only. A clean sample is clean of
+    everything rather than of one category, so it carries no CWE and has no
+    cell in this step's grid. Evening the classes therefore reshapes the
+    vulnerable side alone; with `keep_labels_even` the safe pool is then
+    trimmed to the new vulnerable total, which is what label balance can still
+    mean once the safe samples have no class to be balanced within.
+    """
+    classed = [e for e in manifest
+               if e.get("label") == config.LABEL_VULNERABLE and e.get("cwe")]
+    safe = [e for e in manifest if e.get("label") == config.LABEL_SAFE]
+
+    # By id rather than by value: two samples can hold equal dicts, and `in`
+    # over a list of dicts compares field by field.
+    spoken_for = {e["id"] for e in classed} | {e["id"] for e in safe}
+    other = [e for e in manifest if e["id"] not in spoken_for]
+
+    if not classed:
         return list(manifest), {
             "step": "classes", "applied": False,
-            "reason": "no labelled samples to balance",
+            "reason": "no classified samples to balance",
             "dropped": 0,
         }
 
     by_class: dict[str, list[dict]] = {}
-    for entry in labelled:
-        by_class.setdefault(entry.get("cwe") or "(none)", []).append(entry)
+    for entry in classed:
+        by_class.setdefault(entry["cwe"], []).append(entry)
 
     if len(by_class) <= 1:
         return list(manifest), {
@@ -180,68 +192,28 @@ def balance_classes(manifest: list[dict], rng: random.Random,
         }
 
     kept_ids: set[str] = {e["id"] for e in other}
-    excluded: list[str] = []
+
+    target = min(len(group) for group in by_class.values())
+    for group in by_class.values():
+        kept_ids |= {e["id"] for e in _drop_to(group, target, rng)}
+    detail = f"equalised to {target} per class"
 
     if keep_labels_even:
-        # Grid target: the smallest (class, label) cell across all classes.
-        cells: dict[tuple[str, str], list[dict]] = {}
-        for entry in labelled:
-            cells.setdefault(_cell(entry), []).append(entry)
-
-        # A class missing one of the two labels entirely cannot be made even
-        # within itself at any size above zero, so it is dropped as a whole
-        # and named, rather than collapsing every other class to zero.
-        usable = []
-        for cwe in by_class:
-            v = len(cells.get((cwe, config.LABEL_VULNERABLE), []))
-            s = len(cells.get((cwe, config.LABEL_SAFE), []))
-            if v and s:
-                usable.append(cwe)
-            else:
-                excluded.append(cwe)
-
-        if not usable:
-            return list(manifest), {
-                "step": "classes", "applied": False,
-                "reason": "no class has both a vulnerable and a safe sample",
-                "dropped": 0,
-            }
-
-        target = min(
-            min(len(cells.get((cwe, config.LABEL_VULNERABLE), [])),
-                len(cells.get((cwe, config.LABEL_SAFE), [])))
-            for cwe in usable
-        )
-        # Each (class, label) cell is filled independently, which is the
-        # whole rule now that samples are generated independently: there is no
-        # structure across cells left to preserve.
-        for cwe in usable:
-            for want in (config.LABEL_VULNERABLE, config.LABEL_SAFE):
-                kept_ids |= {
-                    e["id"] for e in
-                    _drop_to(cells.get((cwe, want), []), target, rng)
-                }
-        detail = f"equalised to {target} per class per label"
+        # The class step changed how many vulnerable samples there are, so an
+        # even label split has to be restored against the new total rather
+        # than the one the label step saw.
+        vulnerable_kept = target * len(by_class)
+        kept_ids |= {e["id"] for e in _drop_to(safe, vulnerable_kept, rng)}
+        detail += f"; safe side trimmed to {vulnerable_kept} to match"
     else:
-        target = min(len(group) for group in by_class.values())
-        for group in by_class.values():
-            kept_ids |= {
-                e["id"] for e in _drop_to(group, target, rng)
-            }
-        detail = f"equalised to {target} per class"
+        kept_ids |= {e["id"] for e in safe}
 
     kept = [e for e in manifest if e["id"] in kept_ids]
-    note = {
+    return kept, {
         "step": "classes", "applied": True,
         "reason": detail,
         "dropped": len(manifest) - len(kept),
     }
-    if excluded:
-        note["excluded_classes"] = sorted(excluded)
-        note["reason"] += (
-            f"; dropped {len(excluded)} class(es) with only one label present"
-        )
-    return kept, note
 
 
 def balance_run(run_id: str, by_label: bool = False, by_class: bool = False,
@@ -301,11 +273,6 @@ def balance_run(run_id: str, by_label: bool = False, by_class: bool = False,
         steps.append(note)
         log.info(f"  step 2, classes: {note['reason']}"
                  f" ({note['dropped']} dropped)")
-        if note.get("excluded_classes"):
-            log.warning(
-                "    classes dropped entirely for having only one label: "
-                + ", ".join(note["excluded_classes"])
-            )
         for line in format_report(report(current), "After the class step:"):
             log.info(line)
 

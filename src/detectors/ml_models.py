@@ -176,8 +176,14 @@ def _run_family(detector_key: str, run, manifest: list[dict], log,
 
     for entry in manifest:
         sample_id = entry["id"]
-        (in_coverage if _covered(entry.get("cwe")) else
-         out_of_coverage).append(sample_id)
+        # Coverage asks whether these models have a head for the category a
+        # sample was built around, which only a flawed sample has. A safe
+        # sample is neither in nor out of coverage: there is no category to
+        # ask about, so counting it as "out" would understate the reach of
+        # models that were in fact asked about it.
+        if entry.get("label") == config.LABEL_VULNERABLE:
+            (in_coverage if _covered(entry.get("cwe")) else
+             out_of_coverage).append(sample_id)
 
         source = run.read_sample_code(entry)
         scores = detector.scan(source)
@@ -225,7 +231,8 @@ def _run_family(detector_key: str, run, manifest: list[dict], log,
         if p["predicted_label"] == config.LABEL_VULNERABLE
     )
     log.info(f"    flagged {flagged}/{len(predictions)} samples")
-    log.info(f"    {len(in_coverage)}/{len(manifest)} samples fall in a "
+    with_cwe = len(in_coverage) + len(out_of_coverage)
+    log.info(f"    {len(in_coverage)}/{with_cwe} flawed samples fall in a "
              f"category these models were trained for")
 
     result = build_result(detector_key, predictions, {
@@ -239,6 +246,9 @@ def _run_family(detector_key: str, run, manifest: list[dict], log,
         # report; see the coverage note in this module's docstring.
         "coverage": {
             "covered_cwes": config.LSTM_COVERED_CWES,
+            # Both counts are over the flawed samples only; a safe sample
+            # has no category and so appears in neither.
+            "samples_with_a_cwe": with_cwe,
             "samples_in_coverage": len(in_coverage),
             "samples_out_of_coverage": len(out_of_coverage),
             "out_of_coverage_ids": out_of_coverage,

@@ -75,6 +75,27 @@ class Run:
         return self.generation_dir / "samples"
 
     @property
+    def staging_dir(self) -> Path:
+        """Where a sample lands the moment it is generated.
+
+        Final filenames cannot be handed out until generation ends, because
+        they are assigned after a shuffle so that a file number never follows
+        the order the labels were dealt in. Until then a sample is written
+        here under an opaque name, so a run that dies part-way still has its
+        work on disk. The directory is removed once the run finishes.
+        """
+        return self.generation_dir / "staging"
+
+    @property
+    def staging_index_file(self) -> Path:
+        """Metadata for the staged samples, one JSON object per line.
+
+        Append-only and flushed per sample: a crash can lose at most the
+        sample being written, never the ones before it.
+        """
+        return self.staging_dir / "index.jsonl"
+
+    @property
     def judgement_dir(self) -> Path:
         return self.root / DIR_JUDGEMENT
 

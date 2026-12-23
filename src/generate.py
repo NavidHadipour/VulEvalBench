@@ -10,10 +10,13 @@ from __future__ import annotations
 
 import ast
 import io
+import json
 import random
 import re
+import shutil
 import sys
 import tokenize
+from uuid import uuid4
 
 import config
 import runstore
@@ -662,8 +665,13 @@ def _request_single(log, generator_model: str, index: int, axes: dict,
         log.info(f"      quality flags: {', '.join(flags)}")
 
     return [{
-        "cwe": cwe,
-        "cwe_name": axes["cwe_name"],
+        # Only a flawed sample carries a category. For a safe one the CWE was
+        # the subject of the operation the program performs correctly, never a
+        # property of the program itself -- a clean program is clean of
+        # everything, not of one category -- and a reader of the manifest would
+        # reasonably take the field for a claim about the code.
+        **({"cwe": cwe, "cwe_name": axes["cwe_name"]}
+           if want == config.LABEL_VULNERABLE else {}),
         "context": axes["context"],
         "difficulty": axes["difficulty"],
         "generator_model": generator_model,
@@ -674,6 +682,31 @@ def _request_single(log, generator_model: str, index: int, axes: dict,
         # Present only when something was added.
         **({"repaired_imports": repaired} if repaired else {}),
     }], None, in_tok, out_tok
+
+
+def _stage(run, records: list[dict], new: list[dict]) -> None:
+    """Write each accepted sample to disk at once, then keep it in memory.
+
+    Generation used to hold every program in memory until the end, so a run
+    that died at 90% left nothing behind. The final name still cannot be
+    assigned yet -- names are handed out after a shuffle, which is what stops
+    a file number from revealing the label -- so the program goes down under
+    an opaque name and is renamed when the run finishes. recover_run.py turns
+    a staging directory left by a crash into a finished run.
+    """
+    run.staging_dir.mkdir(parents=True, exist_ok=True)
+    for record in new:
+        staged = f"{uuid4().hex}.py"
+        (run.staging_dir / staged).write_text(record["code"], encoding="utf-8")
+        record["_staged"] = staged
+
+        # Opened and closed per sample rather than held: an index that is
+        # still in a buffer when the process dies is no index at all.
+        with run.staging_index_file.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(
+                {k: v for k, v in record.items() if k != "code"}
+            ) + "\n")
+    records.extend(new)
 
 
 def generate_dataset(
@@ -804,7 +837,7 @@ def generate_dataset(
             # this slot was dealt rather than as a bare count.
             shortfall.append((cwe, want, difficulties[index]))
             continue
-        records.extend(new)
+        _stage(run, records, new)
 
     progress.close()
 
@@ -888,7 +921,7 @@ def generate_dataset(
                 continue
 
             consecutive_failures = 0
-            records.extend(new)
+            _stage(run, records, new)
             topup.tick()
 
         topup.close()
@@ -934,19 +967,31 @@ def generate_dataset(
         sample_id = f"sample_{position:03d}"
         filename = f"{sample_id}.py"
 
-        # .pop() removes the source as it is written to disk, so the manifest
-        # holds metadata only rather than duplicating every program.
-        (run.samples_dir / filename).write_text(
-            record.pop("code"), encoding="utf-8"
-        )
+        # The program is already on disk under its staging name, so this is
+        # a rename rather than a second write. Both fields leave the record
+        # here, so the manifest holds metadata only rather than duplicating
+        # every program or exposing an internal filename.
+        staged = record.pop("_staged", None)
+        source = record.pop("code", None)
+        staged_path = run.staging_dir / staged if staged else None
+        if staged_path is not None and staged_path.exists():
+            staged_path.replace(run.samples_dir / filename)
+        else:
+            # Defensive: a record that was never staged is still written.
+            (run.samples_dir / filename).write_text(source, encoding="utf-8")
         manifest.append({"id": sample_id, "file": filename, **record})
+
+    # The run reached the end, so the staging area has served its purpose and
+    # its presence would otherwise mean "this run needs recovering".
+    shutil.rmtree(run.staging_dir, ignore_errors=True)
 
     write_json(run.generation_manifest_file, manifest)
 
     vulnerable_count = sum(
         1 for e in manifest if e["label"] == config.LABEL_VULNERABLE
     )
-    cwes_present = sorted({e["cwe"] for e in manifest})
+    # Safe samples carry no category, so the set is over the flawed ones.
+    cwes_present = sorted({e["cwe"] for e in manifest if e.get("cwe")})
 
     if rejected:
         write_json(

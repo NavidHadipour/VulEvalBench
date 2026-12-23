@@ -269,7 +269,7 @@ def check_hardware() -> None:
 
 
 def check_writable() -> None:
-    """Confirm runs/ and logs/ can be created and written where the code lives."""
+    """Confirm Dataset/ and logs/ can be written where the code lives."""
     import common
     for d in (common.RUNS_DIR, common.LOGS_DIR):
         try:

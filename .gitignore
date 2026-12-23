@@ -11,6 +11,7 @@ venv/
 .kilo/
 
 runs*/
+Dataset/
 logs*/
 ingested/
 dataset*/

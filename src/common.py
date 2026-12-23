@@ -23,8 +23,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Persistent, append-only store of every run ever made: a new run never
 # overwrites an old one, so a dataset that produced an interesting result can
-# always be revisited.
-RUNS_DIR = PROJECT_ROOT / "runs"
+# always be revisited. Named for what it holds -- each run directory is one
+# generated dataset together with the judgements and scores taken over it.
+RUNS_DIR = PROJECT_ROOT / "Dataset"
 
 # One log file per run, plus a rolling application log for the web server.
 LOGS_DIR = PROJECT_ROOT / "logs"

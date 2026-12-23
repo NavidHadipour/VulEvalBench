@@ -149,7 +149,7 @@ produce the same numbers:
 ```
 
 Every script defaults to the most recent run, so the id is optional. Results
-land in `runs/<run_id>/`.
+land in `Dataset/<run_id>/`.
 
 Two things that surprise people:
 
