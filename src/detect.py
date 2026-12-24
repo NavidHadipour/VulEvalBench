@@ -258,8 +258,8 @@ def run_detection(
 
 
 # The LLM toolset has five possible backends and needs only one: the Judgment
-# API, Anthropic, OpenAI, a local Ollama tag, or a typed System One model.
-# Laya needs no credential at all, so gating the toolset on the Judgment API key
+# API, Anthropic, OpenAI, a local Ollama tag, or a typed System One model, each
+# with its own credential. Gating the toolset on the Judgment API key alone
 # would mark it unavailable for a user whose selection would have worked.
 # WHICH model is reachable is checked at selection time and again on the first
 # call.

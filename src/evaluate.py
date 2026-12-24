@@ -85,6 +85,9 @@ def score(manifest: list[dict], predictions: list[dict]) -> dict:
                 if pred and pred.get("predicted_cwe") == entry["cwe"]:
                     cwe_correct += 1
 
+                # Generated samples carry no line truth, so they are never
+                # localisable; it arrives with ingested datasets, where it is
+                # the span a security fix removed.
                 truth_lines = entry.get("vulnerable_lines") or []
                 if truth_lines:
                     localisable += 1
@@ -112,8 +115,9 @@ def score(manifest: list[dict], predictions: list[dict]) -> dict:
     # Three counts rather than one ratio, because one number cannot tell the
     # two ways of scoring zero apart: accuracy 0.0 with `located` 0 means the
     # detector never reports positions, the same 0.0 with `located` high means
-    # it does and they are wrong. No precision figure: the truth records the
-    # lines a fix commit touched, a lower bound. See docs/methodology.md.
+    # it does and they are wrong. No precision figure -- truth taken from a fix
+    # commit is a lower bound, because the commit also carries refactoring and
+    # cleanup, the largest single source of label error in BigVul.
     localisation_accuracy = safe_div(localised, localisable)
 
     # Matthews Correlation Coefficient. The denominator is the square root of

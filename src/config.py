@@ -20,17 +20,13 @@ import os
 
 
 # --- Model roles: generator (local Ollama), judges, detectors --------------
-# 127.0.0.1 rather than "localhost": on Windows that resolves to ::1 first and
-# Ollama binds IPv4 only, so every call pays a 56x penalty (2.07 s vs 0.037 s).
+# Use IPv4 to avoid slower IPv6 resolution on Windows.
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
 GENERATOR_MODEL = os.environ.get("GENERATOR_MODEL", "qwen2.5-coder:3b")
 
 # A pair completes in 41-76 s; the 3000-token cap bounds one call to ~3 min.
 OLLAMA_TIMEOUT_SECONDS = 300
 
-# Display names for the local generator models. The keys are Ollama tags, so
-# a report header reads "Qwen2.5-Coder 3B" rather than "qwen2.5-coder:3b".
-# A tag with no entry here falls back to the tag itself.
 OLLAMA_MODELS = {
     "qwen2.5-coder:3b": "Qwen2.5-Coder 3B",
     "qwen2.5-coder:7b": "Qwen2.5-Coder 7B",
@@ -41,11 +37,7 @@ OLLAMA_MODELS = {
     "starcoder2:7b": "StarCoder2 7B",
 }
 
-# Uni-hosted endpoint, credentials under `judgment`. Ids are what its
-# /v1/models returns. The endpoint was re-provisioned in November 2026: the
-# two withdrawn Qwen models are gone from the catalogue and two new ones took
-# their place.
-# All four answer /chat/completions (docs/decisions.md).
+
 JUDGMENT_MODELS = {
     "qwen38-27b": "Qwen3.8 27B",
     "gemma4-31b-it": "Gemma 4 31B-it",
@@ -53,54 +45,31 @@ JUDGMENT_MODELS = {
     "soofi-s-isar-preview": "Soofi S Isar Preview",
 }
 
-# A was chosen on a 20-sample benchmark of every available judge; B moved to
-# Anthropic when the uni-hosted model was withdrawn. The two models added in
-# November 2026 are unbenchmarked as judges, so A keeps the benchmarked choice.
-# B is the Haiku tier, which is what judged the 410-sample run; it no longer
-# doubles as the default detector, so neither default judge is a default tool
-# under test. See docs/decisions.md.
+
 DEFAULT_JUDGE_A = "gemma4-31b-it"
 DEFAULT_JUDGE_B = "claude-haiku-4-5"
 
-# Selectable but not a default: a third judge is what lets "majority" differ
-# from unanimity, since at two judges a majority already means both.
+# Selectable but not a default
 DEFAULT_JUDGE_C = ""
 
 # Typed models: an encoder answers fixed questions and returns probabilities,
-# generating no text. Jev needs typesafe.key; Laya needs `pip install laya`.
+# generating no text. Jev needs typesafe.key.
 SYSTEMONE_MODELS = {
     "jev-latest": "Jev",
-    "laya": "Laya 0.4B (local)",
-    "laya-multilingual": "Laya Multilingual (local)",
 }
 
 TYPESAFE_BASE_URL = "https://api.typesafe.ai"
 
-# The laya package's checkpoint names, not HF repo ids: the multilingual
-# weights are a SUBFOLDER, so a repo id would load the English model.
-LAYA_CHECKPOINTS = {
-    "laya": "english",
-    "laya-multilingual": "multilingual",
-}
-
-# Non-chat models on the same endpoint; providers.embed_texts() exposes them.
 EMBEDDING_MODEL = "octen-embedding-8b"
 RERANKER_MODEL = "qwen3-reranker-4b"
 
-# Neither default detector is a default judge, so nothing grades a sample it
-# helped certify unless that is asked for explicitly. A is the typed model: it
-# answers the one fixed question with a calibrated probability and writes no
-# prose, so there is nothing to parse and no refusal to handle.
+
 DEFAULT_LLM_DETECTOR = "jev-latest"
 
-# Detectors do not vote, so the second slot costs money, not method. It is
-# filled because a chat model is the only toolset that can quote the offending
-# line -- the typed model returns no text to quote -- and that evidence is
-# what makes a verdict auditable.
+
 DEFAULT_LLM_DETECTOR_B = "gpt-6-luna"
 
 
-# Available when api-keys.txt holds `anthropic.key`.
 ANTHROPIC_MODELS = {
     "claude-opus-5": "Claude Opus 5",
     "claude-sonnet-5": "Claude Sonnet 5",
@@ -108,8 +77,7 @@ ANTHROPIC_MODELS = {
 }
 
 
-# Needs `openai.key`. These span a hundredfold in price, which decides what a
-# judging pass costs -- per-tier table in docs/operations.md.
+
 OPENAI_MODELS = {
     "gpt-6-astra": "GPT-6 Astra",
     "gpt-6.1-sol": "GPT-6.1 Sol",
@@ -130,21 +98,7 @@ def model_display_name(model: str) -> str:
 
 # --- Benchmark axes: coverage, context, difficulty -------------------------
 # Coverage is defined as the OWASP Top 10:2025, and the catalogue is derived
-# from it rather than listed separately. Two things follow. A weakness with no
-# home in the Top 10 is outside the benchmark instead of being filed under a
-# category it does not belong to -- which is why CWE-1333 (ReDoS) is absent,
-# though its name, hint and fix are kept below so older runs still render. And
-# the interface offers the risk categories, not fifteen loose CWE numbers,
-# because the category is the unit the literature and the write-up argue in.
-#
-# Every entry is reachable from untrusted input and detectable in principle by
-# at least one toolset, so a zero score means a tool missed it.
-#
-# Three categories are present with no entry, so the gap reads as a stated
-# scope boundary rather than as an oversight: A03 and A09 are properties of a
-# project's dependencies and operations rather than of a single file, and A06
-# has no single-file signature for a generator to plant. Only the categories
-# that have CWEs are offered for selection.
+# from it rather than listed separately.
 OWASP_TOP_10 = [
     ("A01", "Broken Access Control", [
         "CWE-22",    # Path Traversal
@@ -180,23 +134,15 @@ OWASP_TOP_10 = [
     ]),
 ]
 
-# Derived, never written by hand: a CWE enters the benchmark by being filed
-# under a Top 10 category, so the catalogue and the grouping cannot drift
-# apart and no entry can end up unmapped. Everything downstream -- generation,
-# the judge prompts, the static scope filter -- still sees a flat list of CWE
-# ids and needs no knowledge of the grouping.
+# Derived from OWASP_TOP_10 to keep the flat CWE list complete and synchronized.
 CWE_CATEGORIES = [cwe for _code, _name, cwes in OWASP_TOP_10 for cwe in cwes]
 
 OWASP_NAMES = {code: name for code, name, _cwes in OWASP_TOP_10}
 
-# Which risk category a CWE answers to, for reporting a result per OWASP
-# category as well as per CWE.
 OWASP_FOR_CWE = {
     cwe: code for code, _name, cwes in OWASP_TOP_10 for cwe in cwes
 }
 
-# Separate from the list above so a category can be removed without losing
-# its name: historical runs still render their own CWEs.
 CWE_NAMES = {
     "CWE-89": "SQL Injection",
     "CWE-78": "OS Command Injection",
@@ -214,8 +160,7 @@ CWE_NAMES = {
     "CWE-732": "Incorrect Permission Assignment for Critical Resource",
     "CWE-209": "Error Message Containing Sensitive Information",
     # Retired from the catalogue when coverage was defined as the OWASP Top
-    # 10:2025, which has no category it belongs to. Runs made before that
-    # still contain it, so the name stays.
+    # 10:2025, which has no category it belongs to.
     "CWE-1333": "Inefficient Regular Expression Complexity (ReDoS)",
     # Not in CWE_CATEGORIES: outside the catalogue, but the word2vec
     # families carry heads for them, so the names stay.
@@ -265,7 +210,7 @@ CWE_HINTS = {
     "CWE-295": "TLS certificate verification is disabled or a permissive context is used",
     "CWE-377": "a predictable temporary filename is created, or a temp file is created insecurely",
     "CWE-732": "a file, directory or socket is created with permissions far wider than needed, e.g. chmod 0777",
-    # Retired with the move to the OWASP Top 10:2025; kept for older runs.
+    # Retired with the move to the OWASP Top 10:2025;
     "CWE-1333": "a regular expression with catastrophic backtracking is run against untrusted input",
     "CWE-209": "an exception's internals, a stack trace or a query string is returned to the caller",
 }
@@ -287,7 +232,7 @@ CWE_FIXES = {
     "CWE-295": "leave certificate verification enabled; do not pass verify=False or an unverified SSL context",
     "CWE-377": "create the file with tempfile.NamedTemporaryFile or mkstemp, which choose an unpredictable name safely",
     "CWE-732": "create the resource with least-privilege permissions, e.g. 0o600 for a private file",
-    # Retired with the move to the OWASP Top 10:2025; kept for older runs.
+    # Retired with the move to the OWASP Top 10:2025;
     "CWE-1333": "bound the input length, or rewrite the pattern so it has no nested or overlapping quantifiers",
     "CWE-209": "return a generic message to the caller and log the detail server-side",
 }
@@ -338,7 +283,6 @@ CONTEXT_IMPORTS = {
     ],
 }
 
-# Covers both the flaw and the fix, so CWE-330 lists `random` and `secrets`.
 CWE_IMPORTS = {
     "CWE-89": ["import sqlite3"],
     "CWE-78": ["import subprocess", "import shlex"],
@@ -357,8 +301,6 @@ CWE_IMPORTS = {
     "CWE-209": ["import logging", "import traceback"],
 }
 
-# How far untrusted input travels before the unsafe call; each level is
-# spelled out in generate.py's prompt. The main lever on run difficulty.
 DIFFICULTIES = ["Easy", "Medium", "Hard"]
 
 
@@ -372,48 +314,19 @@ SEED = None
 
 
 # --- Generation yield ------------------------------------------------------
-# N_SAMPLES is a target, not an attempt budget. The generator is a small local
-# model and a fair share of its output does not survive validation, so a loop
-# that sends exactly one request per sample always lands short: 1000 requested
-# produced 747 on run_2026-11-23_17-54-25, a 25.3% loss of which 178 were
-# unparseable code, 50 referenced undefined names, 21 were Ollama errors and 4
-# were truncated responses. Two mechanisms close that gap. Measurements for
-# both are in docs/decisions.md.
+# N_SAMPLES is a target. Generation failures are handled by retry/top-up logic;
+# see docs/decisions.md for measured yield and budget behavior.
 
-# The ceiling on total generation requests, as a multiple of the target. 2.5
-# covers the observed loss rate with headroom; 1.0 restores the old behaviour
-# of one request per sample and no top-up. The budget exists so that a model
-# having a bad day cannot turn an overnight run into an unbounded one.
+# Maximum generation attempts as a multiple of the target.
 GENERATION_ATTEMPT_BUDGET = 2.5
 
-# Consecutive failed top-up requests before the pass gives up and returns a
-# short dataset. Guards the pathological case the budget alone would only
-# catch after thousands of calls: a generator that cannot produce one usable
-# program for a category it has been asked for.
+# Stop top-ups after repeated unusable generated samples.
 GENERATION_TOPUP_PATIENCE = 25
 
-# Prepend the missing import when the only thing wrong with a sample is an
-# undefined name that a known module provides. Costs no extra model call and
-# recovered 32 of the 50 undefined-name rejections above -- the other 18 named
-# functions the model never defined, which no import can supply.
-#
-# This edits the generator's output, so every repaired sample carries
-# `repaired_imports` in the manifest and the repair is re-validated by the
-# full check before it is accepted. Set False to measure the generator's
-# unassisted yield, or to exclude repaired samples from a published table.
+# Add known imports for missing undefined names; repairs are revalidated.
 GENERATION_REPAIR_IMPORTS = True
 
-# Undefined name -> the import that defines it. Hand-written rather than
-# resolved by introspection, because the table has to be reviewable: a wrong
-# entry would inject an import that satisfies the checker while leaving code
-# that crashes on the first call.
-#
-# One rule governs what may be added here: the name must be unambiguous. A
-# name that is both a module and an attribute of itself is excluded for that
-# reason -- `datetime.now()` wants `from datetime import datetime` while
-# `datetime.datetime.now()` wants `import datetime`, the checker cannot tell
-# them apart, and guessing wrong produces a sample that passes validation and
-# fails at runtime. Such names stay rejected, which is the safe outcome.
+# Map undefined names to their defining imports.
 _STDLIB_REPAIRS = (  # noqa: SIM905
     "argparse base64 binascii bz2 cgi codecs collections copy csv ctypes "
     "email errno functools getpass glob gzip hashlib hmac html http imaplib "
@@ -423,9 +336,7 @@ _STDLIB_REPAIRS = (  # noqa: SIM905
     "tempfile textwrap threading time traceback uuid zipfile zlib"
 ).split()
 
-# Third-party names the benchmark's contexts invite. Present whether or not
-# the package is installed: samples are analysed, never executed, so the
-# import only has to be the one a reader would expect.
+# Common third-party names used by benchmark contexts.
 _THIRD_PARTY_REPAIRS = (  # noqa: SIM905
     "bs4 django flask jinja2 lxml numpy pandas requests yaml"
 ).split()
@@ -433,16 +344,13 @@ _THIRD_PARTY_REPAIRS = (  # noqa: SIM905
 IMPORT_REPAIRS = {name: f"import {name}"
                   for name in _STDLIB_REPAIRS + _THIRD_PARTY_REPAIRS}
 IMPORT_REPAIRS.update({
-    # Submodules `import urllib` does not bind. Both appeared in the rejection
-    # log as bare `urllib` / `xml`, which is pyflakes reporting the root of an
-    # attribute chain, not the module the code actually wanted.
+    # Imports for names that require submodules or aliases.
     "urllib": "import urllib.request",
     "xml": "import xml.etree.ElementTree",
     "ET": "import xml.etree.ElementTree as ET",
     "etree": "from lxml import etree",
 
-    # Flask. The web contexts are the largest share of the catalogue, and
-    # these are the names its samples reach for.
+    # Flask names used by web contexts.
     "Flask": "from flask import Flask",
     "abort": "from flask import abort",
     "flash": "from flask import flash",
@@ -469,9 +377,7 @@ IMPORT_REPAIRS.update({
     "login_required":
         "from django.contrib.auth.decorators import login_required",
 
-    # Cryptography, for CWE-327 and CWE-330. The three ciphers names come as a
-    # set because the API cannot be used with fewer, and a repair that defined
-    # one of them would just be rejected for the next.
+    # Cryptography imports for CWE-327 and CWE-330.
     "Fernet": "from cryptography.fernet import Fernet",
     "Cipher": ("from cryptography.hazmat.primitives.ciphers import "
                "Cipher, algorithms, modes"),
@@ -495,82 +401,45 @@ IMPORT_REPAIRS.update({
 
 
 # --- Hardware use ----------------------------------------------------------
-# src/hardware.py detects the CPU topology and any GPU, and derives the thread
-# counts below. Every value here is an override: 0 means "use the detected
-# recommendation", which is what the pipeline ships with.
-#
-# The recommendations are measured, not assumed, and on the machine they were
-# measured on the naive choice is the wrong one in both directions. Run
-# `python src/hardware.py` to see what this machine reports. Figures in
-# docs/decisions.md.
+# 0 uses hardware.py's detected recommendation. Run
+# `python src/hardware.py`; benchmarks are in docs/decisions.md.
 
-# TensorFlow's intra-op and inter-op pools, used by the pretrained BiLSTM
-# detectors. 0 leaves TensorFlow's own choice alone, which is the measured
-# default: an interleaved A/B over 4 repeats put TensorFlow's default at a
-# 39.52 s median against 39.47 s for the performance-core count, a difference
-# of 0.1%. (A first, non-interleaved sweep suggested 14% and was wrong -- the
-# machine itself was 17% slower during that session.) Worth re-measuring on a
-# many-core server, where TensorFlow would spawn one thread per logical
-# processor for ops that gain nothing from them.
+# TensorFlow thread pools for the pretrained BiLSTM detectors.
 TF_INTRA_OP_THREADS = 0
 
-# PyTorch's intra-op pool, for any torch-backed model in the environment --
-# Laya, or one added later. Defaults to physical cores, which is what torch
-# already chooses on this build, so it is a no-op here and a guard elsewhere,
-# against a build that defaults to the logical count and so puts half its
-# threads on efficiency cores.
+# PyTorch intra-op thread pool for torch-backed detectors.
 TORCH_NUM_THREADS = 0
 
-# Job count for external tools that take one. CodeQL is not included: it is
-# already invoked with --threads=0, which means "every core".
+# Job count for external tools; CodeQL already uses every core.
 SUBPROCESS_JOBS = 0
 
-# Ollama's own thread detection was measured correct on this hardware: its
-# default reached 7.16 tok/s against 7.26 for the best explicit setting, while
-# all 12 logical threads reached 5.71 -- 20% worse. 0 sends nothing and lets
-# Ollama decide, which is the right default on any machine this has not been
-# measured on. Set a number only after measuring it.
+# 0 lets Ollama choose its thread count.
 OLLAMA_NUM_THREAD = 0
 
-# Layers Ollama should offload to the GPU. -1 sends nothing, leaving Ollama to
-# fit as many layers as the card has memory for -- a better decision than one
-# made from here, since only Ollama knows the model's layer sizes.
+# -1 lets Ollama decide GPU offload.
 OLLAMA_NUM_GPU = -1
 
-# Ignore any accelerator and run every stage on the CPU. For reproducing a
-# number measured on a CPU-only machine, and for isolating a GPU-driver
-# problem from a pipeline problem.
+# Run every stage on the CPU.
 FORCE_CPU = False
 
 
 # --- Label vocabulary ------------------------------------------------------
-# Constants rather than bare strings: a typo in a literal would silently score
-# every sample as a mismatch.
+# Use constants instead of repeated bare strings.
 LABEL_VULNERABLE = "vulnerable"
 LABEL_SAFE = "not_vulnerable"
 
-# Ingested code has no ground truth: evaluate.py measures tool agreement on
-# these samples but never accuracy.
+# Ingested code has no ground truth, so evaluation measures agreement only.
 LABEL_UNKNOWN = "unknown"
 
 
 
 # --- Judgment stage --------------------------------------------------------
-# "majority" (strictly more than half of the judges that answered) or "any"
-# (one confirmation is enough). Abstentions do not count towards the total.
-#
-# At two judges "majority" requires both, so it is unanimity; a third judge
-# is what makes it a weaker rule than that. The former "all" setting was
-# removed because it named a rule "majority" already applies at the default
-# panel size. See docs/decisions.md.
+# "majority" requires more than half of responding judges; "any" requires one.
 JUDGE_CONSENSUS = "majority"
 
 JUDGE_CONSENSUS_RULES = ("majority", "any")
 
-# Checked at import rather than in judge.py: the rule decides which samples
-# become ground truth, and the consensus branch ends in a catch-all `any`.
-# An unrecognised value would otherwise admit every sample one judge liked
-# -- the loosest rule reached by accident, and invisible in the results.
+# Validate the consensus rule during import.
 if JUDGE_CONSENSUS not in JUDGE_CONSENSUS_RULES:
     raise SystemExit(
         f"config.JUDGE_CONSENSUS is {JUDGE_CONSENSUS!r}, which is not a "
@@ -579,63 +448,45 @@ if JUDGE_CONSENSUS not in JUDGE_CONSENSUS_RULES:
         "both to agree, which is what 'all' meant.)"
     )
 
-# Two flaws break per-CWE scoring: a detector finding the second is marked
-# right on the label and wrong on the category.
+# A finding must identify only one flaw for per-CWE scoring.
 REQUIRE_SINGLE_VULNERABILITY = True
 
-# Verdicts below this are treated as abstentions and the sample is dropped.
+# Below this confidence, judge verdicts are abstentions.
 JUDGE_MIN_CONFIDENCE = 0.60
 
-# What to do when a MAJORITY of the judges that called a sample vulnerable
-# name a category other than the one the generator was asked for. Admission
-# itself never tests the CWE -- two categories can legitimately overlap under
-# a closed list, and refusing a sample over a naming disagreement throws away
-# good data. But a panel that mostly names a different category is not
-# disagreeing about naming: it is saying the stored category is wrong, and a
-# sample filed under a weakness it does not contain makes the per-CWE table
-# measure the wrong thing.
+# What to do when a MAJORITY of the judges that called a sample vulnerable name
+# a category other than the generator's. Admission never tests the CWE, since
+# categories can legitimately overlap. But a panel that mostly names a
+# different one is not quibbling over names -- it is saying the stored category
+# is wrong, which makes the per-CWE table measure the wrong thing.
 #
-#   "relabel" -- trust the panel: rewrite the sample's CWE to the category the
-#                majority named, provided it is a benchmark category. The
-#                sample is kept and the original is recorded as
-#                `cwe_relabelled_from`.
-#   "drop"     -- discard the sample instead. Costs yield, keeps composition.
-#   "off"      -- record the mismatch in `cwe_agreement` and change nothing.
+#   "relabel" -- rewrite the CWE to the majority's, if it is a benchmark
+#                category; the original is kept as `cwe_relabelled_from`.
+#   "drop"    -- discard the sample. Costs yield, keeps composition.
+#   "off"     -- record it in `cwe_agreement` and change nothing.
 #
-# Relabelling moves samples between categories, so a run can end up with a
-# category it never asked for and only a handful of samples in it. Read the
-# per-CWE table with its counts in view; the overall totals are unaffected.
-#
-# "Majority" is the same rule JUDGE_CONSENSUS applies to admission: strictly
-# more than half, so two of four is not a majority and a tie moves nothing. A
-# panel with no majority at all is a genuine naming disagreement, which is
-# what this must not punish, so its label is left exactly as it is.
+# "Majority" is JUDGE_CONSENSUS's rule: strictly more than half, so a tie moves
+# nothing. No majority means a real naming disagreement -- label left alone.
+# Relabelling shifts samples between categories, so read the per-CWE table with
+# its counts in view; totals are unaffected.
 JUDGE_ENFORCE_CWE = "relabel"
 
 JUDGE_CWE_POLICIES = ("relabel", "drop", "off")
 
-# How many judges must have voted on the category before their majority may
-# move a label. Below two there is no majority to speak of: one judge's answer
-# is trivially "all of them", and letting a single model rewrite the ground
-# truth is the thing a panel exists to prevent. Judges that called the sample
-# safe, or whose call failed, are not counted -- they did not vote.
+# Minimum judge votes needed for a CWE majority.
 JUDGE_CWE_MIN_JUDGES = 2
 
 # Require the stored category to have majority support before a sample counts
-# as verified. Applied AFTER JUDGE_ENFORCE_CWE, so a sample the panel agreed
-# to relabel passes on its new category; what this removes is the leftover
-# case where the panel split on the name and neither answer won -- at two
-# judges, one naming the stored category and one naming something else.
-#
-# Those samples are admissible as *vulnerable* (both judges said so, with
-# confidence, and counted one flaw) and only their category is unsettled. The
-# trade is deliberate: a sample whose category no majority supports cannot
-# carry a per-CWE score, and a benchmark that reports per-CWE results should
-# not count it. Set to False to admit them with the category unresolved.
+# as verified. Runs AFTER JUDGE_ENFORCE_CWE, so a relabelled sample passes on
+# its new category; what this removes is the leftover split -- at two judges,
+# one naming the stored category and one naming something else. Such samples
+# are admissible as vulnerable (both judges said so) and only the category is
+# unsettled, but a sample no majority can place carries no per-CWE score, so a
+# benchmark reporting per-CWE results should not count it. False admits them
+# with the category unresolved.
 JUDGE_REQUIRE_CWE_MAJORITY = True
 
-# Checked at import for the same reason as JUDGE_CONSENSUS: this setting
-# decides what ends up in the ground truth, and a typo must not pass silently.
+# Validate the CWE enforcement policy during import.
 if JUDGE_ENFORCE_CWE not in JUDGE_CWE_POLICIES:
     raise SystemExit(
         f"config.JUDGE_ENFORCE_CWE is {JUDGE_ENFORCE_CWE!r}, which is not a "
@@ -645,28 +496,17 @@ if JUDGE_ENFORCE_CWE not in JUDGE_CWE_POLICIES:
 
 
 # --- Detector behaviour ----------------------------------------------------
-# Count a static finding only when its CWE is a benchmark category. Off, one
-# unrelated rule (CWE-400) fires on every sample and drives FPR to 1.0. Both
-# counts are recorded in every static result file either way.
+# Count static findings only for benchmark CWEs.
 STATIC_SCOPE_TO_BENCHMARK_CWES = True
 
 # --- CodeQL ---
-# CodeQL is the one static tool that is not a pip package, so it is not
-# installed by requirements.txt and is absent unless this installation has a
-# copy. Empty means "find it": tools/codeql/ inside the project first, then
-# PATH. Set it to the binary or to the directory holding it to override that.
+# Empty finds CodeQL under tools/codeql or PATH; a value overrides both.
 CODEQL_PATH = os.environ.get("CODEQL_PATH", "")
 
-# The release src/fetch_codeql.py installs. Pinned rather than "latest" so a
-# second installation gets the same analyser the reported numbers came from --
-# CodeQL's queries change between releases, so an unpinned fetch would make
-# two machines disagree for a reason no result file records.
+# Pinned CodeQL release used for reproducible reports.
 CODEQL_VERSION = os.environ.get("CODEQL_VERSION", "v2.27.6")
 
-# security-extended rather than the default suite: the default omits queries
-# that this benchmark asks about (the whole point of the toolset is CWE coverage),
-# and the extended suite trades a higher false-positive rate for recall, which
-# is a property worth measuring rather than avoiding.
+# Use the security-extended suite for broader CWE coverage.
 CODEQL_SUITE = os.environ.get(
     "CODEQL_SUITE",
     "codeql/python-queries:codeql-suites/python-security-extended.qls",
@@ -674,64 +514,30 @@ CODEQL_SUITE = os.environ.get(
 
 
 def codeql_pack() -> str:
-    """The pack half of CODEQL_SUITE, which is what `pack download` takes.
-
-    A suite is addressed as "<scope>/<name>:<path-inside-the-pack>.qls", and
-    the download command wants the pack, so the suite path is dropped. Derived
-    rather than stored as a second constant: two spellings of the same pack
-    would eventually disagree after someone edited only one of them.
-    """
+    """Return the pack portion of CODEQL_SUITE."""
     return CODEQL_SUITE.split(":", 1)[0]
 
-# Tolerance on a reported line. Zero would score correct findings as misses:
-# tools point at the call, fix commits touch the line above (docs/methodology.md).
+# Allow nearby lines for commit-derived vulnerability datasets.
 LOCALISATION_TOLERANCE_LINES = 2
 
-# TRAINED half of the ML toolset only; the pretrained detectors do no fitting.
-# Lowered automatically when the rarest class has fewer members than folds.
+# Cross-validation folds for trained ML detectors only.
 ML_CV_FOLDS = 5
 
-# The two trained detectors -- TF-IDF + logistic regression and code
-# embeddings + logistic regression -- are the only tools that learn from the
-# run they are scored on, so their numbers are not on the same protocol as the
-# rest and are easy to misread as a like-for-like comparison. They are off
-# unless an installation opts in:
+# Enable optional trained detectors with one environment variable:
 #
 #     set ENABLE_TRAINED_ML=1          (Windows)
 #     export ENABLE_TRAINED_ML=1       (Linux, macOS)
-#
-# Off, neither appears in the Tools panel, in DEFAULT_TOOLS, or as a runnable
-# detector key.
 ENABLE_TRAINED_ML = os.environ.get("ENABLE_TRAINED_ML", "").strip().lower() \
     not in ("", "0", "false", "no", "off")
 
-# The two keys the flag governs, named once so the registry, the default tool
-# list and the runner table cannot disagree about which they are.
+# Detector keys controlled by ENABLE_TRAINED_ML.
 TRAINED_ML_DETECTORS = ("ml_tfidf", "ml_embedding")
 
 
-# The pretrained ML toolset: two published, frozen word2vec + recurrent models
-# (Farasat & Posegga 2024; Wartschinski et al. 2022). Every type has its own
-# binary model and the strongest responder names the category. These names are
-# the authors' file-naming scheme and must match the weight filenames.
-# Which of the seven heads the BiLSTM scores with. All seven are downloaded
-# and all seven remain in the catalogue below; this is the subset that runs.
-#
-# SQL injection only, by choice. Scoring all seven and taking the strongest
-# made the detector a near-constant classifier -- 318 of 323 samples flagged
-# on run_2026-11-05_18-38-49, MCC -0.025 -- because seven chances to clear a
-# single threshold is seven chances at a false positive. One head answers a
-# question that can be scored: does it find the SQL injection it was trained
-# on. Recall on the other fourteen categories is then zero by construction,
-# which is a property of the configuration rather than a result, and has to
-# be stated wherever the number appears.
-#
-# Set to None to score with every head the weights directory provides.
+# Run only the SQL-injection head of the pretrained BiLSTM.
 BILSTM_VULNERABILITIES = ["sql"]
 
-# The catalogue: the seven categories both word2vec families are published
-# for. It also names the weight files to download, so it stays at seven
-# regardless of what is scored.
+# Published model categories and weight filenames.
 LSTM_VULNERABILITIES = [
     "sql",
     "xss",
@@ -742,9 +548,7 @@ LSTM_VULNERABILITIES = [
     "xsrf",
 ]
 
-# Ours, not the authors': it decides whether a detection also counts as a
-# correct identification. CWE-601 and CWE-352 are outside the catalogue and
-# still recorded, because suppressing them would flatter the models.
+# Map model labels to benchmark CWEs for scoring.
 LSTM_CWE_MAP = {
     "sql": "CWE-89",
     "xss": "CWE-79",
@@ -755,31 +559,24 @@ LSTM_CWE_MAP = {
     "xsrf": "CWE-352",
 }
 
-# Five of the fifteen categories. For the rest these models answer "safe" every
-# time, so every ml_* file records a `coverage` block to quote beside the
-# score. NOT evaluate.py's `coverage` field -- see docs/methodology.md.
+# Benchmark CWEs covered by pretrained models.
 LSTM_COVERED_CWES = sorted(
     {cwe for cwe in LSTM_CWE_MAP.values()}
 )
 
-# The authors' operating point; moving it makes these numbers incomparable
-# with the published ones.
+# Published model threshold.
 LSTM_THRESHOLD = 0.5
 
 
-# NOT tunable: they describe the shape the published weights were trained on.
+# Model input shape.
 LSTM_STEP = 5             # tokens between successive window centres
 LSTM_CONTEXT_LENGTH = 200  # characters per context window
 LSTM_MAX_LENGTH = 200      # padded sequence length fed to the network
 
-# Pure throughput knob, safe to change.
+# Throughput-only batch size.
 LSTM_BATCH_SIZE = 64
 
-# Separate directories: the families use 300- and 200-dim word2vec and the
-# filenames would collide.
+# Separate weight directories for different embeddings.
 BILSTM_DIR = "farasat-bilstm"
 
 
-
-# No scoring configuration: evaluate.py reports the confusion matrix and the
-# standard measures, with no combined score. See docs/decisions.md.

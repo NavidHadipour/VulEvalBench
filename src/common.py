@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import threading
 import time
@@ -50,10 +51,7 @@ def ensure_dirs() -> None:
 
 # --- Credentials ---
 
-# api-keys.txt is the only credential store. Earlier versions also read three
-# per-service files (api-key-judgment.txt and friends); they were removed, so
-# a credential that is not in this file does not exist as far as the framework
-# is concerned.
+# api-keys.txt is the credential store.
 
 # --- The unified store ---
 
@@ -185,9 +183,7 @@ def set_key(name: str, field: str, value: str) -> list[str]:
     if field == "url":
         value = value.rstrip("/")
 
-    # Seeded from the merged view, so the first write through the UI carries the
-    # superseded files across: writing only the new entry would leave
-    # api-keys.txt holding one field and the rest elsewhere.
+    # Seed from the merged view so UI writes preserve superseded files.
     entries = load_keys()
     entries.setdefault(name, {})[field] = value
     save_keys(entries)
@@ -268,21 +264,12 @@ def endpoint_credentials(name: str) -> dict[str, str]:
             f'{name}.url = "https://llms.example.edu"\n'
             f'{name}.key = "sk-..."\n'
         )
-    # Returned under the historical names because every caller and every
-    # error message in providers.py already speaks them.
+    # Keep the historical names for existing callers and errors.
     return {"base_url": fields["url"], "api_key": fields["key"]}
 
 
-# Template text from api-keys.txt.example. src/bootstrap.py copies that file
-# into place so a new installation has something to edit, which makes an
-# unedited placeholder the normal FIRST state of every install -- and a
-# placeholder is a non-empty string, so without this it would register as a
-# working credential and fail much later, at the first API call, with an
-# authentication error that says nothing about the real cause.
-#
-# Both tests are deliberately narrow, because a false positive here would tell
-# a user with working credentials that they have none: no real key ends in
-# three dots, and no real endpoint is hosted on an example domain.
+# Detect copied template placeholders before they reach API calls.
+# Checks stay narrow to avoid misclassifying real credentials.
 _PLACEHOLDER_HOSTS = (
     "example.edu", "example.com", "example.org", "example.net",
     "your-endpoint",
@@ -432,10 +419,8 @@ def progress_snapshot(info: dict | None) -> dict | None:
 
 
 # --- Progress reporting ---
-# A second channel alongside the log: a stage printing nothing for hundreds of
-# samples looks hung, while a line per sample buries everything else.
-# Completions go to a callback the browser redraws in place, and every tenth of
-# the way is also logged. See docs/decisions.md.
+# Report completion to the browser in place and log every tenth.
+# Avoid no-output hangs and per-sample log clutter. See docs/decisions.md.
 class Progress:
     """Thread-safe completion counter for one stage's per-sample work."""
 
@@ -476,8 +461,6 @@ class Progress:
         """Record `n` completed items. Returns the new total done."""
         with self._lock:
             self.done += n
-            # Not at the very end: the stage logs its own summary line there,
-            # and "753/753 (100%)" immediately above it says nothing new.
             due = self._next_log <= self.done < self.total
             if due:
                 self._next_log = ((self.done // self._step) + 1) * self._step
@@ -525,9 +508,22 @@ def read_json(path: Path) -> dict | list:
 
 
 def write_json(path: Path, payload: dict | list) -> None:
-    """Write `payload` as indented UTF-8 JSON, creating parent directories."""
+    """Write `payload` as indented UTF-8 JSON, creating parent directories.
+
+    Written to a neighbouring temporary file and then moved into place, because
+    a plain write truncates first: a process that dies in that gap -- killed,
+    out of memory, the machine sleeping -- leaves a zero-byte file that every
+    later read of it fails on. os.replace is atomic on Windows and POSIX alike,
+    so an interrupted save leaves the previous file intact instead.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    temporary = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        temporary.write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise

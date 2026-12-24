@@ -49,15 +49,11 @@ def check_packages() -> None:
         "numpy": "pip install numpy",
         "pyflakes": "pip install pyflakes",
         "tf_keras": "pip install tensorflow-cpu tf-keras   (pretrained ML toolset)",
-        # Checked by name even though no module imports it: the word2vec table
-        # is a pickled gensim model, so without gensim the pretrained detector
-        # reports itself unavailable and nothing explains why.
+        # Required for the BiLSTM detector
         "gensim": "pip install gensim   (needed to read the word2vec table)",
     }
     optional = {
         "anthropic": "only needed for Claude models: pip install anthropic",
-        "laya": "only needed for the Laya typed model, as judge or "
-                "detector: pip install laya",
     }
     for module, fix in required.items():
         try:
@@ -92,8 +88,7 @@ def check_static_tools() -> None:
             report(FAIL, f"tool: {tool}", hint)
 
     # CodeQL is not a pip package, so requirements.txt cannot install it and
-    # it has its own fetch step. It is in DEFAULT_TOOLS, so a missing copy
-    # means the default pass runs one detector short rather than failing.
+    # it has its own fetch step. It is in DEFAULT_TOOLS.
     try:
         from detectors.static_tools import codeql_path
         found = codeql_path()
@@ -108,9 +103,7 @@ def check_static_tools() -> None:
                "one detector short; check its licence first)")
         return
 
-    # The queries live in a pack that ships separately from the CLI. Reported
-    # on its own because a present CLI with no pack fails at analysis time,
-    # several minutes into a run, with an error that reads like a tool fault.
+    # Check that the CodeQL pack is cached
     import config
     pack = config.codeql_pack()
     cached = Path.home() / ".codeql" / "packages" / pack
@@ -251,10 +244,7 @@ def check_hardware() -> None:
     else:
         report(OK, "GPU", "none detected; every stage runs on the CPU")
 
-    # Only meaningful once torch is installed, and it is the single most
-    # misleading configuration there is: a CPU-only wheel on a CUDA machine
-    # runs correctly and an order of magnitude slower, with nothing to show
-    # why.
+    # Only meaningful once torch is installed
     if importlib.util.find_spec("torch") is not None:
         torch_report = hardware.configure_torch()
         device = torch_report.get("device", "cpu")

@@ -41,10 +41,7 @@ CREDENTIALS_EXAMPLE = PROJECT_ROOT / "api-keys.txt.example"
 
 MINIMUM_PYTHON = (3, 10)
 
-# Each step's outcome, printed as a table at the end. A failed step does not
-# abort the run: the later steps are independent of each other, and a user who
-# has just waited out a 420 MB download should not have to start over because
-# an unrelated step failed.
+# Each step's outcome, printed as a table at the end.
 _results: list[tuple[str, str, str]] = []
 
 OK, SKIP, FAIL = "ok", "skip", "FAIL"

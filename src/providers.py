@@ -8,10 +8,8 @@ Rationale for the response-budget handling is in docs/decisions.md.
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import re
-import warnings
 from dataclasses import dataclass, field
 
 import requests
@@ -566,8 +564,7 @@ def _chat_anthropic(model: str, system: str, user: str, schema: dict,
 
 
 # --- System One: typed decisions instead of chat ---
-# Wire format, identical for both models -- TypeSafe document it and
-# laya-serve implements the same shape:
+# Wire format, as TypeSafe document it:
 #
 #   POST /v1/systemone
 #   {"model": ..., "state": <the text being judged>,
@@ -592,11 +589,6 @@ def systemone_available(model: str) -> tuple[bool, str]:
     """
     if model not in config.SYSTEMONE_MODELS:
         return False, f"{model} is not a System One model"
-
-    if model in config.LAYA_CHECKPOINTS:
-        if importlib.util.find_spec("laya") is None:
-            return False, "the 'laya' package is not installed (pip install laya)"
-        return True, ""
 
     if load_typesafe_key() is None:
         return False, "no TypeSafe key in api-keys.txt"
@@ -656,80 +648,12 @@ def _decide_jev(model: str, state: str, questions: dict,
     )
 
 
-_LAYA_CACHE: dict[str, object] = {}
-
-# Warnings the checkpoint emitted while loading, per model id. Captured rather
-# than left on stderr: these are statements about how far its confidence can
-# be trusted, and a web run never shows stderr to anyone.
-_LAYA_NOTES: dict[str, list[str]] = {}
-
-
-def _laya_agent(model: str):
-    """Load, and then reuse, the local Laya checkpoint for `model`."""
-    if model in _LAYA_CACHE:
-        return _LAYA_CACHE[model]
-
-    try:
-        import laya
-    except ImportError as exc:
-        raise ProviderError(
-            "The 'laya' package is not installed: pip install laya"
-        ) from exc
-
-    checkpoint = config.LAYA_CHECKPOINTS[model]
-    try:
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            agent = laya.load(checkpoint)
-    except Exception as exc:  # noqa: BLE001 - torch/HF raise many types
-        raise ProviderError(
-            f"Could not load Laya checkpoint {checkpoint}: {exc}"
-        ) from exc
-
-    _LAYA_NOTES[model] = [str(item.message) for item in caught]
-    _LAYA_CACHE[model] = agent
-    return agent
-
-
-def systemone_load_notes(model: str) -> list[str]:
-    """Warnings the model's checkpoint emitted when it was loaded."""
-    return list(_LAYA_NOTES.get(model, []))
-
-
-def _decide_laya(model: str, state: str, questions: dict) -> TypedResult:
-    """Run the local Laya checkpoint over one state."""
-    agent = _laya_agent(model)
-
-    try:
-        result = agent.predict(state, questions)
-    except Exception as exc:  # noqa: BLE001 - torch raises many types
-        raise ProviderError(f"Laya inference failed: {exc}") from exc
-
-    # The package returns either a plain dict or an object exposing one; both
-    # are accepted so a minor release that changes the wrapper does not break
-    # the judge.
-    if hasattr(result, "model_dump"):
-        payload = result.model_dump()
-    elif isinstance(result, dict):
-        payload = result
-    else:
-        payload = {"answers": getattr(result, "answers", None)}
-
-    answers = payload.get("answers", payload)
-    if not isinstance(answers, dict) or not answers:
-        raise ProviderError(f"Laya returned no answers: {str(payload)[:200]}")
-
-    return TypedResult(answers=answers, model=payload.get("model", model))
-
-
 def decide_typed(model: str, state: str, questions: dict,
                  timeout: int = 90) -> TypedResult:
     """Ask a System One model a set of typed questions about one state."""
     if not questions:
         raise ProviderError("decide_typed needs at least one question")
 
-    if model in config.LAYA_CHECKPOINTS:
-        return _decide_laya(model, state, questions)
     if model in config.SYSTEMONE_MODELS:
         return _decide_jev(model, state, questions, timeout)
     raise ProviderError(f"Unknown System One model: {model}")

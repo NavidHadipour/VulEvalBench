@@ -379,17 +379,13 @@ def run_llm_detector(run, manifest: list[dict], log,
     kind = "typed, no prose" if typed else "chat"
     log.info(f"  running LLM detector: {model} (via {provider}; {kind})")
 
-    workers = 1 if model in config.LAYA_CHECKPOINTS else LLM_CONCURRENCY
-    if workers == 1 and len(manifest) > 1:
-        log.info(f"    {model} is local: one sample at a time")
-
     # Taken before any call, so the budget notice below describes this
     # detector rather than the judging stage that ran before it.
     budget_baseline = token_budgets.baseline()
 
     # Samples are independent, so they parallelise safely.
     progress = Progress(model, len(manifest), log=log, on_count=on_count)
-    with ThreadPoolExecutor(max_workers=workers) as pool:
+    with ThreadPoolExecutor(max_workers=LLM_CONCURRENCY) as pool:
         predictions = list(pool.map(progress.wrap(analyse), manifest))
     progress.close()
 
@@ -400,7 +396,7 @@ def run_llm_detector(run, manifest: list[dict], log,
     failed = sum(1 for p in predictions if p.get("call_failed"))
 
     # Localisation bookkeeping. A typed model cannot quote anything, so these
-    # are zero for Jev and Laya by construction rather than by failure.
+    # are zero for Jev by construction rather than by failure.
     quoted = sum(1 for p in predictions if p.get("predicted_snippet"))
     unresolved = sum(1 for p in predictions
                      if p.get("predicted_snippet")

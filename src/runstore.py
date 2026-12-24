@@ -8,6 +8,7 @@ round. The layout is documented in README.md.
 
 from __future__ import annotations
 
+import logging
 import re
 import shutil
 from dataclasses import dataclass
@@ -332,16 +333,31 @@ class Run:
         return rounds[0] if rounds else None
 
     def detection_results_for_round(self, round_id: str) -> list[dict]:
-        """Load one archived round's detector results."""
+        """Load one archived round's detector results.
+
+        A file that cannot be parsed is skipped rather than raised on. An
+        archived round is history: one detector's results being unreadable
+        should cost that detector's row, not every metric in the run. The
+        warning names the path, because the traceback a raise produced did
+        not, which left no way to tell which file to look at.
+        """
         if not is_valid_round_id(round_id):
             return []
         directory = self.rounds_dir / round_id
         if not directory.is_dir():
             return []
-        return [
-            read_json(path)
-            for path in sorted(directory.glob("detection_*.json"))
-        ]
+
+        results = []
+        for path in sorted(directory.glob("detection_*.json")):
+            try:
+                results.append(read_json(path))
+            except (OSError, ValueError) as exc:
+                logging.getLogger("benchmark").warning(
+                    f"skipping unreadable detection file {path}: {exc}. "
+                    "Delete it to silence this; the round is reported "
+                    "without that detector."
+                )
+        return results
 
 # Files matching the `judgement_*.json` glob that are NOT one judge's
 # verdicts. Without excluding them, a caller iterating "every judge file" also

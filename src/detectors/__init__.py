@@ -176,8 +176,6 @@ TOOLSET_NAMES = {
     "llm": "Large language models",
 }
 
-# Short forms for the narrow toolset column in tables and reports, where the
-# full heading does not fit. Capitalised as the acronyms they are.
 TOOLSET_LABELS = {
     "static": "Static",
     "ml": "ML",
@@ -220,9 +218,10 @@ def make_prediction(sample_id: str, is_vulnerable: bool,
     """Build one prediction entry in the common shape.
 
     `cwe` is ignored when `is_vulnerable` is False. `lines` holds 1-based line
-    numbers, scored against the manifest's `vulnerable_lines` where both exist;
-    an empty list records a verdict without a location, which evaluate.py
-    reports separately rather than counting as a mislocation.
+    numbers, scored against the manifest's `vulnerable_lines` where both exist
+    -- which means on ingested datasets, not on generated runs. An empty list
+    records a verdict without a location, which evaluate.py reports separately
+    rather than counting as a mislocation.
     """
     return {
         "id": sample_id,

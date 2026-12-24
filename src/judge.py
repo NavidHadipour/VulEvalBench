@@ -22,7 +22,6 @@ from providers import (
     chat_json,
     decide_typed,
     provider_for_model,
-    systemone_load_notes,
 )
 
 # How many judgment requests to keep in flight. Samples are independent, so
@@ -512,13 +511,8 @@ def run_judgement(
 
         task = questions if provider == "systemone" else system_prompt
 
-        # A local Laya checkpoint is the exception to the pool: it runs in this
-        # process on the CPU, so four threads contend for the same cores while
-        # each holds a copy of the activations.
-        workers = 1 if model in config.LAYA_CHECKPOINTS else JUDGE_CONCURRENCY
-
         progress = Progress(model, len(manifest), log=log, on_count=on_count)
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        with ThreadPoolExecutor(max_workers=JUDGE_CONCURRENCY) as pool:
             verdict_list = list(pool.map(
                 progress.wrap(lambda entry: judge_one(
                     model, run.read_sample_code(entry), task
@@ -529,9 +523,6 @@ def run_judgement(
 
         verdicts = dict(zip((e["id"] for e in manifest), verdict_list))
         verdicts_by_judge[model] = verdicts
-
-        for note in systemone_load_notes(model):
-            log.warning(f"    {model} calibration: {note}")
 
         errors = sum(1 for v in verdicts.values() if v.get("error"))
         agreed = sum(
@@ -633,7 +624,11 @@ def run_judgement(
         # The CWE is not an admission rule: two categories can legitimately
         # overlap under a closed list (a path traversal that is also an SSRF),
         # so refusing a sample over a naming disagreement prunes good data.
-        cwes = judge_cwes(per_judge, judge_models)
+        # Only a flawed sample has a category. A judge that calls a clean
+        # sample vulnerable has named a category for a weakness that is not
+        # there, and there is nothing to compare it against.
+        cwes = (judge_cwes(per_judge, judge_models)
+                if entry.get("label") == config.LABEL_VULNERABLE else [])
         cwe_agreement = [c == entry["cwe"] for c in cwes]
 
         # ...but a MAJORITY naming a different benchmark category is not
@@ -773,7 +768,8 @@ def run_judgement(
             {
                 "id": entry["id"],
                 "intended_label": entry["label"],
-                "intended_cwe": entry["cwe"],
+                # Omitted on a clean sample, which has no category.
+                **({"intended_cwe": entry["cwe"]} if entry.get("cwe") else {}),
                 # Present only on a relabelled sample, so a reader of this
                 # file can see that the category was moved and by what.
                 **({"cwe_relabelled_from":

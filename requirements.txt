@@ -51,17 +51,6 @@ gensim>=4.3              # REQUIRED to read the published word2vec table
 # The pretrained weights are not installed by pip:
 #     python src/fetch_models.py
 
-# --- optional: Laya, the local typed model ---
-# Needed only to select Laya as a judge or as an LLM detector. It is a 0.4B
-# System One encoder that answers typed questions with calibrated
-# probabilities, runs locally, and pulls in torch and transformers (~3 GB
-# installed); the checkpoint itself is fetched on first use. Left commented out
-# because most runs do not need it, and the UI shows the reason when it is
-# unavailable.
-#
-#     pip install laya
-# laya>=0.4.12
-#
 # Jev, the hosted typed judge, needs no package -- only a key.
 
 # --- optional: Anthropic models ---
