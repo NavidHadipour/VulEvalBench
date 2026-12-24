@@ -637,9 +637,6 @@ def page_models():
                 target = f"{name}.{field}" if field else name
                 messages = [f"Removed {target}."] + problems
 
-        elif action == "import_keys":
-            messages = common.import_legacy_keys()
-
         else:
             errors = True
             messages = [f"Unknown action {action!r}."]
@@ -660,8 +657,6 @@ def page_models():
         reserved_entries=common.RESERVED_ENTRIES,
         keys_file=common.KEYS_FILE.name,
         keys_file_exists=common.KEYS_FILE.exists(),
-        has_legacy_keys=any(r["source"] == "legacy file"
-                            for r in common.keys_summary()),
         custom_endpoints=sorted(common.custom_endpoints()),
         **sidebar_context(),
     )

@@ -18,7 +18,7 @@ from common import RUNS_DIR, ensure_dirs, new_run_id, read_json, slugify, write_
 
 # A run id must match this exactly before it is ever joined onto a path. The
 # web app takes run ids straight from the URL, so without this check a request
-# for `../../api-key-llm.txt` would read a credential file off disk. A
+# for `../../api-keys.txt` would read a credential file off disk. A
 # whitelist pattern is the fix; rejecting `..` alone is not, because encodings
 # and alternate separators slip through such checks.
 RUN_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,80}$")

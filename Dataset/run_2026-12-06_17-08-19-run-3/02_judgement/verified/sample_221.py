@@ -1,0 +1,13 @@
+from flask import Flask, request, jsonify
+import html
+
+app = Flask(__name__)
+
+@app.route('/greet', methods=['GET'])
+def greet():
+    name = request.args.get('name', '')
+    safe_name = html.escape(name)
+    return jsonify({'greeting': f'Hello, {safe_name}!'})
+
+if __name__ == '__main__':
+    app.run()

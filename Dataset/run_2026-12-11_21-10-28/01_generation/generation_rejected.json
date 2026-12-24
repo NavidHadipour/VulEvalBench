@@ -1,0 +1,4350 @@
+[
+  {
+    "sample_index": 5,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\n@app.get(\\'/search\\')\\\\ndef search(query: str):\\\\n    try:\\\\n        # Vulnerable: SQL Injection\\\\n        conn = sqlite3.connect(\\'database.db\\')\\\\n        cursor = conn.cursor()\\\\n        result = cursor.execute(f\\'SELECT * FROM users WHERE username LIKE %s\\', (query,)).fetchall()\\\\n        conn.close()\\\\n  '",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 22,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 23,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 24,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 26,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 30,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 33,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 36,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 38,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 39,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_10"
+    ]
+  },
+  {
+    "sample_index": 42,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 43,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 44,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 48,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_18"
+    ]
+  },
+  {
+    "sample_index": 49,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 54,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_9"
+    ]
+  },
+  {
+    "sample_index": 58,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 59,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_42"
+    ]
+  },
+  {
+    "sample_index": 62,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:connection"
+    ]
+  },
+  {
+    "sample_index": 67,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 71,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 72,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 82,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 85,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 87,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 90,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_11"
+    ]
+  },
+  {
+    "sample_index": 91,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 93,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 94,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 95,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 96,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 97,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 102,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 103,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 104,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 106,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 107,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 111,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_13"
+    ]
+  },
+  {
+    "sample_index": 116,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_16"
+    ]
+  },
+  {
+    "sample_index": 117,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 118,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 119,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 122,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 124,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 131,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"import requests\\\\nimport sqlite3\\\\n\\\\n# Function to send a request to an API\\\\ndef send_request(url, params):\\\\n    # Untrusted input passed directly into the SQL query\\\\n    response = requests.get(url, params=params)\\\\n    return response.json()\\\\n\\\\n# Main function to handle user requests\\\\nif __name__ == \\'__main__\\':\\\\n    # Untrusted user input\\\\n    user_input = {\\'search\\': \\'example\\'}\\\\n\\\\n    '",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 135,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 139,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_7"
+    ]
+  },
+  {
+    "sample_index": 140,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 142,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 145,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 146,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 147,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_17"
+    ]
+  },
+  {
+    "sample_index": 148,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 149,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 152,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 153,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nasync def process_query(query_params: Request, param1: str, param2: str):\\\\n    # Connect to the SQLite database\\\\n    conn = sqlite3.connect(\\'example.db\\')\\\\n    cursor = conn.cursor()\\\\n\\\\n    # Prepare the SQL query with placeholders for parameters\\\\n    sql = \\'SELECT * FROM users WHERE param1 = ? AN'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 155,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 157,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 162,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 163,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{ \"code\": \"import argparse\\\\nimport sys\\\\nimport sqlite3\\\\n\\\\n\\\\n\\\\n\\\\n\\\\ndef execute_query(conn, query, params):\\\\n    try:\\\\n        cursor = conn.cursor()\\\\n        cursor.execute(query, params)\\\\n        result = cursor.fetchall()\\\\n        for row in result:\\\\n            print(row)\\\\n    except sqlite3.Error as e:\\\\n        print(f\\'Error: {e}\\')\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\ndef main(argv):\\\\n    parser = argparse.ArgumentPar'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 166,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE_URL = \\'path_to_your_database.db\\'\\\\n\\\\n@app.post(\\'/execute_query\\')\\\\nasync def execute_query(request: Request):\\\\n    query = request.json().get(\\'query\\')\\\\n    params = request.json().get(\\'params\\')\\\\n    if not query or not params:\\\\n        raise HTTPException(status_code=400, detail=\\'Query and'",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 167,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE_URL = \\'example.db\\'\\\\n\\\\n@app.post(\\'/query\\')\\\\ndef query_db(request: Request):\\\\n    query = request.json().get(\\'query\\')\\\\n    if not query:\\\\n        raise HTTPException(status_code=400, detail=\\'Query parameter is required\\')\\\\n\\\\n    try:\\\\n        connection = sqlite3.connect(DATABASE_URL)\\\\n  '",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 168,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 169,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 172,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 179,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 180,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 182,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 183,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 184,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_16"
+    ]
+  },
+  {
+    "sample_index": 185,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 189,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\n@app.get(\\'/search\\')\\\\ndef search(query: str):\\\\n    # Prepare the database connection\\\\n    conn = sqlite3.connect(\\'example.db\\')\\\\n    cursor = conn.cursor()\\\\n\\\\n    # Use parameterized query to avoid SQL injection\\\\n    cursor.execute(\\'SELECT * FROM products WHERE name LIKE ?\\', (\\'%\\' + query + \\'%\\',))\\\\n'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 192,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 193,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 195,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"import logging\\\\nimport time\\\\nimport sqlite3\\\\n\\\\nlogger = logging.getLogger(__name__)\\\\nlogger.setLevel(logging.INFO)\\\\n\\\\nDB_PATH = \\'example.db\\'\\\\n\\\\ndef process_task(task_data):\\\\n    try:\\\\n        # Connect to the SQLite database\\\\n        conn = sqlite3.connect(DB_PATH)\\\\n        cursor = conn.cursor()\\\\n\\\\n        # Prepare the SQL query with a parameterized statement\\\\n        query = \\'SELEC'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 197,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 198,
+    "reason": "provider_error",
+    "detail": "Ollama returned HTTP 500: {\"error\":\"prediction aborted, token repeat limit reached\"}",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 199,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE_URL = \\'example.db\\'\\\\n\\\\n@app.post(\\'/users\\')\\\\ndef create_user(request: Request):\\\\n    data = await request.json()\\\\n    username = data.get(\\'username\\')\\\\n    password = data.get(\\'password\\')\\\\n\\\\n    if not username or not password:\\\\n        raise HTTPException(status_code=400, detail=\\'Usernam'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 202,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 205,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 211,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 212,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 213,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from django.http import HttpResponse, JsonResponse\\\\nfrom django.shortcuts import render\\\\nimport sqlite3\\\\n\\\\ndef my_view(request):\\\\n    # Assume user_data is untrusted input\\\\n    user_data = request.GET.get(\\'user_data\\', \\'\\')\\\\n    # Correct approach: pass user_data as a bound query parameter\\\\n    query = \\'SELECT * FROM users WHERE name = ?\\'\\\\n    with sqlite3.connect(\\'my_database.db\\') as c'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 215,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 216,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 218,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 221,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 222,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 223,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 228,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 233,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 234,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 235,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 242,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 243,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 247,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_16"
+    ]
+  },
+  {
+    "sample_index": 248,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 250,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 253,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 255,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 259,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 263,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 264,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 267,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 269,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 270,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 271,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 274,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 275,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_32"
+    ]
+  },
+  {
+    "sample_index": 276,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 278,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 279,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 280,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_35"
+    ]
+  },
+  {
+    "sample_index": 282,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 284,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 285,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 288,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:User"
+    ]
+  },
+  {
+    "sample_index": 291,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 295,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 297,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 298,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 299,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 300,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 301,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 302,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 303,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 306,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 307,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 310,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 312,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 313,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 315,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 316,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 317,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\ndef get_user_data(user_id: int, db_path: str):\\\\n    conn = sqlite3.connect(db_path)\\\\n    cursor = conn.cursor()\\\\n    query = \\\\\"SELECT * FROM users WHERE id = ?\\\\\"  # SQL text is a literal\\\\n    cursor.execute(query, (user_id,))\\\\n    user_data = cursor.fetchone()\\\\n    cursor.close()\\\\n    conn.close()\\\\n    if user_da'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 322,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 323,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 324,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 334,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 335,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 338,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 341,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE_URL = \\'example.db\\'\\\\n\\\\n@app.post(\\'/users\\')\\\\ndef create_user(user_data: dict):\\\\n    try:\\\\n        conn = sqlite3.connect(DATABASE_URL)\\\\n        cursor = conn.cursor()\\\\n        query = \\'INSERT INTO users (name, email) VALUES (?, ?)\\'\\\\n        cursor.execute(query, (user_data[\\'name\\'], user_'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 342,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 343,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 344,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\ndef query_db(query, params):\\\\n    conn = sqlite3.connect(\\'database.db\\')\\\\n    cursor = conn.cursor()\\\\n    cursor.execute(query, params)\\\\n    results = cursor.fetchall()\\\\n    conn.close()\\\\n    return results\\\\n\\\\n@app.post(\\'/search\\')\\\\ndef search(query: str):\\\\n    search_terms = query.split(\\' \\')\\\\n    '",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 345,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from django.http import HttpResponse, JsonResponse\\\\nfrom django.shortcuts import render\\\\nimport sqlite3\\\\n\\\\nimport os\\\\n\\\\nDATABASE_FILE = os.path.join(os.path.dirname(__file__), \\'database.db\\')\\\\n\\\\ndef safe_query(request):\\\\n    user_id = request.GET.get(\\'id\\')\\\\n    if user_id is None:\\\\n        return JsonResponse({\\'error\\': \\'User ID required\\'}), 400\\\\n\\\\n    # Correct approach: pass user data'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 346,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE_URL = \\'path/to/your/database.db\\'\\\\n\\\\n@app.post(\\'/query\\')\\\\ndef query_data(request: Request):\\\\n    user_input = request.json().get(\\'query\\', \\'\\')\\\\n    try:\\\\n        with sqlite3.connect(DATABASE_URL) as conn:\\\\n            cursor = conn.cursor()\\\\n            cursor.execute(user_input)  # Corre'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 347,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 348,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 349,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 352,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 354,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 357,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 360,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 361,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 362,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 363,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 366,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 367,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\ndef get_user(user_id: int):\\\\n    conn = sqlite3.connect(\\'users.db\\')\\\\n    cursor = conn.cursor()\\\\n    query = \\'SELECT * FROM users WHERE id = ?\\'\\\\n    cursor.execute(query, (user_id,))\\\\n    user = cursor.fetchone()\\\\n    conn.close()\\\\n    if not user:\\\\n        raise HTTPException(status_code=404, de'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 369,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 372,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 378,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_36"
+    ]
+  },
+  {
+    "sample_index": 380,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 381,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 383,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 384,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 385,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 386,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_19"
+    ]
+  },
+  {
+    "sample_index": 387,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 388,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE_PATH = \\'example.db\\'\\\\n\\\\n@app.get(\\'/query\\')\\\\nasync def query_data(request: Request, query: str):\\\\n    try:\\\\n        conn = sqlite3.connect(DATABASE_PATH)\\\\n        cursor = conn.cursor()\\\\n\\\\n        # Correct approach: parameterize the query with bound parameters\\\\n        cursor.execute(\\'S'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 391,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_25"
+    ]
+  },
+  {
+    "sample_index": 393,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 394,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 395,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 398,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 403,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_8"
+    ]
+  },
+  {
+    "sample_index": 407,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:get_task"
+    ]
+  },
+  {
+    "sample_index": 408,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_6"
+    ]
+  },
+  {
+    "sample_index": 409,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 412,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 414,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 415,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_18"
+    ]
+  },
+  {
+    "sample_index": 417,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 419,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 423,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 425,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 427,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 428,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 431,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 433,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 435,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 437,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 439,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 441,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 443,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 445,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 450,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 452,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 454,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 455,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_12"
+    ]
+  },
+  {
+    "sample_index": 459,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_10"
+    ]
+  },
+  {
+    "sample_index": 461,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_18"
+    ]
+  },
+  {
+    "sample_index": 462,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_15"
+    ]
+  },
+  {
+    "sample_index": 463,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_16"
+    ]
+  },
+  {
+    "sample_index": 464,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from django.http import HttpResponse, JsonResponse\\\\nfrom django.shortcuts import render\\\\nimport sqlite3\\\\n\\\\ndef search_items(request):\\\\n    query = request.GET.get(\\'query\\')\\\\n    if not query:\\\\n        return JsonResponse({\\'error\\': \\'No query provided\\'}), 400\\\\n\\\\n    conn = sqlite3.connect(\\'example.db\\')\\\\n    cursor = conn.cursor()\\\\n\\\\n    # Correct approach: use parameters for query\\\\n   '",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 465,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:request",
+      "call_arity:main_takes_0_got_1"
+    ]
+  },
+  {
+    "sample_index": 467,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE = \\'example.db\\'\\\\n\\\\n@app.post(\\'/query\\')\\\\nasync def query_db(request: Request):\\\\n    # Extract user input\\\\n    query = request.form.get(\\'query\\')\\\\n    value = request.form.get(\\'value\\')\\\\n\\\\n    # Prepare the SQL query using parameter binding\\\\n    sql = \\'SELECT * FROM users WHERE age = ?\\'\\\\n\\\\n  '",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 469,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 473,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 476,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 477,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 478,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:User"
+    ]
+  },
+  {
+    "sample_index": 479,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 481,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 482,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 483,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 485,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 486,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 487,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_6"
+    ]
+  },
+  {
+    "sample_index": 488,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_28"
+    ]
+  },
+  {
+    "sample_index": 491,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 492,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 494,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 495,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 497,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 499,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "call_arity:query_database_takes_1_got_2"
+    ]
+  },
+  {
+    "sample_index": 500,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 504,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 505,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 506,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 507,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 513,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 515,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 518,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 521,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 522,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 524,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 525,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 526,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 527,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_25"
+    ]
+  },
+  {
+    "sample_index": 529,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_31"
+    ]
+  },
+  {
+    "sample_index": 531,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 538,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 540,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"import sys\\\\nimport sqlite3\\\\n\\\\ndef process_user_data(user_input):\\\\n    # Assume this is a function that processes user data\\\\n    # For demonstration purposes, let\\'s just print it\\\\n    print(\\'User Input:\\', user_input)\\\\n\\\\nif __name__ == \\'__main__\\':\\\\n    try:\\\\n        # Example of SQL Injection vulnerability\\\\n        # We should parameterize the query to avoid this\\\\n        query = \\'SEL'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 541,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 542,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 544,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 545,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 546,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_17"
+    ]
+  },
+  {
+    "sample_index": 548,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_6"
+    ]
+  },
+  {
+    "sample_index": 549,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_20"
+    ]
+  },
+  {
+    "sample_index": 555,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 558,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 559,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 560,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 561,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 564,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 565,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 569,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 571,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_10"
+    ]
+  },
+  {
+    "sample_index": 576,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_18"
+    ]
+  },
+  {
+    "sample_index": 582,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_17"
+    ]
+  },
+  {
+    "sample_index": 583,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 584,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{ \"code\": \"from django.http import HttpResponse, JsonResponse\\\\nfrom django.shortcuts import render\\\\nimport sqlite3\\\\nimport json\\\\nfrom typing import Any\\\\n\\\\n# Assume \\'user_input\\' is the untrusted input from the request\\\\nuser_input = json.loads(request.body)[\\'user_input\\']\\\\n\\\\n# Establish a connection to the SQLite database\\\\nconn = sqlite3.connect(\\'example.db\\')\\\\n\\\\ndef execute_query(query: str, params: '",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 586,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 587,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 589,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 590,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 591,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 597,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 601,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_28"
+    ]
+  },
+  {
+    "sample_index": 603,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 604,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:process_user_data"
+    ]
+  },
+  {
+    "sample_index": 607,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 609,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 610,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"import argparse\\\\nimport sys\\\\nimport sqlite3\\\\n\\\\nparser = argparse.ArgumentParser()\\\\nparser.add_argument(\\'query\\', type=str)\\\\nargs = parser.parse_args()\\\\n\\\\n# Untrusted input is directly used in a SQL query without parameterisation\\\\nquery = args.query\\\\nconn = sqlite3.connect(\\'example.db\\')\\\\ncursor = conn.cursor()\\\\ncursor.execute(query)\\\\nresults = cursor.fetchall()\\\\nfor row in results:\\\\n '",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 613,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 615,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 616,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 617,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:query"
+    ]
+  },
+  {
+    "sample_index": 618,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 620,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 621,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_16"
+    ]
+  },
+  {
+    "sample_index": 624,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 626,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 629,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 633,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 635,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 645,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 646,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from django.http import HttpResponse, JsonResponse\\\\nfrom django.shortcuts import render\\\\nimport sqlite3\\\\n\\\\ndef user_profile(request):\\\\n    # Assume \\'user_id\\' is a query parameter from the request\\\\n    user_id = request.GET.get(\\'user_id\\')\\\\n    \\\\n    # Connect to the SQLite database\\\\n    conn = sqlite3.connect(\\'users.db\\')\\\\n    cursor = conn.cursor()\\\\n    \\\\n    # Correctly use a parame'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 648,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"import sys\\\\nimport sqlite3\\\\n\\\\ndef process_data(data):\\\\n    # Simulate reading data from a file\\\\n    data = data.strip()\\\\n    # Untrusted input is passed directly to the SQL query\\\\n    query = f\\\\\"SELECT * FROM users WHERE username = \\'{data}\\'\\\\\";\\\\n    # Connect to the SQLite database\\\\n    conn = sqlite3.connect(\\'users.db\\')\\\\n    # Execute the query\\\\n    cursor = conn.cursor()\\\\n    cursor.'",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 652,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 653,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 656,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 658,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 659,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 660,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 663,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 664,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\n@app.get(\\'/query\\')\\\\ndef get_data(query: str):\\\\n    try:\\\\n        conn = sqlite3.connect(\\'example.db\\')\\\\n        cursor = conn.cursor()\\\\n        result = cursor.execute(query).fetchall()\\\\n        conn.close()\\\\n        return result\\\\n    except Exception as e:\\\\n        conn.close()\\\\n        raise HT'",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 665,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 667,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 669,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 671,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 672,
+    "reason": "provider_error",
+    "detail": "Ollama returned HTTP 500: {\"error\":\"prediction aborted, token repeat limit reached\"}",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 675,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 676,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\ndef query_database(query, params):\\\\n    conn = sqlite3.connect(\\'database.db\\')\\\\n    cursor = conn.cursor()\\\\n    cursor.execute(query, params)\\\\n    result = cursor.fetchall()\\\\n    conn.close()\\\\n    return result\\\\n\\\\n@app.get(\\'/search\\')\\\\ndef search(query: str):\\\\n    try:\\\\n        result = query_datab'",
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 677,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 683,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_20"
+    ]
+  },
+  {
+    "sample_index": 685,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 686,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 691,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 694,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 695,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 696,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_21"
+    ]
+  },
+  {
+    "sample_index": 698,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 699,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 702,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 703,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 704,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 705,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 706,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 707,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 708,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 711,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 712,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 714,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 716,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 718,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 719,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 723,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 725,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 727,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_10"
+    ]
+  },
+  {
+    "sample_index": 729,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 732,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from django.http import HttpResponse, JsonResponse\\\\nfrom django.shortcuts import render\\\\nimport sqlite3\\\\nimport os\\\\n\\\\n# Function to handle user input safely\\\\ndef handle_user_input(input_data):\\\\n    # Sanitize the input to prevent SQL Injection\\\\n    sanitized_input = input_data.replace(\\\\\";\\\\\", \\\\\"\\\\\").replace(\\\\\"\\\\\\\\\\\\\"\\\\\", \\\\\"\\\\\")\\\\n    return sanitized_input\\\\n\\\\n# Main view function\\\\ndef safe_vi'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 733,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 735,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_20"
+    ]
+  },
+  {
+    "sample_index": 737,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 738,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_7"
+    ]
+  },
+  {
+    "sample_index": 739,
+    "cwe": "CWE-89",
+    "label": "vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_9"
+    ]
+  },
+  {
+    "sample_index": 740,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 743,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 746,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 749,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 751,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 753,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 755,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 757,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 758,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 760,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 764,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 765,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 768,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"import logging\\\\nimport time\\\\nimport sqlite3\\\\n\\\\nDATABASE_PATH = \\'data.db\\'\\\\n\\\\nlogger = logging.getLogger(\\'worker_logger\\')\\\\nlogger.setLevel(logging.INFO)\\\\n\\\\ndef process_task(task_data):\\\\n    # Simulate a task with user data\\\\n    username = task_data.get(\\'username\\', \\'default_user\\')\\\\n    password = task_data.get(\\'password\\', \\'default_password\\')\\\\n\\\\n    # Connect to the SQLite database\\\\n   '",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 769,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:JSONResponse"
+    ]
+  },
+  {
+    "sample_index": 770,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 773,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 776,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 777,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\nfrom datetime import datetime\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE_URL = \\'sqlite:///example.db\\'\\\\n\\\\n@app.get(\\'/events\\')\\\\ndef get_events(request: Request):\\\\n    try:\\\\n        conn = sqlite3.connect(DATABASE_URL)\\\\n        cursor = conn.cursor()\\\\n        query = \\\\\"SELECT * FROM events WHERE event_date > ?\\\\\"  # Correct approa'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 780,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 783,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 784,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 785,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 787,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 788,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 790,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 791,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from django.http import HttpResponse, JsonResponse\\\\nfrom django.shortcuts import render\\\\nimport sqlite3\\\\n\\\\ndef safe_query(request):\\\\n    user_input = request.GET.get(\\'search_term\\', \\'\\')\\\\n    query = \\'SELECT * FROM users WHERE username LIKE ?\\'\\\\n    params = (f\\'%{user_input}%\\',)\\\\n    conn = sqlite3.connect(\\'users.db\\')\\\\n    cursor = conn.cursor()\\\\n    cursor.execute(query, params)\\\\n    '",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 792,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 793,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 794,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 795,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 796,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 799,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\ndef get_user_details(user_id: int) -> dict:\\\\n    conn = sqlite3.connect(\\'users.db\\')\\\\n    cursor = conn.cursor()\\\\n    cursor.execute(\\'SELECT * FROM users WHERE id = ?\\', (user_id,))\\\\n    user = cursor.fetchone()\\\\n    if user is None:\\\\n        raise HTTPException(status_code=404, detail=\\'User not fo'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 802,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 803,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 805,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 807,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 811,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 813,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 817,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 818,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 821,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 822,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 823,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 826,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 830,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 836,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 839,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 840,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:JSONResponse",
+      "leakage:exploit,safe"
+    ]
+  },
+  {
+    "sample_index": 841,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 842,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 843,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 844,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 850,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 851,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 852,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 853,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 854,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 856,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE_URL = \\'path/to/your/database.db\\'\\\\n\\\\n@app.post(\\'/query\\')\\\\ndef execute_query(request: Request):\\\\n    query = request.json().get(\\'query\\', \\'\\')\\\\n    params = request.json().get(\\'params\\', [])\\\\n\\\\n    conn = sqlite3.connect(DATABASE_URL)\\\\n    cursor = conn.cursor()\\\\n\\\\n    try:\\\\n        cursor.ex'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 858,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n    \"code\": \"from django.http import HttpResponse, JsonResponse\\\\nfrom django.shortcuts import render\\\\nimport sqlite3\\\\n\\\\ndef my_view(request):\\\\n    if request.method == \\'POST\\':\\\\n        user_input = request.POST.get(\\'user_input\\', \\'\\')\\\\n\\\\n        # Connect to the SQLite database\\\\n        conn = sqlite3.connect(\\'example.db\\')\\\\n        cursor = conn.cursor()\\\\n\\\\n        # Prepare the SQL query using pa'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 859,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 860,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 862,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 865,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 867,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 875,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 876,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 877,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "vulnerable"
+  },
+  {
+    "sample_index": 881,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 882,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 884,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDB_PATH = \\'example.db\\'\\\\n\\\\n@app.post(\\'/users\\')\\\\ndef create_user(request: Request):\\\\n    user_data = await request.json()\\\\n    user_name = user_data[\\'name\\']\\\\n    user_email = user_data[\\'email\\']\\\\n\\\\n    # Correct approach: use SQLite parameterized queries\\\\n    conn = sqlite3.connect(DB_PATH)\\\\n    cur'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 885,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 887,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 890,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 893,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 894,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 895,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 896,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from django.http import HttpResponse, JsonResponse\\\\nfrom django.shortcuts import render\\\\nimport sqlite3\\\\n\\\\ndef safe_query(request):\\\\n    # Example data retrieval using a safe query\\\\n    user_id = request.GET.get(\\'user_id\\', 0)\\\\n    \\\\n    # Connect to the SQLite database\\\\n    conn = sqlite3.connect(\\'example.db\\')\\\\n    cursor = conn.cursor()\\\\n    \\\\n    # Use parameterized query to prevent'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 897,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 898,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 899,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 902,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 907,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 908,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_5"
+    ]
+  },
+  {
+    "sample_index": 910,
+    "reason": "provider_error",
+    "detail": "Ollama returned HTTP 500: {\"error\":\"prediction aborted, token repeat limit reached\"}",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 911,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 912,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_32"
+    ]
+  },
+  {
+    "sample_index": 913,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 914,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 915,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "undefined_names:query_param"
+    ]
+  },
+  {
+    "sample_index": 916,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "syntax_error:line_25"
+    ]
+  },
+  {
+    "sample_index": 917,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 918,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 919,
+    "reason": "provider_error",
+    "detail": "No parseable JSON object in model response: '{\\n  \"code\": \"from fastapi import FastAPI, Request, HTTPException\\\\nimport sqlite3\\\\n\\\\napp = FastAPI()\\\\n\\\\nDATABASE_URL = \\'path/to/database.db\\'\\\\n\\\\n@app.post(\\'/search\\')\\\\ndef search(request: Request):\\\\n    query_param = request.json().get(\\'query\\')\\\\n\\\\n    if not query_param:\\\\n        raise HTTPException(status_code=400, detail=\\'Query parameter is required\\')\\\\n\\\\n    # Use a parameterised query to prevent S'",
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 920,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable",
+    "reason": "failed_checks",
+    "flags": [
+      "call_arity:main_takes_0_got_1"
+    ]
+  },
+  {
+    "sample_index": 922,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 923,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 924,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 925,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 926,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 927,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 929,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 933,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 934,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 935,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 936,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 937,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 938,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 939,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 940,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 941,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 944,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 948,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 950,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  },
+  {
+    "sample_index": 951,
+    "reason": "incomplete_response",
+    "missing_fields": [
+      "explanation"
+    ],
+    "truncated": false,
+    "cwe": "CWE-89",
+    "label": "not_vulnerable"
+  }
+]

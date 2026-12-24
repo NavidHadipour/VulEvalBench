@@ -41,26 +41,6 @@ INGEST_DIR = PROJECT_ROOT / "ingested"
 # hand-editable file. See the module docstring for the format.
 KEYS_FILE = PROJECT_ROOT / "api-keys.txt"
 
-# Superseded credential files, still read so an existing installation keeps
-# working. Both spellings of "judgment"/"judgement" are accepted, because a
-# missing key is a confusing failure to debug.
-JUDGMENT_KEY_FILES = [
-    PROJECT_ROOT / "api-key-judgment.txt",
-    PROJECT_ROOT / "api-key-judgement.txt",
-]
-# Likewise for the casing of the LLM key file, which matters on case-sensitive
-# filesystems (a Linux machine running the container) but not on Windows.
-LLM_KEY_FILES = [
-    PROJECT_ROOT / "api-key-llm.txt",
-    PROJECT_ROOT / "api-key-LLM.txt",
-]
-# The TypeSafe endpoint, serving the Jev System One model. A file of its own
-# because the key's prefix is undocumented, so it cannot be told from an
-# OpenAI-style key by shape the way _parse_credential_file() separates them.
-TYPESAFE_KEY_FILES = [
-    PROJECT_ROOT / "api-key-typesafe.txt",
-]
-
 
 def ensure_dirs() -> None:
     """Create every top-level output directory if it does not already exist."""
@@ -70,49 +50,10 @@ def ensure_dirs() -> None:
 
 # --- Credentials ---
 
-# Matches a double-quoted value on its own. Non-greedy so two quoted values on
-# one line are captured separately rather than swallowed as one.
-_QUOTED_RE = re.compile(r'"([^"\n]+)"')
-
-
-def _parse_credential_file(path: Path) -> dict[str, str]:
-    """Extract the credentials from one key file."""
-    if not path.exists():
-        return {}
-
-    found: dict[str, str] = {}
-    text = path.read_text(encoding="utf-8")
-
-    for raw in _QUOTED_RE.findall(text):
-        value = raw.strip()
-        if not value:
-            continue
-        if value.startswith("http://") or value.startswith("https://"):
-            # rstrip("/") normalises the base URL so callers can always append
-            # "/v1/..." without risking a double slash.
-            found["base_url"] = value.rstrip("/")
-        elif value.startswith("sk-ant-"):
-            found["anthropic_key"] = value
-        elif value.startswith("sk-"):
-            found["api_key"] = value
-
-    # Fall back to an unquoted single-line file, which is how the very first
-    # version of this project stored its key. Cheap to support, and it means
-    # an older checkout keeps working.
-    if not found:
-        bare = text.strip()
-        if bare.startswith("sk-ant-"):
-            found["anthropic_key"] = bare
-        elif bare.startswith("sk-"):
-            found["api_key"] = bare
-
-    return found
-
-
-def _first_existing(paths: list[Path]) -> Path | None:
-    """Return the first path in `paths` that exists, or None."""
-    return next((p for p in paths if p.exists()), None)
-
+# api-keys.txt is the only credential store. Earlier versions also read three
+# per-service files (api-key-judgment.txt and friends); they were removed, so
+# a credential that is not in this file does not exist as far as the framework
+# is concerned.
 
 # --- The unified store ---
 
@@ -183,44 +124,9 @@ def _parse_keys_file(path: Path) -> dict[str, dict[str, str]]:
     return entries
 
 
-def _legacy_keys() -> dict[str, dict[str, str]]:
-    """The three superseded files, read with the old shape-based parser."""
-    entries: dict[str, dict[str, str]] = {}
-
-    judgment_path = _first_existing(JUDGMENT_KEY_FILES)
-    if judgment_path:
-        parsed = _parse_credential_file(judgment_path)
-        entry = {}
-        if "base_url" in parsed:
-            entry["url"] = parsed["base_url"]
-        if "api_key" in parsed:
-            entry["key"] = parsed["api_key"]
-        if entry:
-            entries["judgment"] = entry
-
-    llm_path = _first_existing(LLM_KEY_FILES)
-    if llm_path:
-        parsed = _parse_credential_file(llm_path)
-        if "anthropic_key" in parsed:
-            entries["anthropic"] = {"key": parsed["anthropic_key"]}
-
-    typesafe_path = _first_existing(TYPESAFE_KEY_FILES)
-    if typesafe_path:
-        text = typesafe_path.read_text(encoding="utf-8").strip()
-        quoted = _QUOTED_RE.findall(text)
-        key = (quoted[0] if quoted else text).strip()
-        if key:
-            entries["typesafe"] = {"key": key}
-
-    return entries
-
-
 def load_keys() -> dict[str, dict[str, str]]:
     """Every credential this installation has, as `{name: {field: value}}`."""
-    merged = _legacy_keys()
-    for name, fields in _parse_keys_file(KEYS_FILE).items():
-        merged.setdefault(name, {}).update(fields)
-    return merged
+    return _parse_keys_file(KEYS_FILE)
 
 
 def save_keys(entries: dict[str, dict[str, str]]) -> None:
@@ -306,37 +212,7 @@ def delete_key(name: str, field: str | None = None) -> list[str]:
         del entries[name]
 
     save_keys(entries)
-
-    remaining = _legacy_keys().get(name, {})
-    if remaining and (field is None or field in remaining):
-        return [(f"note: {name} is also set in a legacy api-key-*.txt file, "
-                 "which was left alone. Delete that file to remove the "
-                 "credential completely.")]
     return []
-
-
-def import_legacy_keys() -> list[str]:
-    """Fold the three superseded files into the unified store."""
-    legacy = _legacy_keys()
-    if not legacy:
-        return ["No legacy api-key-*.txt files found; nothing to import."]
-
-    entries = _parse_keys_file(KEYS_FILE)
-    moved = []
-    for name, fields in legacy.items():
-        for field, value in fields.items():
-            if entries.get(name, {}).get(field):
-                continue
-            entries.setdefault(name, {})[field] = value
-            moved.append(f"{name}.{field}")
-
-    if not moved:
-        return ["Every legacy credential is already in api-keys.txt."]
-
-    save_keys(entries)
-    return [(f"Imported {', '.join(moved)} into api-keys.txt. The old files "
-             "were left in place; delete them once you are satisfied the "
-             "import is correct.")]
 
 
 def mask_secret(value: str, field: str = "key") -> str:
@@ -361,18 +237,15 @@ def custom_endpoints() -> dict[str, dict[str, str]]:
 
 def keys_summary() -> list[dict]:
     """Every credential, masked, for the Models page."""
-    unified = _parse_keys_file(KEYS_FILE)
     rows = []
     for name, fields in sorted(load_keys().items()):
         for field in sorted(fields, key=lambda f: (f != "url", f)):
-            in_unified = field in unified.get(name, {})
             rows.append({
                 "name": name,
                 "field": field,
                 "masked": mask_secret(fields[field], field),
                 "reserved": name in RESERVED_ENTRIES,
                 "purpose": RESERVED_ENTRIES.get(name, ""),
-                "source": "api-keys.txt" if in_unified else "legacy file",
             })
     return rows
 
@@ -433,7 +306,7 @@ def _real(value: str | None) -> str | None:
 
 
 def load_anthropic_key() -> str | None:
-    """Return the Anthropic key from the LLM key file, or None if absent."""
+    """Return the Anthropic key, or None if absent."""
     return _real(load_keys().get("anthropic", {}).get("key"))
 
 

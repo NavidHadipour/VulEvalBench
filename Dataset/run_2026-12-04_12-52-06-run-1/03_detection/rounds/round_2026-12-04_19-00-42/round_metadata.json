@@ -1,0 +1,43 @@
+{
+  "round_id": "round_2026-12-04_19-00-42",
+  "archived_at": "2026-12-04T18:00:42.246103+00:00",
+  "label": "static_bandit, static_semgrep, static_codeql, llm_detector",
+  "tool_keys": [
+    "static_bandit",
+    "static_semgrep",
+    "static_codeql",
+    "llm_qwen38-27b",
+    "llm_soofi-s-isar-preview",
+    "llm_gpt-6-luna",
+    "llm_jev-latest"
+  ],
+  "detectors": [
+    "Bandit",
+    "Semgrep",
+    "CodeQL",
+    "LLM (Qwen3.8 27B)",
+    "LLM (Soofi S Isar Preview)",
+    "LLM (GPT-6 Luna)",
+    "LLM (Jev)"
+  ],
+  "detector_files": [
+    "detection_static_bandit.json",
+    "detection_static_semgrep.json",
+    "detection_static_codeql.json",
+    "detection_llm_qwen38-27b.json",
+    "detection_llm_soofi-s-isar-preview.json",
+    "detection_llm_gpt-6-luna.json",
+    "detection_llm_jev-latest.json"
+  ],
+  "sample_count": 549,
+  "judged": true,
+  "generator_model": "qwen2.5-coder:3b",
+  "llm_models": [
+    "qwen38-27b",
+    "soofi-s-isar-preview",
+    "gpt-6-luna",
+    "jev-latest"
+  ],
+  "failed": [],
+  "also_judged": []
+}

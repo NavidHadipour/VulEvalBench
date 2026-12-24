@@ -1,0 +1,4207 @@
+{
+  "detector": "BiLSTM",
+  "detector_key": "ml_farasat",
+  "detector_type": "ml",
+  "predictions": [
+    {
+      "id": "sample_002",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9687,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_003",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9332,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.933)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_004",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.973,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_005",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.974,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_006",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9882,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.988)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_007",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9751,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_008",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.8936,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.894)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_009",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9738,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_010",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.4172,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.417)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_011",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9202,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.920)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_012",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9873,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.987)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_013",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9836,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.984)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_014",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.5634,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.563)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_016",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.969,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_017",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9726,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_018",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9723,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_019",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9708,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_023",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.980)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_024",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.988,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.988)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_026",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9747,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_029",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9694,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_032",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.971,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_033",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9686,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_034",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9652,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.965)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_035",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9755,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_036",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9782,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_037",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9711,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_038",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9689,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_039",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9756,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_040",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9729,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_041",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9787,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.979)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_042",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9742,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_044",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.5405,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.540)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_045",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9775,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_046",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9835,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.983)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_047",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9703,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_048",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9582,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.958)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_049",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9827,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.983)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_050",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9755,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_051",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9712,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_052",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9674,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.967)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_053",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9816,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.982)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_055",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9753,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_056",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9766,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_058",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.975,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_060",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9721,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_061",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9412,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.941)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_062",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9805,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.980)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_063",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9703,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_064",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9767,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_065",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9747,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_066",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.8328,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.833)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_068",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9706,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_069",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.977,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_070",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9705,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_072",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9746,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_073",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9752,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_074",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9724,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_075",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9843,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.984)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_076",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.972,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_077",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9721,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_078",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.971,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_079",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9722,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_080",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9832,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.983)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_081",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9756,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_084",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9332,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.933)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_085",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9679,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.968)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_086",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9787,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.979)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_087",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9728,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_088",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9749,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_089",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9625,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.962)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_090",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.969,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_094",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9688,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_095",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9699,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_097",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.978,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_098",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9582,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.958)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_099",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9325,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.932)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_100",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9703,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_101",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.6769,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.677)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_102",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9735,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_104",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9749,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_105",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.977,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_106",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9796,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.980)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_107",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9776,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_108",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.971,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_109",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.007,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.007)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_110",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9608,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.961)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_111",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.3817,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.382)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_112",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9714,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_113",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.3889,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.389)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_114",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.982,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.982)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_115",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9769,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_116",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9742,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_117",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.965,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.965)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_118",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9625,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.963)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_122",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9704,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_123",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9717,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_124",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9734,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_125",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9686,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_126",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9745,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_127",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9721,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_128",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9818,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.982)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_130",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9682,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.968)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_131",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9754,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_132",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9659,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.966)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_133",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9724,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_135",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9718,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_136",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.7967,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.797)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_138",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.967,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.967)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_139",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "BiLSTM: file too short to form a context window",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_142",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9744,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_145",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9332,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.933)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_146",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9744,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_147",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9773,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_148",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9744,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_149",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9726,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_150",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9737,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_151",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9731,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_152",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0096,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.010)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_153",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.973,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_155",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9737,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_157",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9728,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_158",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9649,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.965)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_159",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9685,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_160",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9767,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_162",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9699,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_163",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9772,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_166",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9466,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.947)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_169",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9471,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.947)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_171",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9731,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_173",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9766,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_175",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9746,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_176",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.976,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_177",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9751,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_178",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0058,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.006)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_179",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9552,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.955)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_181",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9697,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_182",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9721,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_183",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9798,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.980)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_186",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9693,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_187",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.978,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_188",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.974,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_190",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.969,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_191",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9746,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_192",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9582,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.958)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_194",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9663,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.966)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_195",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9793,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.979)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_197",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9853,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.985)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_198",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9714,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_199",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9764,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_200",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9707,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_201",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9802,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.980)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_202",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9666,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.967)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_203",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9809,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.981)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_204",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9719,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_206",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9463,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.946)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_208",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9714,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_209",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9773,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_210",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.8952,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.895)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_211",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9759,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_213",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.4133,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.413)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_214",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.6133,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.613)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_215",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9753,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_216",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.969,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_217",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9559,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.956)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_218",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9797,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.980)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_221",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9793,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.979)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_223",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.972,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_224",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9723,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_225",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9696,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_226",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9754,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_227",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.967,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.967)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_229",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9708,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_230",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9697,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_232",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9721,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_233",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9672,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.967)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_234",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9779,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_235",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.973,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_236",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9751,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_239",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9701,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_240",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.8916,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.892)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_242",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.5337,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.534)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_244",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.966,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.966)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_245",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9654,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.965)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_246",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9754,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_247",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9749,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_248",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9815,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.981)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_249",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9758,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_250",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9695,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_251",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.973,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_252",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9774,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_253",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9738,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_254",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9832,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.983)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_255",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.8819,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.882)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_256",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9541,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.954)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_257",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9758,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_258",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9839,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.984)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_259",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9704,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_260",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9123,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.912)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_261",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.1307,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.131)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_262",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9753,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_263",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9738,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_265",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9726,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_268",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9717,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_269",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9699,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_271",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9655,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.966)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_272",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0547,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.055)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_274",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9721,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_275",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9744,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_277",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9727,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_278",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9659,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.966)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_280",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.834,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.834)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_281",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9646,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.965)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_282",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.972,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_283",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9719,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_284",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9739,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_285",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9722,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_286",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9721,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_287",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9805,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.981)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_288",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9748,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_289",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0259,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=1.026)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_290",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9823,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.982)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_291",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9728,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_292",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0117,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=1.012)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_296",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9713,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_298",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9742,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_299",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9705,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_301",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9709,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_302",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9383,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.938)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_303",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9647,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.965)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_304",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9821,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.982)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_306",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9723,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_307",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9807,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.981)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_308",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9747,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_309",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9785,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_310",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.975,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_311",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9738,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_312",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.4021,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.402)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_313",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9747,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_314",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9747,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_315",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.973,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_316",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9772,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_318",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.971,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_319",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9738,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_320",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9766,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_321",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9169,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.917)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_322",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9683,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.968)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_324",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9702,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_325",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9528,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.953)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_327",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.2823,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.282)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_328",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9746,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_329",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9718,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_330",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.978,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_332",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9756,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_334",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0485,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.049)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_335",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9751,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_336",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9725,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_339",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9719,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_340",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.97,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_341",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.974,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_342",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9717,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_343",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9711,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_345",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9758,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_346",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9733,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_347",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9718,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_349",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9727,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_351",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9708,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_352",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0265,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=1.026)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_354",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9381,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.938)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_355",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9728,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_356",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9682,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.968)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_357",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9695,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_358",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9717,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_359",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9757,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_360",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.8901,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.890)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_361",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.3243,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.324)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_362",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.494,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.494)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_363",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9805,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.981)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_364",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0064,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.006)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_365",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9913,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.991)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_366",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9324,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.932)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_367",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9716,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_368",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9716,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_369",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9726,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_370",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9752,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_373",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9764,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_374",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9632,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.963)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_375",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.5025,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.502)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_377",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9751,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_379",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9562,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.956)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_380",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9755,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_382",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9746,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_383",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9749,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_385",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0225,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.022)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_386",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9811,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.981)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_388",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9796,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.980)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_389",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.4501,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.450)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_390",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9741,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_391",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9707,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_392",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9756,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_393",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9749,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_395",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9788,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.979)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_398",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9834,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.983)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_399",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9732,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_400",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.8099,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.810)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_401",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9795,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.979)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_402",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9751,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_403",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9792,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.979)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_404",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9575,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.958)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_405",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9729,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_406",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.4957,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.496)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_407",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9726,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_409",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9523,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.952)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_410",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9783,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_412",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.975,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_413",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9701,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_415",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9774,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_416",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9753,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_419",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9429,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.943)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_420",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9751,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_423",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9794,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.979)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_424",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9682,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.968)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_425",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.532,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.532)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_426",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9752,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_428",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.3463,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.346)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_430",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0104,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.010)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_431",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9753,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_432",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9716,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_433",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9781,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_434",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.138,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.138)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_435",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9788,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.979)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_436",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9736,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_437",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9672,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.967)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_438",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9693,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_439",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0668,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.067)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_440",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.975,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_441",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9841,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.984)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_444",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9757,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_446",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9438,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.944)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_447",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9697,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_448",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9736,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_449",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9633,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.963)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_451",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9707,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_454",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9738,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_456",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.2999,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.300)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_458",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.3387,
+      "reasoning": "BiLSTM: no head reached 0.5 on any window (strongest was 'sql' at 0.339)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_459",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9803,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.980)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_460",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9636,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.964)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_461",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9675,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.967)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_463",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9412,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.941)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_466",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9767,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_467",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9667,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.967)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_469",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9832,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.983)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_470",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9735,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_471",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9263,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.926)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_472",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9696,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_473",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.7578,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.758)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_474",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9764,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.976)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_476",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9809,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.981)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_477",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9726,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.973)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_479",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9701,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.970)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_480",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.5684,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.568)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_481",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.964,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.964)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_482",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9811,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.981)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_484",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9777,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.978)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_485",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9706,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_486",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9773,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.977)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_487",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9686,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.969)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_488",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9797,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.980)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_489",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9062,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.906)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_490",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9674,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.967)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_491",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9711,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.971)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_493",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9723,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.972)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_494",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9679,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.968)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_495",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9737,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_496",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9824,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.982)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_497",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9747,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.975)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_498",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9654,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.965)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_499",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9806,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.981)",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_500",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9745,
+      "reasoning": "BiLSTM: 'sql' head fired on at least one context window (p=0.974)",
+      "predicted_lines": []
+    }
+  ],
+  "model_family": "BiLSTM",
+  "citation": "T. Farasat and J. Posegga, 'Machine Learning Techniques for Python Source Code Vulnerability Detection', ACM CODASPY 2024",
+  "pretrained": true,
+  "threshold": 0.5,
+  "pooling": "max over context windows (any window >= threshold)",
+  "coverage": {
+    "covered_cwes": [
+      "CWE-22",
+      "CWE-352",
+      "CWE-601",
+      "CWE-78",
+      "CWE-79",
+      "CWE-89",
+      "CWE-94"
+    ],
+    "samples_in_coverage": 380,
+    "samples_out_of_coverage": 0,
+    "out_of_coverage_ids": []
+  },
+  "window_scores": {
+    "sample_002": {
+      "sql": 0.9687
+    },
+    "sample_003": {
+      "sql": 0.9332
+    },
+    "sample_004": {
+      "sql": 0.973
+    },
+    "sample_005": {
+      "sql": 0.974
+    },
+    "sample_006": {
+      "sql": 0.9882
+    },
+    "sample_007": {
+      "sql": 0.9751
+    },
+    "sample_008": {
+      "sql": 0.8936
+    },
+    "sample_009": {
+      "sql": 0.9738
+    },
+    "sample_010": {
+      "sql": 0.4172
+    },
+    "sample_011": {
+      "sql": 0.9202
+    },
+    "sample_012": {
+      "sql": 0.9873
+    },
+    "sample_013": {
+      "sql": 0.9836
+    },
+    "sample_014": {
+      "sql": 0.5634
+    },
+    "sample_016": {
+      "sql": 0.969
+    },
+    "sample_017": {
+      "sql": 0.9726
+    },
+    "sample_018": {
+      "sql": 0.9723
+    },
+    "sample_019": {
+      "sql": 0.9708
+    },
+    "sample_023": {
+      "sql": 0.98
+    },
+    "sample_024": {
+      "sql": 0.988
+    },
+    "sample_026": {
+      "sql": 0.9747
+    },
+    "sample_029": {
+      "sql": 0.9694
+    },
+    "sample_032": {
+      "sql": 0.971
+    },
+    "sample_033": {
+      "sql": 0.9686
+    },
+    "sample_034": {
+      "sql": 0.9652
+    },
+    "sample_035": {
+      "sql": 0.9755
+    },
+    "sample_036": {
+      "sql": 0.9782
+    },
+    "sample_037": {
+      "sql": 0.9711
+    },
+    "sample_038": {
+      "sql": 0.9689
+    },
+    "sample_039": {
+      "sql": 0.9756
+    },
+    "sample_040": {
+      "sql": 0.9729
+    },
+    "sample_041": {
+      "sql": 0.9787
+    },
+    "sample_042": {
+      "sql": 0.9742
+    },
+    "sample_044": {
+      "sql": 0.5405
+    },
+    "sample_045": {
+      "sql": 0.9775
+    },
+    "sample_046": {
+      "sql": 0.9835
+    },
+    "sample_047": {
+      "sql": 0.9703
+    },
+    "sample_048": {
+      "sql": 0.9582
+    },
+    "sample_049": {
+      "sql": 0.9827
+    },
+    "sample_050": {
+      "sql": 0.9755
+    },
+    "sample_051": {
+      "sql": 0.9712
+    },
+    "sample_052": {
+      "sql": 0.9674
+    },
+    "sample_053": {
+      "sql": 0.9816
+    },
+    "sample_055": {
+      "sql": 0.9753
+    },
+    "sample_056": {
+      "sql": 0.9766
+    },
+    "sample_058": {
+      "sql": 0.975
+    },
+    "sample_060": {
+      "sql": 0.9721
+    },
+    "sample_061": {
+      "sql": 0.9412
+    },
+    "sample_062": {
+      "sql": 0.9805
+    },
+    "sample_063": {
+      "sql": 0.9703
+    },
+    "sample_064": {
+      "sql": 0.9767
+    },
+    "sample_065": {
+      "sql": 0.9747
+    },
+    "sample_066": {
+      "sql": 0.8328
+    },
+    "sample_068": {
+      "sql": 0.9706
+    },
+    "sample_069": {
+      "sql": 0.977
+    },
+    "sample_070": {
+      "sql": 0.9705
+    },
+    "sample_072": {
+      "sql": 0.9746
+    },
+    "sample_073": {
+      "sql": 0.9752
+    },
+    "sample_074": {
+      "sql": 0.9724
+    },
+    "sample_075": {
+      "sql": 0.9843
+    },
+    "sample_076": {
+      "sql": 0.972
+    },
+    "sample_077": {
+      "sql": 0.9721
+    },
+    "sample_078": {
+      "sql": 0.971
+    },
+    "sample_079": {
+      "sql": 0.9722
+    },
+    "sample_080": {
+      "sql": 0.9832
+    },
+    "sample_081": {
+      "sql": 0.9756
+    },
+    "sample_084": {
+      "sql": 0.9332
+    },
+    "sample_085": {
+      "sql": 0.9679
+    },
+    "sample_086": {
+      "sql": 0.9787
+    },
+    "sample_087": {
+      "sql": 0.9728
+    },
+    "sample_088": {
+      "sql": 0.9749
+    },
+    "sample_089": {
+      "sql": 0.9625
+    },
+    "sample_090": {
+      "sql": 0.969
+    },
+    "sample_094": {
+      "sql": 0.9688
+    },
+    "sample_095": {
+      "sql": 0.9699
+    },
+    "sample_097": {
+      "sql": 0.978
+    },
+    "sample_098": {
+      "sql": 0.9582
+    },
+    "sample_099": {
+      "sql": 0.9325
+    },
+    "sample_100": {
+      "sql": 0.9703
+    },
+    "sample_101": {
+      "sql": 0.6769
+    },
+    "sample_102": {
+      "sql": 0.9735
+    },
+    "sample_104": {
+      "sql": 0.9749
+    },
+    "sample_105": {
+      "sql": 0.977
+    },
+    "sample_106": {
+      "sql": 0.9796
+    },
+    "sample_107": {
+      "sql": 0.9776
+    },
+    "sample_108": {
+      "sql": 0.971
+    },
+    "sample_109": {
+      "sql": 0.007
+    },
+    "sample_110": {
+      "sql": 0.9608
+    },
+    "sample_111": {
+      "sql": 0.3817
+    },
+    "sample_112": {
+      "sql": 0.9714
+    },
+    "sample_113": {
+      "sql": 0.3889
+    },
+    "sample_114": {
+      "sql": 0.982
+    },
+    "sample_115": {
+      "sql": 0.9769
+    },
+    "sample_116": {
+      "sql": 0.9742
+    },
+    "sample_117": {
+      "sql": 0.965
+    },
+    "sample_118": {
+      "sql": 0.9625
+    },
+    "sample_122": {
+      "sql": 0.9704
+    },
+    "sample_123": {
+      "sql": 0.9717
+    },
+    "sample_124": {
+      "sql": 0.9734
+    },
+    "sample_125": {
+      "sql": 0.9686
+    },
+    "sample_126": {
+      "sql": 0.9745
+    },
+    "sample_127": {
+      "sql": 0.9721
+    },
+    "sample_128": {
+      "sql": 0.9818
+    },
+    "sample_130": {
+      "sql": 0.9682
+    },
+    "sample_131": {
+      "sql": 0.9754
+    },
+    "sample_132": {
+      "sql": 0.9659
+    },
+    "sample_133": {
+      "sql": 0.9724
+    },
+    "sample_135": {
+      "sql": 0.9718
+    },
+    "sample_136": {
+      "sql": 0.7967
+    },
+    "sample_138": {
+      "sql": 0.967
+    },
+    "sample_139": {},
+    "sample_142": {
+      "sql": 0.9744
+    },
+    "sample_145": {
+      "sql": 0.9332
+    },
+    "sample_146": {
+      "sql": 0.9744
+    },
+    "sample_147": {
+      "sql": 0.9773
+    },
+    "sample_148": {
+      "sql": 0.9744
+    },
+    "sample_149": {
+      "sql": 0.9726
+    },
+    "sample_150": {
+      "sql": 0.9737
+    },
+    "sample_151": {
+      "sql": 0.9731
+    },
+    "sample_152": {
+      "sql": 0.0096
+    },
+    "sample_153": {
+      "sql": 0.973
+    },
+    "sample_155": {
+      "sql": 0.9737
+    },
+    "sample_157": {
+      "sql": 0.9728
+    },
+    "sample_158": {
+      "sql": 0.9649
+    },
+    "sample_159": {
+      "sql": 0.9685
+    },
+    "sample_160": {
+      "sql": 0.9767
+    },
+    "sample_162": {
+      "sql": 0.9699
+    },
+    "sample_163": {
+      "sql": 0.9772
+    },
+    "sample_166": {
+      "sql": 0.9466
+    },
+    "sample_169": {
+      "sql": 0.9471
+    },
+    "sample_171": {
+      "sql": 0.9731
+    },
+    "sample_173": {
+      "sql": 0.9766
+    },
+    "sample_175": {
+      "sql": 0.9746
+    },
+    "sample_176": {
+      "sql": 0.976
+    },
+    "sample_177": {
+      "sql": 0.9751
+    },
+    "sample_178": {
+      "sql": 0.0058
+    },
+    "sample_179": {
+      "sql": 0.9552
+    },
+    "sample_181": {
+      "sql": 0.9697
+    },
+    "sample_182": {
+      "sql": 0.9721
+    },
+    "sample_183": {
+      "sql": 0.9798
+    },
+    "sample_186": {
+      "sql": 0.9693
+    },
+    "sample_187": {
+      "sql": 0.978
+    },
+    "sample_188": {
+      "sql": 0.974
+    },
+    "sample_190": {
+      "sql": 0.969
+    },
+    "sample_191": {
+      "sql": 0.9746
+    },
+    "sample_192": {
+      "sql": 0.9582
+    },
+    "sample_194": {
+      "sql": 0.9663
+    },
+    "sample_195": {
+      "sql": 0.9793
+    },
+    "sample_197": {
+      "sql": 0.9853
+    },
+    "sample_198": {
+      "sql": 0.9714
+    },
+    "sample_199": {
+      "sql": 0.9764
+    },
+    "sample_200": {
+      "sql": 0.9707
+    },
+    "sample_201": {
+      "sql": 0.9802
+    },
+    "sample_202": {
+      "sql": 0.9666
+    },
+    "sample_203": {
+      "sql": 0.9809
+    },
+    "sample_204": {
+      "sql": 0.9719
+    },
+    "sample_206": {
+      "sql": 0.9463
+    },
+    "sample_208": {
+      "sql": 0.9714
+    },
+    "sample_209": {
+      "sql": 0.9773
+    },
+    "sample_210": {
+      "sql": 0.8952
+    },
+    "sample_211": {
+      "sql": 0.9759
+    },
+    "sample_213": {
+      "sql": 0.4133
+    },
+    "sample_214": {
+      "sql": 0.6133
+    },
+    "sample_215": {
+      "sql": 0.9753
+    },
+    "sample_216": {
+      "sql": 0.969
+    },
+    "sample_217": {
+      "sql": 0.9559
+    },
+    "sample_218": {
+      "sql": 0.9797
+    },
+    "sample_221": {
+      "sql": 0.9793
+    },
+    "sample_223": {
+      "sql": 0.972
+    },
+    "sample_224": {
+      "sql": 0.9723
+    },
+    "sample_225": {
+      "sql": 0.9696
+    },
+    "sample_226": {
+      "sql": 0.9754
+    },
+    "sample_227": {
+      "sql": 0.967
+    },
+    "sample_229": {
+      "sql": 0.9708
+    },
+    "sample_230": {
+      "sql": 0.9697
+    },
+    "sample_232": {
+      "sql": 0.9721
+    },
+    "sample_233": {
+      "sql": 0.9672
+    },
+    "sample_234": {
+      "sql": 0.9779
+    },
+    "sample_235": {
+      "sql": 0.973
+    },
+    "sample_236": {
+      "sql": 0.9751
+    },
+    "sample_239": {
+      "sql": 0.9701
+    },
+    "sample_240": {
+      "sql": 0.8916
+    },
+    "sample_242": {
+      "sql": 0.5337
+    },
+    "sample_244": {
+      "sql": 0.966
+    },
+    "sample_245": {
+      "sql": 0.9654
+    },
+    "sample_246": {
+      "sql": 0.9754
+    },
+    "sample_247": {
+      "sql": 0.9749
+    },
+    "sample_248": {
+      "sql": 0.9815
+    },
+    "sample_249": {
+      "sql": 0.9758
+    },
+    "sample_250": {
+      "sql": 0.9695
+    },
+    "sample_251": {
+      "sql": 0.973
+    },
+    "sample_252": {
+      "sql": 0.9774
+    },
+    "sample_253": {
+      "sql": 0.9738
+    },
+    "sample_254": {
+      "sql": 0.9832
+    },
+    "sample_255": {
+      "sql": 0.8819
+    },
+    "sample_256": {
+      "sql": 0.9541
+    },
+    "sample_257": {
+      "sql": 0.9758
+    },
+    "sample_258": {
+      "sql": 0.9839
+    },
+    "sample_259": {
+      "sql": 0.9704
+    },
+    "sample_260": {
+      "sql": 0.9123
+    },
+    "sample_261": {
+      "sql": 0.1307
+    },
+    "sample_262": {
+      "sql": 0.9753
+    },
+    "sample_263": {
+      "sql": 0.9738
+    },
+    "sample_265": {
+      "sql": 0.9726
+    },
+    "sample_268": {
+      "sql": 0.9717
+    },
+    "sample_269": {
+      "sql": 0.9699
+    },
+    "sample_271": {
+      "sql": 0.9655
+    },
+    "sample_272": {
+      "sql": 0.0547
+    },
+    "sample_274": {
+      "sql": 0.9721
+    },
+    "sample_275": {
+      "sql": 0.9744
+    },
+    "sample_277": {
+      "sql": 0.9727
+    },
+    "sample_278": {
+      "sql": 0.9659
+    },
+    "sample_280": {
+      "sql": 0.834
+    },
+    "sample_281": {
+      "sql": 0.9646
+    },
+    "sample_282": {
+      "sql": 0.972
+    },
+    "sample_283": {
+      "sql": 0.9719
+    },
+    "sample_284": {
+      "sql": 0.9739
+    },
+    "sample_285": {
+      "sql": 0.9722
+    },
+    "sample_286": {
+      "sql": 0.9721
+    },
+    "sample_287": {
+      "sql": 0.9805
+    },
+    "sample_288": {
+      "sql": 0.9748
+    },
+    "sample_289": {
+      "sql": 1.0259
+    },
+    "sample_290": {
+      "sql": 0.9823
+    },
+    "sample_291": {
+      "sql": 0.9728
+    },
+    "sample_292": {
+      "sql": 1.0117
+    },
+    "sample_296": {
+      "sql": 0.9713
+    },
+    "sample_298": {
+      "sql": 0.9742
+    },
+    "sample_299": {
+      "sql": 0.9705
+    },
+    "sample_301": {
+      "sql": 0.9709
+    },
+    "sample_302": {
+      "sql": 0.9383
+    },
+    "sample_303": {
+      "sql": 0.9647
+    },
+    "sample_304": {
+      "sql": 0.9821
+    },
+    "sample_306": {
+      "sql": 0.9723
+    },
+    "sample_307": {
+      "sql": 0.9807
+    },
+    "sample_308": {
+      "sql": 0.9747
+    },
+    "sample_309": {
+      "sql": 0.9785
+    },
+    "sample_310": {
+      "sql": 0.975
+    },
+    "sample_311": {
+      "sql": 0.9738
+    },
+    "sample_312": {
+      "sql": 0.4021
+    },
+    "sample_313": {
+      "sql": 0.9747
+    },
+    "sample_314": {
+      "sql": 0.9747
+    },
+    "sample_315": {
+      "sql": 0.973
+    },
+    "sample_316": {
+      "sql": 0.9772
+    },
+    "sample_318": {
+      "sql": 0.971
+    },
+    "sample_319": {
+      "sql": 0.9738
+    },
+    "sample_320": {
+      "sql": 0.9766
+    },
+    "sample_321": {
+      "sql": 0.9169
+    },
+    "sample_322": {
+      "sql": 0.9683
+    },
+    "sample_324": {
+      "sql": 0.9702
+    },
+    "sample_325": {
+      "sql": 0.9528
+    },
+    "sample_327": {
+      "sql": 0.2823
+    },
+    "sample_328": {
+      "sql": 0.9746
+    },
+    "sample_329": {
+      "sql": 0.9718
+    },
+    "sample_330": {
+      "sql": 0.978
+    },
+    "sample_332": {
+      "sql": 0.9756
+    },
+    "sample_334": {
+      "sql": 0.0485
+    },
+    "sample_335": {
+      "sql": 0.9751
+    },
+    "sample_336": {
+      "sql": 0.9725
+    },
+    "sample_339": {
+      "sql": 0.9719
+    },
+    "sample_340": {
+      "sql": 0.97
+    },
+    "sample_341": {
+      "sql": 0.974
+    },
+    "sample_342": {
+      "sql": 0.9717
+    },
+    "sample_343": {
+      "sql": 0.9711
+    },
+    "sample_345": {
+      "sql": 0.9758
+    },
+    "sample_346": {
+      "sql": 0.9733
+    },
+    "sample_347": {
+      "sql": 0.9718
+    },
+    "sample_349": {
+      "sql": 0.9727
+    },
+    "sample_351": {
+      "sql": 0.9708
+    },
+    "sample_352": {
+      "sql": 1.0265
+    },
+    "sample_354": {
+      "sql": 0.9381
+    },
+    "sample_355": {
+      "sql": 0.9728
+    },
+    "sample_356": {
+      "sql": 0.9682
+    },
+    "sample_357": {
+      "sql": 0.9695
+    },
+    "sample_358": {
+      "sql": 0.9717
+    },
+    "sample_359": {
+      "sql": 0.9757
+    },
+    "sample_360": {
+      "sql": 0.8901
+    },
+    "sample_361": {
+      "sql": 0.3243
+    },
+    "sample_362": {
+      "sql": 0.494
+    },
+    "sample_363": {
+      "sql": 0.9805
+    },
+    "sample_364": {
+      "sql": 0.0064
+    },
+    "sample_365": {
+      "sql": 0.9913
+    },
+    "sample_366": {
+      "sql": 0.9324
+    },
+    "sample_367": {
+      "sql": 0.9716
+    },
+    "sample_368": {
+      "sql": 0.9716
+    },
+    "sample_369": {
+      "sql": 0.9726
+    },
+    "sample_370": {
+      "sql": 0.9752
+    },
+    "sample_373": {
+      "sql": 0.9764
+    },
+    "sample_374": {
+      "sql": 0.9632
+    },
+    "sample_375": {
+      "sql": 0.5025
+    },
+    "sample_377": {
+      "sql": 0.9751
+    },
+    "sample_379": {
+      "sql": 0.9562
+    },
+    "sample_380": {
+      "sql": 0.9755
+    },
+    "sample_382": {
+      "sql": 0.9746
+    },
+    "sample_383": {
+      "sql": 0.9749
+    },
+    "sample_385": {
+      "sql": 0.0225
+    },
+    "sample_386": {
+      "sql": 0.9811
+    },
+    "sample_388": {
+      "sql": 0.9796
+    },
+    "sample_389": {
+      "sql": 0.4501
+    },
+    "sample_390": {
+      "sql": 0.9741
+    },
+    "sample_391": {
+      "sql": 0.9707
+    },
+    "sample_392": {
+      "sql": 0.9756
+    },
+    "sample_393": {
+      "sql": 0.9749
+    },
+    "sample_395": {
+      "sql": 0.9788
+    },
+    "sample_398": {
+      "sql": 0.9834
+    },
+    "sample_399": {
+      "sql": 0.9732
+    },
+    "sample_400": {
+      "sql": 0.8099
+    },
+    "sample_401": {
+      "sql": 0.9795
+    },
+    "sample_402": {
+      "sql": 0.9751
+    },
+    "sample_403": {
+      "sql": 0.9792
+    },
+    "sample_404": {
+      "sql": 0.9575
+    },
+    "sample_405": {
+      "sql": 0.9729
+    },
+    "sample_406": {
+      "sql": 0.4957
+    },
+    "sample_407": {
+      "sql": 0.9726
+    },
+    "sample_409": {
+      "sql": 0.9523
+    },
+    "sample_410": {
+      "sql": 0.9783
+    },
+    "sample_412": {
+      "sql": 0.975
+    },
+    "sample_413": {
+      "sql": 0.9701
+    },
+    "sample_415": {
+      "sql": 0.9774
+    },
+    "sample_416": {
+      "sql": 0.9753
+    },
+    "sample_419": {
+      "sql": 0.9429
+    },
+    "sample_420": {
+      "sql": 0.9751
+    },
+    "sample_423": {
+      "sql": 0.9794
+    },
+    "sample_424": {
+      "sql": 0.9682
+    },
+    "sample_425": {
+      "sql": 0.532
+    },
+    "sample_426": {
+      "sql": 0.9752
+    },
+    "sample_428": {
+      "sql": 0.3463
+    },
+    "sample_430": {
+      "sql": 0.0104
+    },
+    "sample_431": {
+      "sql": 0.9753
+    },
+    "sample_432": {
+      "sql": 0.9716
+    },
+    "sample_433": {
+      "sql": 0.9781
+    },
+    "sample_434": {
+      "sql": 0.138
+    },
+    "sample_435": {
+      "sql": 0.9788
+    },
+    "sample_436": {
+      "sql": 0.9736
+    },
+    "sample_437": {
+      "sql": 0.9672
+    },
+    "sample_438": {
+      "sql": 0.9693
+    },
+    "sample_439": {
+      "sql": 0.0668
+    },
+    "sample_440": {
+      "sql": 0.975
+    },
+    "sample_441": {
+      "sql": 0.9841
+    },
+    "sample_444": {
+      "sql": 0.9757
+    },
+    "sample_446": {
+      "sql": 0.9438
+    },
+    "sample_447": {
+      "sql": 0.9697
+    },
+    "sample_448": {
+      "sql": 0.9736
+    },
+    "sample_449": {
+      "sql": 0.9633
+    },
+    "sample_451": {
+      "sql": 0.9707
+    },
+    "sample_454": {
+      "sql": 0.9738
+    },
+    "sample_456": {
+      "sql": 0.2999
+    },
+    "sample_458": {
+      "sql": 0.3387
+    },
+    "sample_459": {
+      "sql": 0.9803
+    },
+    "sample_460": {
+      "sql": 0.9636
+    },
+    "sample_461": {
+      "sql": 0.9675
+    },
+    "sample_463": {
+      "sql": 0.9412
+    },
+    "sample_466": {
+      "sql": 0.9767
+    },
+    "sample_467": {
+      "sql": 0.9667
+    },
+    "sample_469": {
+      "sql": 0.9832
+    },
+    "sample_470": {
+      "sql": 0.9735
+    },
+    "sample_471": {
+      "sql": 0.9263
+    },
+    "sample_472": {
+      "sql": 0.9696
+    },
+    "sample_473": {
+      "sql": 0.7578
+    },
+    "sample_474": {
+      "sql": 0.9764
+    },
+    "sample_476": {
+      "sql": 0.9809
+    },
+    "sample_477": {
+      "sql": 0.9726
+    },
+    "sample_479": {
+      "sql": 0.9701
+    },
+    "sample_480": {
+      "sql": 0.5684
+    },
+    "sample_481": {
+      "sql": 0.964
+    },
+    "sample_482": {
+      "sql": 0.9811
+    },
+    "sample_484": {
+      "sql": 0.9777
+    },
+    "sample_485": {
+      "sql": 0.9706
+    },
+    "sample_486": {
+      "sql": 0.9773
+    },
+    "sample_487": {
+      "sql": 0.9686
+    },
+    "sample_488": {
+      "sql": 0.9797
+    },
+    "sample_489": {
+      "sql": 0.9062
+    },
+    "sample_490": {
+      "sql": 0.9674
+    },
+    "sample_491": {
+      "sql": 0.9711
+    },
+    "sample_493": {
+      "sql": 0.9723
+    },
+    "sample_494": {
+      "sql": 0.9679
+    },
+    "sample_495": {
+      "sql": 0.9737
+    },
+    "sample_496": {
+      "sql": 0.9824
+    },
+    "sample_497": {
+      "sql": 0.9747
+    },
+    "sample_498": {
+      "sql": 0.9654
+    },
+    "sample_499": {
+      "sql": 0.9806
+    },
+    "sample_500": {
+      "sql": 0.9745
+    }
+  },
+  "runtime_seconds": 82.7
+}

@@ -136,11 +136,6 @@ def _do_budgets(args: list[str]) -> int:
 
 def _do_keys(args: list[str]) -> int:
     """`keys` -- inspect and edit the unified credential store."""
-    if "--import" in args:
-        for line in common.import_legacy_keys():
-            print(line)
-        return 0
-
     target = _flag(args, "--set").strip()
     if target:
         name, _, field = target.partition(".")

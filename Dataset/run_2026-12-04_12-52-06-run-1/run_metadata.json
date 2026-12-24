@@ -1,0 +1,72 @@
+{
+  "run_id": "run_2026-12-04_12-52-06",
+  "created_at": "2026-12-04T11:52:06.337896+00:00",
+  "source": "generated",
+  "label": "",
+  "version": 1,
+  "tag": "",
+  "status": "evaluated",
+  "config": {
+    "n_samples": 1000,
+    "seed": null,
+    "generator_model": "qwen2.5-coder:3b",
+    "cwe_selection": "random",
+    "cwe_categories": [
+      "CWE-377",
+      "CWE-732",
+      "CWE-327",
+      "CWE-78",
+      "CWE-798",
+      "CWE-295",
+      "CWE-502"
+    ]
+  },
+  "updated_at": "2026-12-23T19:32:00.475199+00:00",
+  "stopped_early": false,
+  "requested_samples": 1000,
+  "generator_model": "qwen2.5-coder:3b",
+  "generated_samples": 1000,
+  "rejected_samples": 1013,
+  "generation_attempts": 2013,
+  "topup_requests": 1013,
+  "attempt_budget": 2500,
+  "met_target": true,
+  "repaired_samples": 40,
+  "cwes_present": [
+    "CWE-295",
+    "CWE-327",
+    "CWE-377",
+    "CWE-502",
+    "CWE-732",
+    "CWE-78",
+    "CWE-798"
+  ],
+  "tokens": {
+    "input": 2333490,
+    "output": 435831
+  },
+  "judges": [
+    "gemma4-31b-it",
+    "claude-haiku-4-5"
+  ],
+  "judged_samples": 1000,
+  "verified_samples": 537,
+  "dropped_samples": 451,
+  "detection_stale_after_judging": false,
+  "detectors_run": [
+    "static_bandit",
+    "static_semgrep",
+    "static_codeql",
+    "llm_qwen38-27b",
+    "llm_soofi-s-isar-preview",
+    "llm_gpt-6-luna",
+    "llm_jev-latest"
+  ],
+  "detectors_failed": [],
+  "detection_sample_count": 549,
+  "detectors_that_also_judged": [],
+  "cwe_policy": "relabel",
+  "relabelled_samples": 25,
+  "cwe_mismatch_dropped": 0,
+  "cwe_unsettled_dropped": 12
+}

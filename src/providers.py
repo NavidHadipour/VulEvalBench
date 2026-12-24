@@ -517,8 +517,8 @@ def _chat_anthropic(model: str, system: str, user: str, schema: dict,
     key = load_anthropic_key()
     if not key:
         raise ProviderError(
-            "No Anthropic key found. Add it to api-key-llm.txt as:\n"
-            'anthropic api key:\n"sk-ant-..."'
+            "No Anthropic key found. Add it to api-keys.txt as:\n"
+            'anthropic.key = "sk-ant-..."'
         )
 
     try:
@@ -599,7 +599,7 @@ def systemone_available(model: str) -> tuple[bool, str]:
         return True, ""
 
     if load_typesafe_key() is None:
-        return False, "no TypeSafe key in api-key-typesafe.txt"
+        return False, "no TypeSafe key in api-keys.txt"
     return True, ""
 
 
@@ -609,8 +609,8 @@ def _decide_jev(model: str, state: str, questions: dict,
     key = load_typesafe_key()
     if not key:
         raise ProviderError(
-            "No TypeSafe key found. Add it to api-key-typesafe.txt as:\n"
-            '"<your key>"\n'
+            "No TypeSafe key found. Add it to api-keys.txt as:\n"
+            'typesafe.key = "<your key>"\n'
             "Jev is in early access; a key comes from the waitlist at "
             "typesafe.ai."
         )

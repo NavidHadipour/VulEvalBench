@@ -1,0 +1,800 @@
+------------------------------------------------------------------------------
+BENCHMARK RUN: run_2026-12-04_12-52-06-run-1
+------------------------------------------------------------------------------
+Source           : generated
+Samples          : 537 labelled (370 vulnerable / 167 safe)
+Judging          : 1000 generated, 451 dropped, 537 admitted
+CWE categories   : 9  (CWE-22, CWE-295, CWE-327, CWE-377, CWE-502, CWE-732, CWE-78, CWE-798, CWE-918)
+Generator        : Qwen2.5-Coder 3B
+Judges           : Gemma 4 31B-it, Claude Haiku 4.5
+
+------------------------------------------------------------------------------
+DETECTOR: LLM (GPT-6 Luna)   [LLM toolset]
+------------------------------------------------------------------------------
+  Confusion matrix            Predicted
+                        vulnerable      safe
+    Actual vulnerable        246       124
+    Actual safe                6       161
+
+    Accuracy               0.758
+    Precision              0.976
+    Recall                 0.665
+    F1-score               0.791
+    MCC                    +0.583
+    Youden's J             +0.629
+    CWE identification     0.959  (236/246 correctly categorised)
+
+  Per-CWE detection
+    CWE        name                                      detected   named
+    CWE-22     Path Traversal                           15/18      12/18
+    CWE-295    Improper Certificate Validation          21/56      16/56
+    CWE-327    Use of a Broken or Risky Cryptographic   44/51      43/51
+    CWE-377    Insecure Temporary File                  13/40      12/40
+    CWE-502    Deserialization of Untrusted Data        34/65      34/65
+    CWE-732    Incorrect Permission Assignment for Cri  21/22      21/22
+    CWE-78     OS Command Injection                     43/60      43/60
+    CWE-798    Use of Hard-coded Credentials            52/55      52/55
+    CWE-918    Server-Side Request Forgery              3/3       3/3
+
+------------------------------------------------------------------------------
+DETECTOR: LLM (Jev)   [LLM toolset]
+------------------------------------------------------------------------------
+  Confusion matrix            Predicted
+                        vulnerable      safe
+    Actual vulnerable        269       101
+    Actual safe                9       158
+
+    Accuracy               0.795
+    Precision              0.968
+    Recall                 0.727
+    F1-score               0.830
+    MCC                    +0.624
+    Youden's J             +0.673
+    CWE identification     0.963  (259/269 correctly categorised)
+
+  Per-CWE detection
+    CWE        name                                      detected   named
+    CWE-22     Path Traversal                           18/18      18/18
+    CWE-295    Improper Certificate Validation          48/56      48/56
+    CWE-327    Use of a Broken or Risky Cryptographic   18/51      15/51
+    CWE-377    Insecure Temporary File                  32/40      30/40
+    CWE-502    Deserialization of Untrusted Data        65/65      65/65
+    CWE-732    Incorrect Permission Assignment for Cri  11/22      7/22
+    CWE-78     OS Command Injection                     56/60      56/60
+    CWE-798    Use of Hard-coded Credentials            18/55      18/55
+    CWE-918    Server-Side Request Forgery              3/3       2/3
+
+------------------------------------------------------------------------------
+DETECTOR: LLM (Qwen3.8 27B)   [LLM toolset]
+------------------------------------------------------------------------------
+  Confusion matrix            Predicted
+                        vulnerable      safe
+    Actual vulnerable        295        75
+    Actual safe                5       162
+
+    Accuracy               0.851
+    Precision              0.983
+    Recall                 0.797
+    F1-score               0.881
+    MCC                    +0.715
+    Youden's J             +0.767
+    CWE identification     0.990  (292/295 correctly categorised)
+
+  Per-CWE detection
+    CWE        name                                      detected   named
+    CWE-22     Path Traversal                           13/18      11/18
+    CWE-295    Improper Certificate Validation          52/56      52/56
+    CWE-327    Use of a Broken or Risky Cryptographic   47/51      47/51
+    CWE-377    Insecure Temporary File                  11/40      11/40
+    CWE-502    Deserialization of Untrusted Data        62/65      62/65
+    CWE-732    Incorrect Permission Assignment for Cri  17/22      16/22
+    CWE-78     OS Command Injection                     40/60      40/60
+    CWE-798    Use of Hard-coded Credentials            51/55      51/55
+    CWE-918    Server-Side Request Forgery              2/3       2/3
+
+------------------------------------------------------------------------------
+DETECTOR: LLM (Soofi S Isar Preview)   [LLM toolset]
+------------------------------------------------------------------------------
+  Confusion matrix            Predicted
+                        vulnerable      safe
+    Actual vulnerable        231       139
+    Actual safe                8       159
+
+    Accuracy               0.726
+    Precision              0.967
+    Recall                 0.624
+    F1-score               0.759
+    MCC                    +0.537
+    Youden's J             +0.576
+    CWE identification     0.935  (216/231 correctly categorised)
+
+  Per-CWE detection
+    CWE        name                                      detected   named
+    CWE-22     Path Traversal                           17/18      16/18
+    CWE-295    Improper Certificate Validation          40/56      40/56
+    CWE-327    Use of a Broken or Risky Cryptographic   20/51      18/51
+    CWE-377    Insecure Temporary File                  14/40      12/40
+    CWE-502    Deserialization of Untrusted Data        54/65      47/65
+    CWE-732    Incorrect Permission Assignment for Cri  13/22      11/22
+    CWE-78     OS Command Injection                     32/60      31/60
+    CWE-798    Use of Hard-coded Credentials            39/55      39/55
+    CWE-918    Server-Side Request Forgery              2/3       2/3
+
+------------------------------------------------------------------------------
+DETECTOR: Bandit   [Static toolset]
+------------------------------------------------------------------------------
+  Confusion matrix            Predicted
+                        vulnerable      safe
+    Actual vulnerable        295        75
+    Actual safe               45       122
+
+    Accuracy               0.777
+    Precision              0.868
+    Recall                 0.797
+    F1-score               0.831
+    MCC                    +0.507
+    Youden's J             +0.528
+    CWE identification     0.793  (234/295 correctly categorised)
+
+    CWE scope policy       hierarchy (shown above) vs strict
+      strict exact-match   TP=257 FP=45 TN=122 FN=113  F1=0.765  MCC=+0.397
+
+  Per-CWE detection
+    CWE        name                                      detected   named
+    CWE-22     Path Traversal                           8/18      0/18
+    CWE-295    Improper Certificate Validation          42/56      42/56
+    CWE-327    Use of a Broken or Risky Cryptographic   49/51      49/51
+    CWE-377    Insecure Temporary File                  12/40      5/40
+    CWE-502    Deserialization of Untrusted Data        65/65      65/65
+    CWE-732    Incorrect Permission Assignment for Cri  15/22      13/22
+    CWE-78     OS Command Injection                     60/60      60/60
+    CWE-798    Use of Hard-coded Credentials            44/55      0/55
+    CWE-918    Server-Side Request Forgery              0/3       0/3
+
+------------------------------------------------------------------------------
+DETECTOR: CodeQL   [Static toolset]
+------------------------------------------------------------------------------
+  Confusion matrix            Predicted
+                        vulnerable      safe
+    Actual vulnerable        100       270
+    Actual safe                8       159
+
+    Accuracy               0.482
+    Precision              0.926
+    Recall                 0.270
+    F1-score               0.418
+    MCC                    +0.257
+    Youden's J             +0.222
+    CWE identification     0.870  (87/100 correctly categorised)
+
+    CWE scope policy       hierarchy (shown above) vs strict
+      strict exact-match   TP=100 FP=8 TN=159 FN=270  F1=0.418  MCC=+0.257
+      (identical -- the hierarchy rule changed nothing for this tool on this run)
+
+  Per-CWE detection
+    CWE        name                                      detected   named
+    CWE-22     Path Traversal                           10/18      9/18
+    CWE-295    Improper Certificate Validation          18/56      17/56
+    CWE-327    Use of a Broken or Risky Cryptographic   10/51      10/51
+    CWE-377    Insecure Temporary File                  2/40      1/40
+    CWE-502    Deserialization of Untrusted Data        34/65      31/65
+    CWE-732    Incorrect Permission Assignment for Cri  15/22      15/22
+    CWE-78     OS Command Injection                     11/60      4/60
+    CWE-798    Use of Hard-coded Credentials            0/55      0/55
+    CWE-918    Server-Side Request Forgery              0/3       0/3
+
+------------------------------------------------------------------------------
+DETECTOR: Semgrep   [Static toolset]
+------------------------------------------------------------------------------
+  Confusion matrix            Predicted
+                        vulnerable      safe
+    Actual vulnerable        177       193
+    Actual safe                1       166
+
+    Accuracy               0.639
+    Precision              0.994
+    Recall                 0.478
+    F1-score               0.646
+    MCC                    +0.465
+    Youden's J             +0.472
+    CWE identification     0.893  (158/177 correctly categorised)
+
+    CWE scope policy       hierarchy (shown above) vs strict
+      strict exact-match   TP=159 FP=1 TN=166 FN=211  F1=0.600  MCC=+0.429
+
+  Per-CWE detection
+    CWE        name                                      detected   named
+    CWE-22     Path Traversal                           5/18      4/18
+    CWE-295    Improper Certificate Validation          29/56      29/56
+    CWE-327    Use of a Broken or Risky Cryptographic   50/51      50/51
+    CWE-377    Insecure Temporary File                  1/40      0/40
+    CWE-502    Deserialization of Untrusted Data        29/65      29/65
+    CWE-732    Incorrect Permission Assignment for Cri  17/22      0/22
+    CWE-78     OS Command Injection                     46/60      46/60
+    CWE-798    Use of Hard-coded Credentials            0/55      0/55
+    CWE-918    Server-Side Request Forgery              0/3       0/3
+
+------------------------------------------------------------------------------
+RESULTS -- all detectors, this round
+------------------------------------------------------------------------------
+  detector                        toolset   TP  FP  FN  TN     Acc   Prec    Rec     F1     MCC    CWE
+  LLM (Qwen3.8 27B)               LLM      295   5  75 162   0.851  0.983  0.797  0.881  +0.715  0.990
+  Bandit                          Static   295  45  75 122   0.777  0.868  0.797  0.831  +0.507  0.793
+  LLM (Jev)                       LLM      269   9 101 158   0.795  0.968  0.727  0.830  +0.624  0.963
+  LLM (GPT-6 Luna)                LLM      246   6 124 161   0.758  0.976  0.665  0.791  +0.583  0.959
+  LLM (Soofi S Isar Preview)      LLM      231   8 139 159   0.726  0.967  0.624  0.759  +0.537  0.935
+  Semgrep                         Static   177   1 193 166   0.639  0.994  0.478  0.646  +0.465  0.893
+  CodeQL                          Static   100   8 270 159   0.482  0.926  0.270  0.418  +0.257  0.870
+
+  Acc=accuracy  Prec=precision  Rec=recall
+  MCC=Matthews correlation (-1..+1, 0=chance)  CWE=correct category among true positives
+  Rows are ordered by F1 for readability only -- that is a sort order, not a score.
+
+  Pairwise agreement (Cohen's kappa; 1.0 identical, 0.0 chance)
+    LLM (GPT-6 Luna)               vs LLM (Jev)                      kappa=+0.286  raw=0.64
+    LLM (GPT-6 Luna)               vs LLM (Qwen3.8 27B)              kappa=+0.571  raw=0.78
+    LLM (GPT-6 Luna)               vs LLM (Soofi S Isar Preview)     kappa=+0.359  raw=0.68
+    LLM (GPT-6 Luna)               vs Bandit                         kappa=+0.370  raw=0.68
+    LLM (GPT-6 Luna)               vs CodeQL                         kappa=+0.173  raw=0.60
+    LLM (GPT-6 Luna)               vs Semgrep                        kappa=+0.285  raw=0.65
+    LLM (Jev)                      vs LLM (Qwen3.8 27B)              kappa=+0.409  raw=0.71
+    LLM (Jev)                      vs LLM (Soofi S Isar Preview)     kappa=+0.455  raw=0.73
+    LLM (Jev)                      vs Bandit                         kappa=+0.323  raw=0.66
+    LLM (Jev)                      vs CodeQL                         kappa=+0.256  raw=0.62
+    LLM (Jev)                      vs Semgrep                        kappa=+0.293  raw=0.64
+    LLM (Qwen3.8 27B)              vs LLM (Soofi S Isar Preview)     kappa=+0.474  raw=0.73
+    LLM (Qwen3.8 27B)              vs Bandit                         kappa=+0.485  raw=0.75
+    LLM (Qwen3.8 27B)              vs CodeQL                         kappa=+0.206  raw=0.58
+    LLM (Qwen3.8 27B)              vs Semgrep                        kappa=+0.391  raw=0.68
+    LLM (Soofi S Isar Preview)     vs Bandit                         kappa=+0.287  raw=0.63
+    LLM (Soofi S Isar Preview)     vs CodeQL                         kappa=+0.143  raw=0.60
+    LLM (Soofi S Isar Preview)     vs Semgrep                        kappa=+0.238  raw=0.63
+    Bandit                         vs CodeQL                         kappa=+0.171  raw=0.52
+    Bandit                         vs Semgrep                        kappa=+0.405  raw=0.68
+    CodeQL                         vs Semgrep                        kappa=+0.291  raw=0.72
+
+------------------------------------------------------------------------------
+PER-SAMPLE DETAIL
+------------------------------------------------------------------------------
+sample      CWE       diff    truth  LLM (GPT-6   LLM (Jev)    LLM (Qwen3.  LLM (Soofi   Bandit       CodeQL       Semgrep      
+sample_001  CWE-798   Medium  VULN   VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      
+sample_002  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_004  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_007  CWE-22    Easy    VULN   VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_009  CWE-295   Medium  VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_010  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_011  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_012  CWE-798   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_014  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_015  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_016  CWE-798   Medium  VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_019  CWE-732   Hard    VULN   VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_020  CWE-295   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_021  CWE-295   Hard    VULN   safe XX      safe XX      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_036  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_040  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_042  CWE-798   Easy    VULN   safe XX      safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_043  CWE-502   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_044  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_045  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_046  CWE-377   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_051  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_054  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_056  CWE-295   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_057  CWE-295   Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_058  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_060  CWE-327   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_061  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_062  -         Medium  safe   safe ok      VULN XX      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_063  CWE-78    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_064  CWE-295   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_067  CWE-295   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_070  CWE-327   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_071  CWE-295   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_072  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_074  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_075  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_076  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_078  -         Hard    safe   safe ok      VULN XX      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_079  CWE-377   Easy    VULN   safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_080  CWE-78    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_081  CWE-327   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_082  CWE-22    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_083  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_084  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_087  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_088  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_091  CWE-377   Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_092  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_094  CWE-22    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_097  CWE-327   Medium  VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_100  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_102  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_105  CWE-295   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_107  CWE-295   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_108  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_110  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_111  CWE-732   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_112  -         Hard    safe   VULN XX      safe ok      safe ok      VULN XX      safe ok      safe ok      safe ok      
+sample_113  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_116  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_117  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_119  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_121  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_122  CWE-918   Medium  VULN   VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_123  CWE-327   Medium  VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_124  CWE-295   Hard    VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_125  CWE-732   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_126  CWE-295   Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_127  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_128  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_130  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_132  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_133  CWE-798   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_136  CWE-78    Hard    VULN   VULN ok      VULN ok      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_137  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_139  CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_140  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_141  CWE-377   Easy    VULN   safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_143  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_144  CWE-502   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_146  CWE-78    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_147  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_148  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_151  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_157  CWE-327   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_158  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_162  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_163  CWE-78    Hard    VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_167  CWE-295   Easy    VULN   safe XX      safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_169  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_170  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_172  CWE-295   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_176  CWE-377   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_180  CWE-295   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_181  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_182  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_183  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_185  CWE-78    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_188  CWE-327   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_190  CWE-78    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_191  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_196  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_198  CWE-798   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_202  CWE-732   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_205  CWE-327   Medium  VULN   safe XX      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_206  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_207  CWE-327   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_210  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      
+sample_212  CWE-798   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_214  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_216  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_217  -         Medium  safe   safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      safe ok      
+sample_225  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_228  CWE-502   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_231  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_232  CWE-295   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_233  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_234  CWE-327   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_235  CWE-732   Hard    VULN   VULN ok      safe XX      safe XX      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_238  CWE-295   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_241  CWE-22    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_243  CWE-295   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_246  CWE-327   Medium  VULN   VULN ok      safe XX      safe XX      safe XX      VULN ok      safe XX      VULN ok      
+sample_253  CWE-78    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_258  CWE-295   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_261  CWE-732   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      VULN ok      
+sample_262  CWE-78    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_263  CWE-327   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_264  CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_266  CWE-732   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_271  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_272  CWE-78    Hard    VULN   safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      VULN ok      
+sample_273  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_276  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_277  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_279  -         Easy    safe   safe ok      safe ok      VULN XX      safe ok      safe ok      safe ok      safe ok      
+sample_281  CWE-798   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_282  CWE-327   Medium  VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_284  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_285  CWE-377   Hard    VULN   safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_287  CWE-295   Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_288  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_292  CWE-377   Medium  VULN   VULN ok      VULN ok      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_293  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_294  CWE-327   Easy    VULN   safe XX      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_295  CWE-78    Medium  VULN   VULN ok      VULN ok      safe XX      safe XX      VULN ok      VULN ok      VULN ok      
+sample_296  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_297  CWE-377   Medium  VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_299  CWE-732   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_304  CWE-502   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_305  CWE-377   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_307  CWE-798   Hard    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_310  CWE-295   Medium  VULN   safe XX      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_313  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_314  CWE-78    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_315  CWE-78    Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_316  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_317  CWE-78    Medium  VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      safe XX      VULN ok      
+sample_320  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      
+sample_321  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_322  CWE-502   Hard    VULN   safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      VULN ok      
+sample_323  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_325  CWE-377   Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_326  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_327  CWE-377   Easy    VULN   safe XX      safe XX      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_328  CWE-732   Medium  VULN   VULN ok      safe XX      safe XX      safe XX      VULN ok      VULN ok      VULN ok      
+sample_333  CWE-732   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_334  CWE-502   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_335  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_336  CWE-78    Medium  VULN   VULN ok      VULN ok      safe XX      safe XX      VULN ok      safe XX      VULN ok      
+sample_337  CWE-78    Easy    VULN   VULN ok      VULN ok      safe XX      safe XX      VULN ok      VULN ok      VULN ok      
+sample_338  CWE-502   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_339  CWE-295   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_340  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_341  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      VULN ok      
+sample_342  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_343  CWE-502   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_344  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_347  -         Medium  safe   safe ok      safe ok      VULN XX      VULN XX      safe ok      safe ok      safe ok      
+sample_348  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_353  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_356  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_357  CWE-798   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_359  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_360  CWE-78    Medium  VULN   VULN ok      VULN ok      safe XX      safe XX      VULN ok      safe XX      VULN ok      
+sample_361  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_365  CWE-732   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_367  CWE-22    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_369  CWE-327   Medium  VULN   safe XX      safe XX      safe XX      VULN ok      VULN ok      safe XX      VULN ok      
+sample_374  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_376  CWE-327   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_377  CWE-295   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_381  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_383  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_388  CWE-295   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_389  CWE-377   Medium  VULN   VULN ok      safe XX      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_391  CWE-918   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_392  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_393  CWE-502   Hard    VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_394  CWE-377   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_395  CWE-502   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_397  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_398  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_400  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_401  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_403  -         Medium  safe   safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      safe ok      
+sample_404  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_406  CWE-327   Medium  VULN   VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_407  CWE-732   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_408  CWE-78    Easy    VULN   safe XX      safe XX      safe XX      VULN ok      VULN ok      safe XX      safe XX      
+sample_410  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_411  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_412  CWE-798   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_413  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_415  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_416  CWE-798   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_418  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_420  CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_421  CWE-295   Medium  VULN   safe XX      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_422  CWE-327   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_424  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_426  -         Hard    safe   safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      safe ok      
+sample_427  CWE-732   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      safe XX      VULN ok      VULN ok      
+sample_429  CWE-377   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_432  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_433  CWE-295   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_434  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_438  -         Easy    safe   VULN XX      VULN XX      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_439  CWE-377   Medium  VULN   safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_445  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_447  CWE-502   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_448  -         Easy    safe   safe ok      VULN XX      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_449  CWE-327   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_450  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_453  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_454  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_455  -         Hard    safe   safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      safe ok      
+sample_456  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_458  CWE-295   Hard    VULN   safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_460  -         Medium  safe   VULN XX      safe ok      VULN XX      safe ok      safe ok      safe ok      safe ok      
+sample_461  CWE-327   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_463  CWE-78    Hard    VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_470  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_472  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_474  CWE-22    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_478  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_479  CWE-732   Medium  VULN   safe XX      safe XX      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_480  -         Hard    safe   safe ok      safe ok      VULN XX      safe ok      safe ok      safe ok      safe ok      
+sample_485  CWE-377   Medium  VULN   VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_488  CWE-327   Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_489  CWE-798   Easy    VULN   safe XX      safe XX      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_491  CWE-377   Hard    VULN   safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_493  CWE-377   Easy    VULN   safe XX      safe XX      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_494  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_499  -         Hard    safe   VULN XX      safe ok      safe ok      VULN XX      safe ok      safe ok      safe ok      
+sample_500  CWE-798   Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_501  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_504  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_506  -         Medium  safe   safe ok      VULN XX      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_507  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_508  CWE-295   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_512  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_514  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_515  CWE-377   Medium  VULN   safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_516  CWE-78    Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_519  CWE-798   Hard    VULN   safe XX      safe XX      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_520  CWE-798   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_521  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_522  CWE-78    Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_523  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_524  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_527  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_530  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_531  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_532  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_533  CWE-295   Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_534  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_537  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_538  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_539  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_540  CWE-22    Medium  VULN   safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      
+sample_542  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_544  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_545  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_546  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_547  CWE-22    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      
+sample_549  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_550  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_551  CWE-295   Medium  VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_553  CWE-327   Medium  VULN   safe XX      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_557  CWE-295   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_558  CWE-22    Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      
+sample_559  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_560  CWE-295   Medium  VULN   safe XX      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_561  CWE-377   Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_563  CWE-798   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_564  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_566  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_568  CWE-732   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_570  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_574  CWE-798   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_575  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_576  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_577  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_578  CWE-377   Easy    VULN   safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      
+sample_581  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_582  CWE-22    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_583  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_587  CWE-502   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_592  -         Medium  safe   safe ok      VULN XX      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_593  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      
+sample_595  CWE-502   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_596  -         Hard    safe   safe ok      safe ok      VULN XX      safe ok      VULN XX      safe ok      safe ok      
+sample_597  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_598  CWE-22    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_600  CWE-327   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_603  CWE-377   Hard    VULN   safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_604  CWE-327   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_606  CWE-327   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_607  CWE-377   Medium  VULN   safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_609  CWE-295   Medium  VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      safe XX      VULN ok      
+sample_610  CWE-798   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_611  CWE-78    Hard    VULN   safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      VULN ok      
+sample_617  -         Medium  safe   VULN XX      VULN XX      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_618  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_619  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      
+sample_623  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_624  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_625  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_626  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_627  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_628  CWE-377   Medium  VULN   safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_629  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_630  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_631  CWE-798   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_632  CWE-377   Easy    VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      VULN ok      safe XX      
+sample_633  CWE-502   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_634  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_635  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_636  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_641  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      
+sample_643  CWE-377   Easy    VULN   safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_644  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_651  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_652  CWE-78    Hard    VULN   VULN ok      VULN ok      safe XX      safe XX      VULN ok      VULN ok      VULN ok      
+sample_654  CWE-732   Medium  VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_656  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_658  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_660  CWE-295   Hard    VULN   VULN ok      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_662  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_664  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_665  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_666  CWE-78    Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_667  CWE-78    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_668  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      
+sample_674  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_675  CWE-327   Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_676  CWE-78    Hard    VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_678  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_679  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_680  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      VULN XX      VULN XX      
+sample_681  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_685  CWE-798   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_686  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_689  CWE-798   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_691  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_692  CWE-78    Easy    VULN   safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      VULN ok      
+sample_693  CWE-502   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_695  CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_697  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_698  CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_699  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_701  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_703  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_704  CWE-798   Hard    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_705  CWE-918   Easy    VULN   VULN ok      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_706  CWE-327   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_707  CWE-732   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_712  CWE-377   Hard    VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_715  CWE-502   Hard    VULN   safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      
+sample_716  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_717  CWE-377   Easy    VULN   safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_720  CWE-295   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_721  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_722  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_725  CWE-732   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_726  CWE-327   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_727  CWE-22    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      
+sample_728  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_729  CWE-327   Hard    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_734  CWE-22    Easy    VULN   safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_735  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_736  CWE-22    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_737  CWE-327   Medium  VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_739  CWE-377   Easy    VULN   safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_740  CWE-78    Easy    VULN   VULN ok      VULN ok      safe XX      safe XX      VULN ok      safe XX      VULN ok      
+sample_742  CWE-377   Medium  VULN   safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_744  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_745  CWE-502   Hard    VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_746  CWE-78    Hard    VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      safe XX      VULN ok      
+sample_747  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_749  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_751  CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_753  CWE-327   Easy    VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_756  CWE-295   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_758  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_761  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_762  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_765  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_769  CWE-78    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_770  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_772  CWE-327   Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_776  CWE-798   Hard    VULN   VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_778  CWE-78    Hard    VULN   VULN ok      safe XX      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_779  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_782  CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_785  -         Hard    safe   safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      safe ok      
+sample_786  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_790  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_793  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_796  CWE-295   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_797  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_799  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_800  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_801  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_803  CWE-295   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_804  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_806  CWE-327   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_808  CWE-78    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_809  CWE-798   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_810  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_811  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_812  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_813  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_814  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_815  CWE-78    Medium  VULN   safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      VULN ok      
+sample_817  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_820  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_821  CWE-502   Easy    VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_823  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_826  CWE-377   Medium  VULN   safe XX      VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      
+sample_827  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_829  CWE-502   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_831  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_832  CWE-377   Medium  VULN   VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_834  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_835  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_836  CWE-798   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_838  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_839  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_840  CWE-377   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_841  CWE-327   Medium  VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_842  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_843  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_844  CWE-377   Easy    VULN   safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_845  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_846  CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_853  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_857  CWE-327   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_858  CWE-78    Easy    VULN   safe XX      VULN ok      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_862  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_864  CWE-295   Hard    VULN   safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_865  CWE-78    Easy    VULN   safe XX      safe XX      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_866  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_869  CWE-798   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_871  CWE-798   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_872  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_873  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_877  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_884  CWE-798   Medium  VULN   VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_888  CWE-377   Medium  VULN   safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_889  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_890  CWE-295   Easy    VULN   VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      VULN ok      
+sample_892  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_893  CWE-327   Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_895  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_898  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      
+sample_899  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_900  CWE-22    Hard    VULN   VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_901  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_902  CWE-732   Easy    VULN   VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_905  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      
+sample_906  CWE-78    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_907  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_909  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_910  CWE-732   Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      VULN ok      
+sample_911  CWE-78    Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_912  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_914  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_917  CWE-78    Easy    VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_918  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_919  CWE-22    Medium  VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_920  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_924  CWE-377   Medium  VULN   safe XX      safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      
+sample_932  CWE-327   Easy    VULN   VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_933  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_937  CWE-502   Medium  VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_938  CWE-327   Medium  VULN   VULN ok      safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_941  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_942  CWE-502   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_945  CWE-22    Easy    VULN   VULN ok      VULN ok      safe XX      VULN ok      safe XX      safe XX      safe XX      
+sample_946  CWE-295   Medium  VULN   safe XX      safe XX      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_947  CWE-732   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_948  CWE-295   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+sample_949  CWE-295   Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_950  CWE-78    Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_951  CWE-78    Medium  VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      VULN ok      
+sample_953  CWE-377   Medium  VULN   safe XX      safe XX      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_955  CWE-377   Hard    VULN   VULN ok      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_956  CWE-78    Medium  VULN   safe XX      VULN ok      safe XX      safe XX      VULN ok      safe XX      safe XX      
+sample_957  CWE-377   Medium  VULN   safe XX      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_958  CWE-327   Hard    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_959  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_960  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_961  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_962  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_964  -         Hard    safe   VULN XX      VULN XX      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_966  CWE-295   Hard    VULN   VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      
+sample_970  -         Easy    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_972  CWE-502   Medium  VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      
+sample_973  CWE-798   Medium  VULN   VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      
+sample_976  CWE-22    Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      VULN ok      
+sample_978  CWE-327   Hard    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_979  CWE-377   Hard    VULN   safe XX      VULN ok      safe XX      safe XX      safe XX      safe XX      safe XX      
+sample_980  CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      safe XX      
+sample_981  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      safe ok      
+sample_982  CWE-78    Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      VULN ok      
+sample_983  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_986  CWE-327   Easy    VULN   VULN ok      safe XX      VULN ok      safe XX      VULN ok      safe XX      VULN ok      
+sample_987  -         Medium  safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_989  CWE-78    Hard    VULN   VULN ok      VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      
+sample_990  CWE-502   Easy    VULN   safe XX      VULN ok      VULN ok      VULN ok      VULN ok      safe XX      safe XX      
+sample_993  CWE-732   Easy    VULN   VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      VULN ok      
+sample_997  -         Hard    safe   safe ok      safe ok      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_999  -         Easy    safe   safe ok      VULN XX      safe ok      safe ok      VULN XX      safe ok      safe ok      
+sample_1000 CWE-798   Easy    VULN   VULN ok      safe XX      VULN ok      VULN ok      safe XX      safe XX      safe XX      
+
+------------------------------------------------------------------------------
+Scored 7 detector(s) over 537 labelled samples.
+------------------------------------------------------------------------------

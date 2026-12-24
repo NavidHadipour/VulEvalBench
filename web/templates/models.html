@@ -248,7 +248,7 @@
   <table class="table">
     <thead>
       <tr>
-        <th>Name</th><th>Field</th><th>Value</th><th>Stored in</th><th></th>
+        <th>Name</th><th>Field</th><th>Value</th><th></th>
       </tr>
     </thead>
     <tbody>
@@ -261,13 +261,6 @@
         </td>
         <td><code>{{ row.field }}</code></td>
         <td><code>{{ row.masked }}</code></td>
-        <td>
-          {% if row.source == 'legacy file' %}
-            <span class="pill pill-warn">{{ row.source }}</span>
-          {% else %}
-            <small>{{ row.source }}</small>
-          {% endif %}
-        </td>
         <td>
           <form method="post" class="inline-form">
             <input type="hidden" name="action" value="delete_key">
@@ -282,19 +275,6 @@
   </table>
   {% else %}
   <p class="hint">No credentials configured yet.</p>
-  {% endif %}
-
-  {% if has_legacy_keys %}
-  <p class="hint">
-    Some credentials are still read from the superseded
-    <code>api-key-*.txt</code> files. They work as they are. Importing copies
-    them into <code>{{ keys_file }}</code> and leaves the originals in place,
-    so nothing is lost if the import is wrong.
-  </p>
-  <form method="post" class="inline-form">
-    <input type="hidden" name="action" value="import_keys">
-    <button type="submit" class="button">Import legacy key files</button>
-  </form>
   {% endif %}
 </div>
 

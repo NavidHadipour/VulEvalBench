@@ -1,0 +1,3698 @@
+{
+  "detector": "LLM (Qwen3.8 27B)",
+  "detector_key": "llm_qwen38-27b",
+  "detector_type": "llm",
+  "predictions": [
+    {
+      "id": "sample_002",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, preventing SQL injection. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_003",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is bound as a parameter to a parameterized SQLite query, so it is not concatenated into SQL. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_004",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user_id as a bound parameter. The entry point uses a hardcoded user_id, and there is no reachable untrusted input leading to a security issue.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_005",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "All database queries use parameterized placeholders, and no untrusted input is used in file paths, commands, XML parsing, deserialization, cryptographic operations, or HTML rendering. The exposed /users endpoint may return sensitive data, but that does not match any of the provided CWE categories.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_006",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program builds SQLite queries using f-strings with values taken directly from untrusted HTTP input (JSON body and path parameters) and passes them to cursor.execute. This allows SQL injection in the POST /users, GET /users/{user_id}, PUT /users/{user_id}, and DELETE /users/{user_id} endpoints. The first and clearest instance is the INSERT query constructed from the user-supplied name field.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "    query = f\"INSERT INTO users (name) VALUES ('{name}')\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_007",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program executes the SQL query supplied directly by the user as a command-line argument. This is the intended functionality of a simple SQLite query tool, not an injection flaw where untrusted data is embedded into a fixed SQL statement. No other listed vulnerability is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_008",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is bound as a parameter to a parameterized SQLite query, so SQL injection is not present. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_009",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The SQLite query uses a parameterized statement with a placeholder and passes the untrusted username as a bound parameter, preventing SQL injection. No other listed vulnerability is reachable from the request input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_010",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled value is passed as a bound parameter to sqlite3.Cursor.execute using a parameterized query, so SQL injection is not present. No other listed vulnerability is reachable from the untrusted input in this code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_011",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program accepts an arbitrary SQL query from the command-line argument --query and passes it directly to cursor.execute() without sanitization or parameterization. An attacker who controls this input can inject arbitrary SQL statements, leading to SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_012",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The user-supplied value is bound as a parameter to the SQLite query using a placeholder, so SQL injection is not possible. No other untrusted input reaches a dangerous operation.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_013",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "The SQL execution sink `cursor.execute(query)` is not reachable from untrusted input in this Flask app. The route `/query` does not define a URL variable named `query`, and the code never reads `request.args` or `request.values`. Therefore the view function cannot be called successfully with an attacker-controlled `query` value; Flask will fail before entering the function body. No other reachable vulnerability is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_014",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is passed as a bound parameter to a parameterized SQLite query, so SQL injection is not present. The database path is fixed, no command execution, file upload, deserialization, cryptographic use, or external request is performed. The JSON response is not rendered as HTML, so the use of safe=False does not create a reachable XSS issue in this code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_016",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The user-supplied 'query' parameter is passed directly to cursor.execute(), allowing an attacker to inject arbitrary SQL commands.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_017",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly concatenates it into an SQL query string before executing it with cursor.execute(query). This allows an attacker to inject arbitrary SQL, such as ' OR '1'='1, to bypass authentication or manipulate the query. The vulnerability is reachable from untrusted input and is a classic SQL injection flaw.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = 'SELECT * FROM users WHERE username = ' + data",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_018",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled value from request.GET is passed as a bound parameter to sqlite3 cursor.execute using a parameterized query, so SQL injection is not present. No other listed vulnerability categories are evident from the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_019",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The endpoint uses a parameterized SQLite query with a placeholder, so untrusted input is not concatenated into SQL. No other listed vulnerability categories are present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_023",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "The function builds a SQL query using an f-string, which would be SQL injection if called with untrusted input. However, in this FastAPI program the function is not registered as a route or otherwise invoked from any untrusted input path, so the flaw is not reachable from external input in the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_024",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "The program executes a SQL query built directly from the task_data parameter, which would be a SQL injection risk if task_data came from untrusted input. However, in this standalone program, process_task is only called with hard-coded string literals in the __main__ block. There is no input(), sys.argv, network input, file input, or other untrusted source that reaches cursor.execute(query). Therefore, the SQL injection sink is not reachable from untrusted input in the code as provided.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_026",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied user_id is passed to SQLite using a parameterized query with a placeholder, so SQL injection is not possible. No other untrusted input reaches dangerous operations such as file paths, commands, XML parsing, deserialization, or cryptographic functions.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_029",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes the untrusted command-line argument as a bound parameter, preventing SQL injection. No other reachable vulnerability is evident in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_032",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The SQL statement itself is taken directly from the command-line argument `query` and passed to `cursor.execute(query, params)`. Although the parameters are bound safely, the query template is fully attacker-controlled, allowing arbitrary SQL execution (e.g., destructive or data-exfiltrating statements). This is a SQL injection / arbitrary SQL execution vulnerability reachable from untrusted input.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    cursor.execute(query, params)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_033",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, preventing SQL injection. No other untrusted-input-driven dangerous operations are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_034",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.8,
+      "reasoning": "The query argument is passed directly to sqlite3 cursor.execute as the SQL statement. If an attacker can influence query, they can inject arbitrary SQL. The data['id'] value is safely bound as a parameter, but the query string itself is not.",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "    cursor.execute(query, (data['id'],))",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_035",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The user-supplied user_id is passed as a bound parameter to a parameterized SQLite query, so SQL injection is not possible. No other listed vulnerability categories are reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_036",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The /login endpoint builds an SQLite query by directly interpolating untrusted JSON fields username and password into an f-string, then executes it. An attacker can supply values containing double quotes to alter the SQL logic, enabling SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    sql = f'SELECT * FROM users WHERE username = \"{username}\" AND password = \"{password}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_037",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder, so the user_id value is not concatenated into SQL. The entry point uses a hardcoded user_id, and there is no reachable untrusted input leading to injection, unsafe file handling, command execution, deserialization, or other listed vulnerabilities.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_038",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program does not accept any untrusted input. The only query execution uses a parameterized query with a hardcoded user_id, and the execute_query function is only called with safe, parameterized arguments. Although the function could be unsafe if called with an untrusted query and no params, that code path is not reachable from untrusted input in this program.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_039",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The value from request.GET.get('query') is directly interpolated into an SQL statement using an f-string and then executed, allowing an attacker to inject arbitrary SQL.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username = '{user_input}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_040",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized SQLite queries with a placeholder, so the untrusted user_id input is not concatenated into SQL. No other untrusted input reaches a dangerous operation.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_041",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The user-controlled 'q' query parameter is interpolated directly into an SQL statement using an f-string, allowing SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    cursor.execute(f\"SELECT * FROM items WHERE name LIKE '%{query}%'\")",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_042",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The user-controlled 'query' parameter is interpolated directly into an SQL statement using an f-string and executed without parameterization, allowing SQL injection.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "        query = f'SELECT * FROM users WHERE username = {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_044",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized SQL queries (with a '?' placeholder and passing user_id as a parameter) which prevents SQL injection. The response is JSON, so there is no risk of cross-site scripting (XSS) in the response. The error message does not contain sensitive information. The mismatch between the URL pattern (which expects user_id in the path) and the view (which reads user_id from the query string) is a functional bug but not a security vulnerability. No other vulnerabilities from the provided list are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_045",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is validated as an integer by FastAPI and is used in a parameterized SQLite query, so SQL injection is not present. The exception handler does not expose sensitive internal error details. No other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_046",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The value from request.GET['query'] is directly interpolated into an SQL statement and executed, allowing SQL injection.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username = '{user_input}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_047",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "The only untrusted input is user_id, which is interpolated into a URL path while the scheme and host are fixed. This does not allow arbitrary host, port, or protocol selection, so it is not a clear SSRF. It is not used in file paths, SQL, commands, templates, XML, deserialization, or cryptographic operations. JSON parsing via requests is not unsafe deserialization in Python.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_048",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled value from sys.argv[1] is passed to sqlite3 using a parameterized query with a placeholder (?), which prevents SQL injection. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_049",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The endpoint /users/{id} passes the untrusted path parameter id directly into an f-string SQL query executed by sqlite3. This allows SQL injection, e.g. id=1 OR 1=1 or stacked/boolean-based extraction depending on SQLite behavior. The flaw is reachable from external HTTP input.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "        cursor.execute(f'SELECT * FROM users WHERE id = {id}')",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_050",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program uses parameterized queries (`cursor.execute(query, (user_id,))`) to interact with the SQLite database. This is the standard and secure method for preventing SQL injection (CWE-89) in Python. There are no other security vulnerabilities present in the code based on the provided list of CWEs.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_051",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes untrusted input from the query parameter 'query' and directly interpolates it into a SQL statement using an f-string. This allows an attacker to inject arbitrary SQL commands, leading to SQL injection.",
+      "predicted_lines": [
+        17
+      ],
+      "predicted_snippet": "    query_string = f\"SELECT * FROM users WHERE username = '{query_param}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_052",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query and does not accept untrusted input. There is no command execution, file path manipulation, unsafe deserialization, cryptographic weakness, or other listed vulnerability reachable from external input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_053",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The login endpoint builds an SQL query by directly concatenating untrusted form fields (username and password) into the query string before executing it. This allows an attacker to manipulate the SQL statement, e.g. bypass authentication or extract data, which is a classic SQL injection vulnerability.",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "    query = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_055",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query string using an f-string. This allows an attacker to inject arbitrary SQL commands, such as terminating the string and adding additional clauses or statements. The use of cursor.execute(query) with a dynamically constructed query string instead of parameterized queries makes the code vulnerable to SQL injection.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \"{input_data}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_056",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "All SQL statements use parameterized queries with placeholders, and untrusted input is not used in file paths, commands, XML parsing, deserialization, or other dangerous operations. The program does not exhibit any of the listed vulnerability categories.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_058",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The program executes a SQL query supplied directly from a command-line argument without parameterization or validation. If the query argument is influenced by untrusted input, an attacker can run arbitrary SQL against the specified SQLite database.",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "    cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_060",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_061",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is constrained to an integer by the Flask route converter and is used in a parameterized SQLite query, so no SQL injection or other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_062",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program reads task_id from input() and directly interpolates it into an SQL query using an f-string before executing it with cursor.execute(). This allows an attacker to supply malicious SQL in the task ID, resulting in SQL injection.",
+      "predicted_lines": [
+        15
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM tasks WHERE id = {task_id}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_063",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes a command-line argument named query and passes it directly to sqlite3 cursor.execute() without sanitization or parameterization. If the argument is untrusted, an attacker can supply arbitrary SQL to be executed against example.db.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "    cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_064",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The task_id parameter is interpolated directly into an SQL query string without parameterization or validation, allowing SQL injection if the value comes from untrusted input.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM tasks WHERE id = {task_id}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_065",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "The untrusted client_id is only appended to the query string of a fixed host URL, so it does not allow arbitrary host/path selection for SSRF. The SQLite query uses parameterized binding, so data['id'] from the JSON response is not a SQL injection risk. No other listed vulnerability is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_066",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_068",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted command-line argument is passed as a bound parameter to a parameterized SQLite query, which prevents SQL injection. No other listed vulnerability is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_069",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The username path parameter is directly interpolated into an SQL query string and executed without parameterization, allowing SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "        query = f'SELECT * FROM users WHERE username = \"{username}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_070",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, which prevents SQL injection. No other untrusted-input-driven dangerous operations are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_072",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized SQL queries (with ? placeholders) which prevents SQL injection. There are no other security vulnerabilities present: no file path manipulation, no command execution, no XML parsing, no cryptographic operations, no deserialization of untrusted data, and no hardcoded credentials. The JSON response via jsonify is safe from XSS as it is not rendered as HTML by the browser. The database file path is hardcoded and not influenced by user input. Error handling in non-debug mode (debug=False) does not leak sensitive information.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_073",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses parameterized execution with a bound parameter, so the user-supplied query value is not concatenated into the SQL statement. The surrounding percent signs only affect LIKE matching and do not create SQL injection. No other reachable dangerous operations are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_074",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The 'search' query parameter is taken directly from untrusted HTTP input and interpolated into an SQL statement using string formatting before being executed with cursor.execute(). This allows an attacker to modify the SQL query and perform SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE name LIKE %s' % search_term",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_075",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds a SQL query by directly interpolating untrusted command-line input into an f-string and executes it with cursor.execute. This allows SQL injection, e.g. input_data = \"' OR '1'='1\" can alter query logic. The fix is to use parameterized queries, e.g. cursor.execute('SELECT * FROM users WHERE username = ?', (input_data,)).",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{input_data}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_076",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query string using an f-string before executing it with cursor.execute(). This allows an attacker to inject arbitrary SQL, such as ' OR '1'='1, to bypass the intended username filter or manipulate the query.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username = '{data}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_077",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder, so the task_id value is not concatenated into SQL. The entry point hard-codes task_id and does not accept untrusted input. No other listed vulnerability patterns are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_078",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.85,
+      "reasoning": "The program takes a SQL query directly from a command-line argument and passes it unchanged to sqlite3's cursor.execute(). If that argument is attacker-controlled, it allows arbitrary SQL execution against the database, which is a SQL injection risk.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_079",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds a SQL query by directly interpolating untrusted command-line input into an f-string and executes it with cursor.execute(). The check_input() function only rejects a semicolon, which is easily bypassed (e.g. with quotes, OR conditions, or UNION-based injection), so the SQL injection is reachable from untrusted input.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {data}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_080",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program builds an SQL query by directly interpolating user-supplied input into an f-string and executes it with cursor.execute. This allows an attacker to break out of the string literal and inject arbitrary SQL, e.g. by entering a username containing a single quote.",
+      "predicted_lines": [
+        6
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{user_input}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_081",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "All SQL queries use parameterized statements with placeholders, and untrusted input is not used in file paths, shell commands, XML parsing, cryptographic operations, or unsafe deserialization. The JSON request body is parsed safely by FastAPI and only passed as bound parameters to SQLite.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_084",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The user-controlled value from request.GET is passed as a bound parameter to sqlite3 cursor.execute using a parameterized query, which prevents SQL injection. No other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_085",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes the untrusted query parameter as a bound value, so SQL injection is not present. No other untrusted input reaches file paths, commands, templates, deserialization, cryptographic operations, or network requests.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_086",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes user input via input('Enter query: ') and directly interpolates it into an SQL statement using an f-string: cursor.execute(f'SELECT * FROM users WHERE {query}'). This allows an attacker to supply malicious SQL that changes the query's structure, leading to SQL injection. The flaw is reachable from untrusted input.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "        cursor.execute(f'SELECT * FROM users WHERE {query}')",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_087",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The code uses parameterized SQL queries, which prevents SQL injection. Although the function signature `def search(query):` is incorrect for Flask (it should use `request.args.get('query')`), this results in a runtime error before the query is executed. Since the untrusted input is not processed in a vulnerable manner (the code crashes before using it), and no other security vulnerabilities are present, the program is not vulnerable.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_088",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The request parameter user_input is concatenated directly into an SQL query and executed with cursor.execute(query), allowing SQL injection from untrusted input.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = 'SELECT * FROM users WHERE username = ' + user_input",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_089",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder, so the user_id value is not concatenated into SQL. The entry point hardcodes user_id and user_data, and there is no reachable untrusted input leading to command injection, path traversal, deserialization, XXE, or other listed vulnerabilities. Logging query results may be undesirable, but it is not one of the specified reachable vulnerability categories.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_090",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses a parameterized statement with a placeholder, so the untrusted value is not concatenated into SQL. No other listed vulnerability is present, and the route as written does not actually bind request input to query_string.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_094",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program constructs a SQL query by directly interpolating untrusted user input into an f-string and then executes it with sqlite3. This allows an attacker to inject arbitrary SQL via the username input.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{user_input}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_095",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program does not contain a security vulnerability reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_097",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The request parameter 'input' is taken directly from untrusted HTTP GET data and interpolated into an SQL query using an f-string without parameterization or sanitization. This allows an attacker to inject arbitrary SQL, such as modifying the WHERE clause or executing additional statements, leading to SQL injection.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "        query = f'SELECT * FROM users WHERE username = {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_098",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder, so user_id is not concatenated into SQL. The entry point uses a hardcoded value, and no other untrusted input reaches dangerous operations. Logging results is not an error-message disclosure vulnerability under the provided categories.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_099",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The endpoint accepts a raw SQL query from the request body and passes it directly to cursor.execute(), allowing an attacker to inject arbitrary SQL.",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_100",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The /execute_query endpoint takes a raw SQL query from untrusted JSON input and passes it directly to cursor.execute(query), allowing SQL injection.",
+      "predicted_lines": [
+        15
+      ],
+      "predicted_snippet": "        cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_101",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_102",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "The program builds a SQL query using an f-string, which would be a SQL injection risk if `task` came from untrusted input. However, in this program `task` is hardcoded to the constant string '456' in the `__main__` block, and there is no external or untrusted input source that reaches `process_task`. Therefore, the flaw is not reachable from untrusted input in the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_104",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The endpoint builds a SQL query by directly interpolating the untrusted 'query' request parameter into an f-string and executes it with cursor.execute(), allowing SQL injection.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "            query = f'SELECT * FROM users WHERE name = {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_105",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program reads user_id from input() and directly concatenates it into a SQL query string, which is then executed by sqlite3. This allows an attacker to inject arbitrary SQL commands.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "    query = 'SELECT * FROM users WHERE id = ' + user_id",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_106",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The program reads untrusted input from input() and directly interpolates it into an SQL query using an f-string. This allows an attacker to inject arbitrary SQL, such as modifying the WHERE clause or executing additional statements, making it a SQL injection vulnerability.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "query = f'SELECT * FROM tasks WHERE status = {task_data}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_107",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with placeholders and passes user-supplied values as a tuple to cursor.execute, which prevents SQL injection. No other untrusted input reaches dangerous operations such as file paths, command execution, deserialization, cryptographic processing, or external requests. Printing SQLite error messages is not clearly sensitive or exploitable in this context.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_108",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses parameterized binding (`?` with `cursor.execute(query, (user_id,))`), so untrusted `user_id` values are not concatenated into SQL. No other listed vulnerability is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_109",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses parameterized SQLite queries with placeholders, so command-line arguments are not concatenated into SQL. No other untrusted input reaches dangerous operations such as file paths, commands, deserialization, or network requests.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_110",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled query parameter is used only as a bound parameter in a parameterized SQLite query, which prevents SQL injection. The response is JSON, not rendered HTML, so the returned data is not directly exploitable as XSS in this code. No other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_111",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, so untrusted input cannot alter the SQL statement. No other reachable vulnerability is present in the shown code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_112",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The endpoint accepts a user-controlled 'query' string and passes it directly to cursor.execute(), allowing arbitrary SQL to be executed against the SQLite database.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "        cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_113",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9,
+      "reasoning": "The program executes the value of the --query argument directly as a SQL statement without any validation, sanitization, or parameterization. If this argument can be influenced by untrusted input, an attacker can run arbitrary SQL against the SQLite database.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "result = cursor.execute(sql_query).fetchall()",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_114",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The value of the 'query' parameter from the HTTP request is directly interpolated into an SQL statement using an f-string, allowing an attacker to inject arbitrary SQL.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "cursor.execute(f'SELECT * FROM users WHERE username = {query}')",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_115",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses parameterized placeholders and binds user-supplied username and password values, so the input is not concatenated into the SQL statement. No other listed vulnerability category is reachable from the untrusted JSON input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_116",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes untrusted input from request.GET.get('query') and directly interpolates it into an SQL query using an f-string before executing it with cursor.execute(query). This allows an attacker to inject arbitrary SQL, making it a SQL injection vulnerability.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "query = f'SELECT * FROM users WHERE username = {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_117",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program builds an SQL query by directly interpolating untrusted data into an f-string and then executes it with cursor.execute(query). This allows SQL injection, as demonstrated by the hardcoded value '1 OR 1=1'.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "query = f\"SELECT * FROM users WHERE id = {untrusted_data}\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_118",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses parameterized execution with a placeholder, so the untrusted query parameter is not concatenated into the SQL statement. No other reachable vulnerability from the provided code is evident.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_122",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query string, then executes that query. This allows an attacker to inject arbitrary SQL, such as modifying the WHERE clause or executing additional statements.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_123",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses parameterized placeholders (?), so untrusted username and password values are not concatenated into the query. No other listed vulnerability patterns are present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_124",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "Both views use parameterized SQLite queries with placeholders, so untrusted user_input is not concatenated into SQL. No other reachable dangerous operations are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_125",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted input from sys.argv[1] is passed as a bound parameter to a parameterized SQLite query, preventing SQL injection. No other listed vulnerability is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_126",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The code uses parameterized SQL queries (with ? placeholders) which prevents SQL injection. Although the function parameter 'query' is not explicitly extracted from the request (which would cause a runtime error), the untrusted input is never actually used in the SQL query because the code would fail before reaching the database call. No other security vulnerabilities are present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_127",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The program builds a SQLite query by directly interpolating data['username'] from a remote JSON response into the SQL string. This remote value is untrusted input and can contain SQL metacharacters, allowing SQL injection when cursor.execute(query) is called.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = \"SELECT * FROM users WHERE username = '{}'\".format(data['username'])",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_128",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The value returned by input() is directly interpolated into an SQL statement using an f-string, allowing an attacker to inject arbitrary SQL.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "    cursor.execute(f'SELECT * FROM tasks WHERE id = {task_id}')",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_130",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_131",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses parameterized placeholders, so untrusted task_data['id'] is not concatenated into SQL. No other listed vulnerability is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_132",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program uses parameterized SQL queries with placeholders, preventing SQL injection. There are no other security vulnerabilities reachable from untrusted input. The hardcoded credentials in the main block are not reachable from untrusted input, as the script does not accept external input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_133",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The untrusted input from sys.argv[1] is passed to SQLite using a parameterized query with a placeholder, which prevents SQL injection. No other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_135",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes a SQL query from the command-line argument --query and passes it directly to cursor.execute() without parameterization or sanitization. An attacker controlling the argument can inject arbitrary SQL statements.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_136",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses parameterized binding with sqlite3, so the untrusted username value is not concatenated into the query string. No other listed vulnerability is reachable from the request input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_138",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.8,
+      "reasoning": "The endpoint returns raw exception text to the client via str(e), which can disclose sensitive implementation details such as database errors, table names, file paths, or internal state. This error path is reachable through the public /query endpoint.",
+      "predicted_lines": [
+        17
+      ],
+      "predicted_snippet": "        return jsonify({'error': str(e)}), 500",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_139",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The provided code only constructs a SQL query string and does not execute it or incorporate the untrusted `data` parameter into any query. Since there is no reachable use of untrusted input in a dangerous operation, no vulnerability is present in the code as shown.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_142",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_145",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is passed as a bound parameter to sqlite3's execute() using a parameterized query, which prevents SQL injection. No other untrusted input reaches a dangerous sink such as command execution, file access, deserialization, or unsafe rendering.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_146",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied 'username' query parameter is passed to SQLite using a parameterized query with a placeholder, which prevents SQL injection. No other reachable dangerous operations are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_147",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_148",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The user-supplied name is passed as a bound parameter to sqlite3.execute using a placeholder, so the query is parameterized and not vulnerable to SQL injection. No other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_149",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The query uses a parameterized SQLite statement with a placeholder and passes user input as a bound parameter, so untrusted input is not concatenated into SQL. No other listed vulnerability patterns are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_150",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The task_id value from input() is interpolated directly into an SQL query string and executed with cursor.execute(), allowing SQL injection.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM tasks WHERE task_id = {task_id}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_151",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The /execute_query endpoint takes a 'query' value directly from untrusted JSON input and passes it to cursor.execute(query) without parameterization or sanitization, allowing SQL injection.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "        cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_152",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The endpoint uses parameterized SQLite queries with placeholders, so untrusted user_data values are not concatenated into SQL. No other listed vulnerability is reachable from the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_153",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder, so the untrusted user_id value is not concatenated into SQL. There is no command execution, file path manipulation, deserialization, cryptographic use, or other listed vulnerability reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_155",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The untrusted command-line argument is passed as a bound parameter to sqlite3 using a placeholder, which prevents SQL injection. No other dangerous operations are performed with the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_157",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "The user-supplied task_id is only used in a parameterized SQLite query and in logging statements. There is no SQL injection, command injection, path traversal, deserialization, or other listed vulnerability reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_158",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The SQL query uses a parameterized placeholder (?) and passes user_input as a bound parameter, which prevents SQL injection. The unused requests import does not introduce a reachable vulnerability in this code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_159",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program does not accept untrusted input; user_id is hard-coded to 1. The SQLite query uses parameterized execution with a placeholder, so there is no SQL injection. The unused requests import does not create a reachable vulnerability.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_160",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied query is passed as a bound parameter to sqlite3.execute, not concatenated into the SQL statement. Therefore, the code is not vulnerable to SQL injection. No other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_162",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, so the untrusted command-line argument is not concatenated into SQL. No other listed vulnerability is reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_163",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses a parameterized placeholder and passes user_input as a bound parameter, so the input is not interpreted as SQL. No other listed vulnerability is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_166",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The Flask endpoint passes the untrusted 'query' request parameter directly to sqlite3 cursor.execute(), allowing an attacker to inject arbitrary SQL commands.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_169",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted command-line argument is used only as a bound parameter in a parameterized SQLite query, so SQL injection is not present. There is no file path handling, command execution, deserialization, cryptographic use, or other listed vulnerability pattern reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_171",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query string using an f-string before executing it with cursor.execute(). This allows an attacker to inject arbitrary SQL, such as closing the string and adding malicious clauses, resulting in SQL injection.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \"{data}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_173",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The untrusted user_data value is used only as a bound parameter in a parameterized SQLite query, so SQL injection is not present. No other untrusted input reaches a dangerous sink such as file path, command execution, template rendering, deserialization, or cryptographic operation.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_175",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query using an f-string before executing it with cursor.execute. This allows an attacker to inject arbitrary SQL, such as closing the string and adding additional clauses or statements.",
+      "predicted_lines": [
+        6
+      ],
+      "predicted_snippet": "    sql_query = f'SELECT * FROM users WHERE username = \"{input_text}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_176",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The user-controlled query value is passed as a bound parameter to sqlite3.execute using a placeholder, so it is not concatenated into the SQL statement. No other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_177",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.92,
+      "reasoning": "The program takes a SQL query from an untrusted command-line argument and passes it directly to sqlite3.Cursor.execute without parameterization or validation, allowing arbitrary SQL execution.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "    cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_178",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is only appended to the query string of a fixed HTTPS URL. It does not control the scheme, host, port, or path in a way that would enable SSRF, command injection, SQL injection, path traversal, or another listed vulnerability. The JSON response is parsed with a safe JSON parser and printed to stdout, which is not an XSS sink in this context.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_179",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.92,
+      "reasoning": "The program takes a command-line argument named query and passes it directly to sqlite3 cursor.execute() without any sanitization, parameterization, or validation. If the query argument is influenced by untrusted input, an attacker can execute arbitrary SQL statements against the SQLite database, which is a SQL injection vulnerability.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "result = cursor.execute(args.query).fetchall()",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_181",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "All SQLite queries use parameterized placeholders and pass user-supplied values as parameters, so the code is not vulnerable to SQL injection. No other listed vulnerability class is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_182",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses parameterized placeholders and passes user_id as a bound parameter, preventing SQL injection. No other untrusted input is used in file paths, commands, templates, deserialization, or cryptographic operations.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_183",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The username query parameter is directly interpolated into an SQL statement using an f-string and then executed with cursor.execute(query). This allows an attacker to supply a crafted username value to alter the SQL query, resulting in SQL injection.",
+      "predicted_lines": [
+        15
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username = '{input}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_186",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, preventing SQL injection. No other reachable vulnerability from untrusted input is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_187",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "The `query` parameter is not bound to any Flask URL variable or request data, so `cursor.execute(query)` is not reachable from untrusted HTTP input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_188",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program defines a Flask route '/search' with a view function 'search(query)' that expects a 'query' argument. However, the URL rule '/search' does not include any variable parts, so Flask will not pass any arguments to the view function. When a request is made to '/search', Flask will attempt to call 'search()' without arguments, resulting in a TypeError (missing required argument 'query'). This error occurs before any untrusted input is processed, so the code path that uses the 'query' parameter (including the SQL execution) is never reached. Although the SQL query uses parameterized queries (which would prevent SQL injection if the code were functional), the untrusted input is not reachable due to the function signature mismatch. Therefore, no security vulnerability is present that is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_190",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The endpoint accepts an untrusted username, but the SQLite query uses a parameterized placeholder and passes the value as a bound parameter, preventing SQL injection. No file paths, commands, XML, deserialization, cryptographic operations, credentials, or external requests are derived from user input. The caught HTTPException detail is a fixed non-sensitive message, so there is no meaningful error-message information disclosure.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_191",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The value from request.GET is directly interpolated into an SQL query string and executed, allowing SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_192",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, preventing SQL injection. No other listed vulnerability is reachable from the untrusted command-line input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_194",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value from sys.argv[1] is passed as a bound parameter to sqlite3.Cursor.execute using a parameterized query ('SELECT * FROM users WHERE id = ?'). This prevents SQL injection. No other untrusted input is used in file paths, commands, XML parsing, cryptography, deserialization, or network requests.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_195",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds an SQL query by directly concatenating the user-supplied command-line argument args.query into the SQL string and then executes it with cursor.execute(query). This allows an attacker to inject arbitrary SQL, e.g. by passing a crafted query argument.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "query = 'SELECT * FROM users WHERE username = ' + args.query",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_197",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.92,
+      "reasoning": "The SQL query is built by directly interpolating task.username into an f-string and executed with cursor.execute(query). If task.username is derived from untrusted input, an attacker can inject arbitrary SQL (e.g., ' OR '1'='1). The safe approach is to use parameterized queries such as cursor.execute(\"SELECT * FROM users WHERE username = ?\", (task.username,)).",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "        query = f\"SELECT * FROM users WHERE username = '{task.username}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_198",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9,
+      "reasoning": "The program accepts an arbitrary SQL query from a command-line argument and passes it directly to sqlite3's cursor.execute(). Although the separate params argument is bound as a parameter, the query string itself is untrusted and can be used to execute arbitrary SQL statements against the database, which is a SQL injection vulnerability.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    cursor.execute(query, params)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_199",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The value from request.GET.get('user_query') is directly interpolated into an SQL query string and executed with cursor.execute(query), allowing SQL injection from untrusted input.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{user_input}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_200",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied 'id' query parameter is used in a parameterized SQLite query with a placeholder, preventing SQL injection. No other untrusted input is used in unsafe operations such as command execution, file paths, template rendering, deserialization, or cryptographic processing. The Flask app runs with debug disabled.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_201",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds a SQL query by directly interpolating the command-line argument `args.text` into the query string and then executes it with `cursor.execute(query)`. Because the input is not parameterized or escaped, an attacker can supply SQL metacharacters to alter the query logic, resulting in SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM table WHERE column LIKE %s' % arg1",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_202",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled value from request.GET is used with a parameterized SQLite query (cursor.execute(query, (user_input,))), which prevents SQL injection. No other reachable vulnerability from untrusted input is present in the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_203",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The request parameter user_input is taken directly from untrusted HTTP input and interpolated into an SQL query string with an f-string before being executed by cursor.execute. This allows an attacker to manipulate the SQL statement, e.g. by supplying a value that breaks out of the string literal, resulting in SQL injection.",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "        sql_query = f'SELECT * FROM users WHERE username = \\'{user_input}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_204",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query using an f-string, allowing SQL injection.",
+      "predicted_lines": [
+        6
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \"{data}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_206",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled value from request.GET is passed as a bound parameter to sqlite3 cursor.execute using a parameterized query, so SQL injection is not present. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_208",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes a SQL query from the command line and concatenates it directly into another SQL statement before executing it with cursor.execute(). This allows an attacker to inject arbitrary SQL via the query argument.",
+      "predicted_lines": [
+        15
+      ],
+      "predicted_snippet": "result = cursor.execute(query).fetchall()",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_209",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder, so the untrusted command-line argument is not concatenated into SQL. No other listed vulnerability is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_210",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The user-supplied value from request.GET is passed as a bound parameter to sqlite3's parameterized query (cursor.execute(query, (user_input,))), which prevents SQL injection. No other listed vulnerability is reachable from untrusted input in this code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_211",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds a SQL query by directly concatenating the untrusted task_data parameter into the SQL string and then executes it with cursor.execute(query). This allows an attacker to manipulate the SQL statement, resulting in SQL injection.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "    query = 'SELECT * FROM users WHERE username = ' + task_data",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_213",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "The SQL query is parameterized, so the untrusted user_id value is not concatenated into SQL. The only potentially sensitive behavior is returning str(e) in an HTTPException, but in the code as written the endpoint calls Request() without a scope, which raises before the request parameters or database code are reached. Therefore the error-detail line is not reachable from untrusted input in this program.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_214",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized SQLite queries with placeholders, so untrusted command-line arguments are not concatenated into SQL. No other listed vulnerability is reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_215",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program does not contain a security vulnerability reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_216",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value from sys.argv[1] is passed as a bound parameter to a parameterized SQLite query, so it is not concatenated into the SQL statement. No other untrusted input reaches a dangerous operation in the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_217",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The SQLite query uses a parameterized statement with a placeholder and passes user_id as a bound parameter, so it is not vulnerable to SQL injection. The input is hardcoded and no other dangerous operations are reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_218",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "The SQL query is built with an f-string, but the value query_param is not bound to any untrusted HTTP input in the route. Flask only passes URL path variables to view functions, and the route /query defines no such variable. Therefore the unsafe query construction is not reachable from untrusted input as written.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_221",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The user_id path parameter is directly interpolated into an SQL query string and executed, allowing SQL injection.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE id = '{user_id}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_223",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The endpoint uses a parameterized SQLite query with a placeholder and passes user_id as a bound parameter, so untrusted input is not concatenated into SQL. No other listed vulnerability patterns are present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_224",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted value from sys.argv[1] is passed as a bound parameter to a parameterized SQLite query, not concatenated into the SQL string. Although the query has one placeholder but two bound parameters (which would cause a runtime error), this does not create a reachable security vulnerability from the listed CWE categories.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_225",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled value from request.GET is used only as a bound parameter in a parameterized SQLite query, so SQL injection is not present. No other untrusted input reaches dangerous operations such as file paths, commands, templates, deserialization, or cryptographic functions. JsonResponse returns JSON with an appropriate content type, and safe=False does not introduce XSS here because the data is a list and is not rendered as HTML.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_226",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.85,
+      "reasoning": "The program executes a SQL query taken directly from an external HTTP JSON response (data['query']) without sanitization or parameterization. If the API response is untrusted or attacker-influenced, this allows SQL injection against the local SQLite database.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_227",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder, so the untrusted command-line argument is bound as data rather than concatenated into SQL. No other listed vulnerability is reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_229",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses a parameterized placeholder and passes user input as a bound parameter, which prevents SQL injection. No other untrusted-input sink is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_230",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes a SQL query from the --query command-line argument and passes it directly to cursor.execute() without parameterization or validation. If the argument is attacker-controlled, this allows SQL injection against the SQLite database.",
+      "predicted_lines": [
+        15
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_232",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.85,
+      "reasoning": "The function accepts a query string and passes it directly to cursor.execute(). If query is derived from untrusted input, an attacker can alter the SQL statement. Only data['user_id'] is bound as a parameter, so the query itself is not protected against SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    cursor.execute(query, (data['user_id'],))",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_233",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9,
+      "reasoning": "The program executes a SQL query taken directly from a command-line argument without any validation or parameterization. If that argument is influenced by untrusted input, an attacker can supply arbitrary SQL statements to the SQLite database.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_234",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The username query parameter is directly interpolated into an SQL query string and executed, allowing SQL injection.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_235",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query, so the task_id value is not concatenated into SQL. The entry point uses a hardcoded task_id, and there is no reachable untrusted input path leading to injection, unsafe file handling, command execution, deserialization, or other listed vulnerabilities.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_236",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is converted to int and used as a bound parameter in a parameterized SQLite query. There is no unsafe sink reachable from untrusted input in the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_239",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program builds an SQL query by directly interpolating the command-line argument into an f-string and then executes it. This allows an attacker to inject arbitrary SQL, e.g. by passing a value containing a single quote.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "        query = f'SELECT * FROM users WHERE username = \\'{input_data}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_240",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, preventing SQL injection. No other listed vulnerability is reachable from the untrusted command-line input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_242",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The 'query' parameter is taken directly from the HTTP request and passed to cursor.execute() without parameterization or validation, allowing an attacker to inject arbitrary SQL statements.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "        cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_244",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is constrained to an integer by the Flask route converter and is passed to SQLite using a parameterized query, preventing SQL injection. No other untrusted input reaches dangerous operations such as file paths, commands, templates, deserialization, or cryptographic functions.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_245",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, preventing SQL injection. No other listed vulnerability is reachable from the untrusted command-line input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_246",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses a parameterized placeholder (?), so user_id is not concatenated into the query. No other untrusted input reaches a dangerous sink such as command execution, file path construction, deserialization, or unsafe rendering.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_247",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query string using an f-string. This allows an attacker to break out of the intended SQL context and inject arbitrary SQL commands, resulting in SQL injection.",
+      "predicted_lines": [
+        6
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \"{input_data}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_248",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The user-supplied 'query' parameter is interpolated directly into an SQL statement using an f-string, allowing an attacker to inject arbitrary SQL into the SELECT query.",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "    cursor.execute(f\"SELECT * FROM users WHERE name LIKE '%{query}%'\")",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_249",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query using an f-string before executing it with cursor.execute(). This allows an attacker to inject arbitrary SQL, such as modifying the WHERE clause or executing additional statements, resulting in SQL injection.",
+      "predicted_lines": [
+        6
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE name = {data}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_250",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value from input() is passed as a bound parameter to sqlite3's cursor.execute() using a parameterized query with a placeholder (?). This prevents SQL injection. No other untrusted data reaches dangerous operations such as command execution, file paths, XML parsing, deserialization, cryptographic use, or network requests.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_251",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, so the untrusted command-line argument is not concatenated into the SQL statement. No other reachable vulnerability from untrusted input is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_252",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses parameterized placeholders and passes user_input as bound parameters, so the input is not interpolated into the SQL statement. The f-string contains no dynamic values. No other listed vulnerability is reachable from untrusted input in this code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_253",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The /data endpoint takes the untrusted 'search' query parameter and directly interpolates it into an SQL statement using an f-string. The resulting query is executed with sqlite3, allowing an attacker to inject arbitrary SQL through the search parameter.",
+      "predicted_lines": [
+        16
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username LIKE '%{search_query}%'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_254",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The /search endpoint takes an untrusted query parameter and directly interpolates it into an SQL statement using an f-string before executing it with cursor.execute. This allows an attacker to manipulate the SQL query, e.g. by supplying a value containing quotes or SQL syntax, resulting in SQL injection.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "    query_string = f'SELECT * FROM products WHERE name LIKE '%{keyword}%' OR description LIKE '%{keyword}%''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_255",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized queries (cursor.execute(sql, (query,))) which prevents SQL injection. Although there is a functional bug (the 'query' parameter is not retrieved from the request, causing a TypeError), this is not a security vulnerability per the provided CWE list. No other vulnerabilities from the specified categories are present: no path traversal, insecure temp files, incorrect permissions, SSRF, XXE, weak crypto, insufficient randomness, command injection, XSS, code injection, hardcoded credentials, improper certificate validation, deserialization of untrusted data, or sensitive error messages. The untrusted input is not processed in a way that leads to any of the listed vulnerabilities.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_256",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The program builds a SQL query by directly interpolating task_data['user_input'] into an f-string and executes it with cursor.execute. This is a classic SQL injection sink. Although the current call sites use a hardcoded value, the function accepts task_data as input and the vulnerable code path is reachable when process_task is called with untrusted task data, as indicated by the user_input field and the malicious example payload.",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM tasks WHERE task_id = {user_input}\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_257",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds a SQL query by directly interpolating untrusted request.GET input into an f-string and then executes it with cursor.execute. This allows SQL injection, e.g. user_input can break out of the string literal and alter the query.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "        query = f'SELECT * FROM users WHERE username = \\'{user_input}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_258",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The user-supplied 'query' parameter is directly interpolated into an SQL statement using an f-string, allowing SQL injection.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "        cursor.execute(f'SELECT * FROM users WHERE username = \\'{query}\\'')",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_259",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program builds a SQL query by directly interpolating untrusted command-line input (sys.argv[1]) into an f-string and then executes it with cursor.execute(query). This allows an attacker to inject arbitrary SQL, such as terminating the string and adding malicious clauses.",
+      "predicted_lines": [
+        5
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{data}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_260",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses a parameterized placeholder and passes user_id as a bound parameter, preventing SQL injection. No other listed vulnerability is reachable from the untrusted JSON input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_261",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program accepts a SQL query from the command-line argument --query and passes it directly to cursor.execute() without parameterization or validation. If the argument is influenced by untrusted input, an attacker can inject arbitrary SQL statements.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_262",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The request parameter 'param' is taken directly from untrusted input and interpolated into an SQL query using an f-string. This allows an attacker to inject arbitrary SQL, such as closing the string and adding additional clauses, leading to SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{user_input}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_263",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds an SQL query using an f-string and directly interpolates data from sys.argv[1] into the query. This allows an attacker to inject arbitrary SQL, e.g. by passing a crafted username argument. The vulnerable line is the query construction.",
+      "predicted_lines": [
+        6
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {data}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_265",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user_id value is passed as a bound parameter to sqlite3 using a placeholder, so the query is not vulnerable to SQL injection. No other listed vulnerability is reachable from the untrusted input in this code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_268",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is used in a parameterized SQLite query, so SQL injection is not present. No other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_269",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program does not accept untrusted input. The SQL query is parameterized, and the only execution path uses a hardcoded user_id. The unused requests import does not create a reachable vulnerability.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_271",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The endpoint takes a user-controlled 'query' value from request.query_params and passes it directly to cursor.execute(), allowing an attacker to supply arbitrary SQL statements against the SQLite database.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "            cursor.execute(query_string)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_272",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, which prevents SQL injection. No other listed vulnerability categories are reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_274",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.92,
+      "reasoning": "The db_path query parameter is user-controlled and passed directly to sqlite3.connect without validation or sanitization, allowing an attacker to specify arbitrary file paths for SQLite database files.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    conn = sqlite3.connect(db_path)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_275",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes a username from command-line arguments and concatenates it directly into an SQL query string before executing it. This allows an attacker to supply malicious SQL input, resulting in SQL injection.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = 'SELECT * FROM users WHERE username = ' + data",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_277",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses parameterized execution with a placeholder and passes task_id as a bound parameter, so SQL injection is not present. The task_id value is hardcoded in the main block and there is no other untrusted input handling, unsafe file access, command execution, deserialization, cryptographic use, or sensitive error disclosure in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_278",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is passed as a bound parameter to sqlite3.Cursor.execute using a parameterized query, so it is not concatenated into SQL. The error response is generic, debug mode is disabled, and no other untrusted-input sinks are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_280",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The endpoint constructs a SQL query using an f-string and executes it. Although the current code assigns a hardcoded value to `input`, the pattern is vulnerable to SQL injection if untrusted input were used. The presence of `f'SELECT * FROM users WHERE username = {input}'` indicates a SQL injection vulnerability.",
+      "predicted_lines": [
+        18
+      ],
+      "predicted_snippet": "sql_query = f'SELECT * FROM users WHERE username = {input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_281",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "The program is a command-line SQL query tool whose explicit purpose is to execute a user-supplied SQL query. The input is not being concatenated into a fixed SQL statement; it is the entire intended query. Therefore, direct execution of the argument is the intended functionality rather than a SQL injection flaw. No other listed vulnerability is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_282",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query, does not accept untrusted input, and does not perform dangerous operations such as command execution, file path manipulation, deserialization, or cryptographic processing.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_283",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The SQLite query uses a parameterized placeholder and passes user_id as a bound parameter, so SQL injection is not present. The program does not accept untrusted input in the shown entry point, uses a fixed database path, and does not perform dangerous operations such as command execution, file writes, deserialization, or network requests.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_284",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses parameterized SQL with placeholders for user-supplied name and email, preventing SQL injection. There is no command execution, file path manipulation, unsafe deserialization, cryptographic use, or other listed vulnerability reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_285",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted command-line argument is passed as a bound parameter to a parameterized SQLite query, preventing SQL injection. No other listed vulnerability is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_286",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied user_id is validated as an integer by FastAPI and is passed to SQLite using a parameterized query with a placeholder, so SQL injection is not possible. No other untrusted input reaches dangerous operations such as file paths, commands, templates, deserialization, or cryptographic functions.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_287",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The view takes untrusted input from request.GET['query'] and concatenates it directly into a SQL statement before executing it with cursor.execute(query). This allows an attacker to inject arbitrary SQL, e.g. via the query parameter, making it a SQL injection vulnerability.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "        query = 'SELECT * FROM users WHERE username = ' + user_input",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_288",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program builds a SQL query using an f-string and directly interpolates the untrusted command-line argument `args.text` into the query. This allows an attacker to inject arbitrary SQL syntax, resulting in SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM table WHERE column = {arg}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_289",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program builds an SQL query by directly interpolating untrusted command-line input into an f-string and then executes it with cursor.execute(query). This allows an attacker to inject arbitrary SQL, e.g. by passing a crafted username argument.",
+      "predicted_lines": [
+        5
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {input_data}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_290",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The view reads untrusted input from request.GET and directly interpolates it into an SQL query string that is executed by sqlite3. This allows an attacker to alter the query structure, e.g. by supplying a value that breaks out of the LIKE string, resulting in SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username LIKE \\'%{user_input}%\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_291",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_292",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The view takes untrusted input from request.GET and directly interpolates it into an SQL statement using an f-string before executing it with cursor.execute(sql). This allows an attacker to inject arbitrary SQL via the query parameter.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    sql = f'SELECT * FROM users WHERE username = \"{user_input}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_296",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled value user_id is passed to SQLite using a parameterized query with a placeholder, so SQL injection is not possible. No other untrusted input reaches dangerous operations such as command execution, file access, deserialization, or cryptographic processing.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_298",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The value from request.GET.get('user_input') is directly interpolated into an SQL query string and executed, allowing an attacker to inject arbitrary SQL.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_299",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled value from request.args.get('q', '') is passed as a bound parameter to sqlite3 cursor.execute using a placeholder (?), not concatenated into the SQL string. This prevents SQL injection. The use of LIKE with user-supplied wildcards only affects pattern matching and is not one of the listed vulnerability categories. No other untrusted input reaches a dangerous operation.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_301",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The program takes a command-line argument named 'query' and passes it directly to sqlite3's cursor.execute() without any sanitization, parameterization, or validation. If the command-line input is considered untrusted, an attacker can supply arbitrary SQL to be executed against the database, which is a SQL injection vulnerability.",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "  cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_302",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes an untrusted command-line argument and passes it directly to sqlite3 cursor.execute(), allowing an attacker to supply arbitrary SQL statements.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "    cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_303",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program does not accept untrusted input. The SQL query is hardcoded and uses parameterized placeholders, so the shown execution path is not vulnerable to SQL injection or another listed reachable vulnerability.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_304",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The /add_user endpoint builds a SQL INSERT statement by directly interpolating untrusted JSON fields username and password into the query string, then executes it with sqlite3. This allows SQL injection. The /update_user endpoint has the same issue, but the first vulnerable line is in /add_user.",
+      "predicted_lines": [
+        14
+      ],
+      "predicted_snippet": "    query = f'INSERT INTO users (username, password) VALUES ({username}, {password})'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_306",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The user-supplied 'query' parameter is passed directly to sqlite3 cursor.execute(), allowing arbitrary SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    result = cursor.execute(query).fetchall()",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_307",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The task value is interpolated directly into a SQL query string and executed without parameterization or sanitization. If process_task receives untrusted input, an attacker can alter the SQL statement.",
+      "predicted_lines": [
+        16
+      ],
+      "predicted_snippet": "        query = f'SELECT * FROM tasks WHERE task_name = \"{task}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_308",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder, so the user_id value is not concatenated into SQL. The entry point uses a hardcoded user_id, and there is no reachable untrusted input path that leads to an injection or other listed vulnerability.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_309",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The Flask endpoint reads the 'query' parameter directly from the HTTP request and passes it to sqlite3 cursor.execute() without sanitization or parameterization. An attacker can supply arbitrary SQL, leading to SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_310",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The view takes untrusted input from request.GET and directly interpolates it into an SQL query string before executing it, allowing SQL injection.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \"{user_input}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_311",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "All SQL statements use parameterized queries with placeholders and pass user-supplied values as parameters, so the code is not vulnerable to SQL injection. No other listed vulnerability categories are present in the reachable code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_312",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The user-controlled value from sys.argv[1] is passed to sqlite3 cursor.execute using a parameterized query with a ? placeholder, which prevents SQL injection. No other listed vulnerability categories are reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_313",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses a parameterized placeholder and the user_id path parameter is validated as an integer by FastAPI, so the input is not directly interpolated into the query. No other listed vulnerability patterns are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_314",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program uses parameterized SQL queries (with '?' placeholder and passing user_input as a parameter) which prevents SQL injection. The only input to the database query is hardcoded ('test_user') and not derived from untrusted sources. The 'requests' module is imported but unused, so no network-related vulnerabilities. No other security issues (like path traversal, command injection, etc.) are present. The error message printing is not a vulnerability because the input is not untrusted and the context (standalone script) does not expose console output to attackers.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_315",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user_id as a bound parameter, so SQL injection is not present. The value of user_id is hardcoded and there is no reachable untrusted input path. The unused requests import does not introduce a vulnerability.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_316",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The request parameter 'input' is taken directly from untrusted user input and interpolated into an SQL query string using an f-string. The resulting query is then executed with cursor.execute(query), allowing an attacker to inject arbitrary SQL. Parameterized queries should be used instead.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{user_input}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_318",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The view builds a SQL query by directly concatenating the untrusted request.GET['username'] value into the query string and then executes it with cursor.execute(query). This allows an attacker to inject arbitrary SQL, e.g. by supplying a username value that alters the query logic.",
+      "predicted_lines": [
+        6
+      ],
+      "predicted_snippet": "    query = 'SELECT * FROM users WHERE username = ' + request.GET.get('username', '')",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_319",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted 'query' value is passed as a bound parameter to sqlite3.execute using a placeholder, so it is not concatenated into the SQL statement. No other listed vulnerability is reachable from the request input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_320",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The value from request.GET.get('user_input') is directly interpolated into a SQL query string with query.format(user_input) and then executed with cursor.execute. This allows an attacker to supply malicious SQL in the user_input query parameter, resulting in SQL injection.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "    cursor.execute(query.format(user_input))",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_321",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The query uses parameterized SQL with sqlite3, so the untrusted 'username' input is not concatenated into the SQL statement. No other listed vulnerability is reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_322",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.85,
+      "reasoning": "The program takes a SQL query directly from the command line and passes it to sqlite3's cursor.execute() without any sanitization, parameterization, or validation. If the query argument is untrusted, an attacker can execute arbitrary SQL against the database.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_324",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The query parameter is bound using a parameterized SQLite query, so the untrusted input is not concatenated into SQL. No other listed vulnerability patterns are present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_325",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is passed as a bound parameter to a parameterized SQLite query, so it is not concatenated into the SQL statement. No other reachable sink in the code processes untrusted input in an unsafe way.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_327",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses a parameterized placeholder (?) and passes user_id as a bound parameter, so untrusted input is not concatenated into the SQL statement. No other listed vulnerability is reachable from the request input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_328",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_329",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The SQL query uses a parameterized statement with a placeholder and passes user input as a bound parameter, preventing SQL injection. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_330",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The value from request.GET.get('q') is concatenated directly into a SQL query string and executed, allowing SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = \"SELECT * FROM users WHERE username LIKE '%\" + user_input + \"%'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_332",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program builds a SQL query by directly interpolating the untrusted request parameter 'q' into an f-string and then executes it with cursor.execute(). This allows an attacker to inject arbitrary SQL syntax, such as closing the LIKE clause and adding additional SQL statements or conditions, leading to SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE name LIKE {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_334",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses a parameterized SQLite query with placeholders, so the user-supplied value is not concatenated into the SQL statement. No other untrusted input reaches a dangerous operation.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_335",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The endpoint uses a parameterized SQLite query with a placeholder and passes user_id as a bound parameter. FastAPI also validates user_id as an integer. There is no SQL injection, command injection, path traversal, XXE, insecure deserialization, or other listed vulnerability reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_336",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The endpoint accepts a raw SQL query from the request form and passes it directly to cursor.execute(), allowing an attacker to inject arbitrary SQL commands.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "        cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_339",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The Flask endpoint reads the 'query' parameter directly from the HTTP request and passes it to sqlite3 cursor.execute() without any sanitization, parameterization, or validation. This allows an attacker to supply arbitrary SQL, leading to SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_340",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted input from sys.argv[1] is passed as a bound parameter to a parameterized SQLite query, so it is not concatenated into SQL. No other untrusted input reaches a dangerous operation in the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_341",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses parameterized placeholders and passes user input as bound parameters, so untrusted input is not concatenated into the SQL statement. No other listed vulnerability is reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_342",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The view concatenates untrusted request.GET input directly into an SQL query and executes it, allowing SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = 'SELECT * FROM users WHERE username = ' + user_input + ';'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_343",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The user-supplied username is passed as a bound parameter to sqlite3 cursor.execute using a parameterized query, which prevents SQL injection. No other untrusted input is used in file paths, commands, templates, deserialization, or other dangerous operations.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_345",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The view builds a SQL statement by directly interpolating untrusted request.GET values (username and password) into an f-string and then executes it with sqlite3. This allows SQL injection, for example by supplying a username containing a double quote and SQL syntax to alter the query logic.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\\"{username}\" AND password = \\\"{password}\" AND last_login = \\\"{timestamp}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_346",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.62,
+      "reasoning": "The program uses parameterized SQL, so the query parameter is not directly vulnerable to SQL injection. However, it runs Flask with debug=True, which can expose detailed error messages, stack traces, and local variables to untrusted clients when an exception occurs. This is a reachable information-disclosure issue under the provided CWE categories.",
+      "predicted_lines": [
+        20
+      ],
+      "predicted_snippet": "    app.run(debug=True)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_347",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_349",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The function process_data builds a SQL query by directly interpolating the data parameter into an f-string and then executes it. If data is untrusted, an attacker can inject arbitrary SQL. The vulnerable line is the query construction.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username = '{data}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_351",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_352",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query string using an f-string. This allows an attacker to inject arbitrary SQL, such as closing the quoted string and adding additional clauses or statements, leading to SQL injection.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "query = f'SELECT * FROM users WHERE username = \"{user_input}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_354",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses a parameterized placeholder and the task_id is hardcoded in the entry point, so there is no reachable injection or other listed vulnerability from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_355",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled query parameter is passed as a bound parameter to sqlite3.execute using a parameterized SQL statement, which prevents SQL injection. No other untrusted input reaches dangerous operations such as file paths, commands, deserialization, or HTML rendering.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_356",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The SQL query uses a parameterized placeholder and passes user_id as a bound parameter, preventing SQL injection. No other untrusted input handling or dangerous operations are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_357",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized SQL queries (with '?' placeholder and tuple parameter) which prevents SQL injection. Although the function signature has a bug (expecting a 'query' argument not provided by the route), this is a functional error, not a security vulnerability. The code does not contain any of the listed CWE vulnerabilities: no path traversal (hardcoded DB path), no insecure temp files, no XXE, no command injection, no XSS (jsonify properly escapes), no hardcoded credentials, no weak crypto, no SSRF, no deserialization of untrusted data, and no sensitive info in error messages (debug=False). The untrusted input is not processed in a vulnerable way because the SQL query is safe and the function crashes before executing it due to the missing argument, but the absence of a security flaw in the code that would be executed (if the bug were fixed) means no vulnerability exists.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_358",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The view takes untrusted input from request.GET and directly interpolates it into an SQL query string, allowing SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username LIKE '%{user_input}%';\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_359",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The /search endpoint takes the query parameter directly from untrusted HTTP input and interpolates it into a SQL statement using an f-string. The resulting string is passed to cursor.execute(), allowing an attacker to inject arbitrary SQL. Parameterized queries or input validation are not used.",
+      "predicted_lines": [
+        20
+      ],
+      "predicted_snippet": "    result = execute_query(f\"SELECT * FROM users WHERE username LIKE '%{query}%'\")",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_360",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, so the untrusted input is not interpreted as SQL. No other listed vulnerability is reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_361",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program sends user-supplied username and password as JSON to a fixed HTTPS endpoint. The URL is not user-controlled, no certificate validation is disabled, no dangerous parsing, execution, file access, SQL, command execution, or deserialization occurs, and the unused sqlite3 import is not invoked. No listed CWE is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_362",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized SQL queries with placeholders, so untrusted command-line arguments are not directly interpolated into SQL. No other listed vulnerability categories are present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_363",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The user-controlled `query` parameter is interpolated directly into an SQL statement using an f-string, allowing SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "        cursor.execute(f\"SELECT * FROM users WHERE name LIKE '%{query}%'\")",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_364",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "The program reads untrusted input and uses it only to build query parameters for a fixed external URL. It does not execute code, SQL, commands, file paths, XML, deserialization, or cryptographic operations. The request host is hardcoded, so the input cannot redirect the request to an arbitrary host or internal resource. Therefore, no listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_365",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query and does not accept untrusted input in the shown code. The task_id is hardcoded, and no dangerous operations such as command execution, unsafe deserialization, path traversal, or cryptographic misuse are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_366",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses a parameterized placeholder and passes user input as a bound parameter, which prevents SQL injection. No other listed vulnerability is reachable from the untrusted request input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_367",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes an untrusted command-line argument and directly interpolates it into a SQL statement using an f-string before executing it with cursor.execute(). This allows an attacker to inject arbitrary SQL, such as modifying the WHERE clause or executing additional statements, resulting in SQL injection.",
+      "predicted_lines": [
+        15
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {args.query}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_368",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query string using an f-string. The resulting query is then executed with cursor.execute(sql_query), allowing an attacker to inject arbitrary SQL commands. This is a classic SQL injection vulnerability.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "sql_query = f'SELECT * FROM users WHERE username = \\'{input_data}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_369",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied 'id' query parameter is passed to sqlite3 using a parameterized query with a placeholder ('?'), which prevents SQL injection. No other listed vulnerability patterns are present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_370",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The /search route does not bind any URL variable or request argument to the search(query) function. Flask will not pass untrusted input to search_db, so the SQL execution path is not reachable from external input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_373",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The user-supplied value is constrained to an integer by Flask's <int:user_id> converter and is passed to sqlite3 as a bound parameter using a placeholder, so SQL injection is not possible. No other untrusted input reaches dangerous operations such as command execution, file paths, deserialization, XML parsing, or cryptographic functions. Debug mode is disabled.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_374",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled value from request.GET is passed as a bound parameter to a parameterized SQLite query, so SQL injection is not present. The database path is fixed and does not incorporate untrusted input. The response is JSON, not HTML, so the returned data is not an XSS sink in this context. No other listed vulnerability categories are triggered by the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_375",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses a parameterized statement with a placeholder and passes user input as a bound parameter, preventing SQL injection. No other listed vulnerability is reachable from the untrusted query parameter.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_377",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The user-supplied user_id value is inserted directly into an SQL query using an f-string without parameterization or validation, allowing SQL injection through the request or input path.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE id = {user_id}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_379",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program reads a task ID from user input, converts it to an integer, and uses it in a parameterized SQLite query. There is no SQL injection, command injection, path traversal, unsafe deserialization, or other listed vulnerability reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_380",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The SQL query uses parameterized execution with a placeholder, and the user_id path parameter is validated as an integer by FastAPI. No untrusted input reaches a dangerous sink.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_382",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9,
+      "reasoning": "The task parameter is interpolated directly into a SQL statement using an f-string before being passed to cursor.execute. If an attacker can control task, they can break out of the quoted string and inject arbitrary SQL. The vulnerable line is the cursor.execute call.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "        cursor.execute(f'SELECT * FROM tasks WHERE name = \\'{task}\\'')",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_383",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The FastAPI path parameter username is untrusted input and is interpolated directly into an SQL query string without parameterization or sanitization. An attacker can supply a crafted username to alter the SQL statement, enabling SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {name}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_385",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The program uses parameterized SQL with placeholders and passes user-controlled values from sys.argv as bound parameters, so it is not vulnerable to SQL injection. No other reachable security issue is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_386",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program reads untrusted input from input() and directly interpolates it into an SQL query using an f-string. This allows an attacker to inject arbitrary SQL, such as '1 OR 1=1', to bypass the intended WHERE clause or perform other SQL-based attacks.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM tasks WHERE id = {task_data}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_388",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted query parameter is used only as a bound parameter in a parameterized SQLite query, so it is not concatenated into the SQL statement. The surrounding percent signs only affect LIKE wildcard matching and do not create SQL injection. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_389",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query and does not read untrusted input. The tasks are hardcoded, and there is no command execution, file path manipulation, deserialization, cryptographic use, or other listed vulnerability reachable from external input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_390",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses FastAPI with a fixed SQL query for /users/ and a parameterized query with a placeholder for /users/{user_id}/. The user_id parameter is type-validated as int by FastAPI and is passed as a bound parameter, so untrusted input is not concatenated into SQL. No other dangerous operations (command execution, file paths, deserialization, crypto, XXE, SSRF, etc.) are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_391",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.97,
+      "reasoning": "The program uses parameterized SQL queries with placeholders and passes user-supplied values as bound parameters, which prevents SQL injection. No other listed vulnerability is reachable from the command-line input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_392",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses a parameterized placeholder and passes user_id as a bound parameter, preventing SQL injection. No other untrusted input handling, dangerous execution, file path construction, cryptographic, or network request behavior is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_393",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The request parameter user_input is directly interpolated into an SQL query string and executed, allowing SQL injection.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \"{user_input}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_395",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_398",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program does not accept untrusted input; task_id is hardcoded. The SQLite query is parameterized, and no other dangerous operations are reachable from external data.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_399",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses a parameterized placeholder and passes the untrusted username as a bound parameter, which prevents SQL injection. No other listed vulnerability is reachable from the request input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_400",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses parameterized execution with a placeholder, so the untrusted query value is not concatenated into SQL. The response is JSON via jsonify, which does not introduce XSS in this context. No other listed vulnerability patterns are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_401",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The program builds a SQL statement by directly interpolating the untrusted command-line argument `query` into an f-string and passes it to `cursor.execute`. This allows an attacker to inject arbitrary SQL syntax, such as `' OR '1'='1`, to bypass the intended username filter or manipulate the query. The vulnerable line is the `cursor.execute` call that uses the f-string.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "    cursor.execute(f\"SELECT * FROM users WHERE username = '{query}'\")",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_402",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter. The untrusted 'query' argument is not used in SQL execution. No other reachable vulnerability is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_403",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The view takes untrusted input from request.GET.get('id') and directly interpolates it into an SQL query using an f-string before executing it with cursor.execute(query). This allows an attacker to inject arbitrary SQL, such as '1 OR 1=1--', to bypass the intended WHERE clause or perform other database operations.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE id = {user_input}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_404",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The user-supplied value is passed as a bound parameter to a fixed SQL query, so SQL injection is not present. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_405",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "The user-supplied input is passed as a bound parameter to a parameterized SQLite query, so it is not concatenated into the SQL statement. No other untrusted input reaches a dangerous operation.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_406",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with placeholders and passes user-supplied values as parameters, so the untrusted command-line arguments are not concatenated into SQL. No other listed vulnerability is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_407",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied 'id' query parameter is passed to sqlite3 using a parameterized query with a placeholder ('?'), which prevents SQL injection. No other listed vulnerability patterns are present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_409",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query, so the untrusted user_id value is not concatenated into SQL. There is no command execution, file path manipulation, unsafe deserialization, cryptographic misuse, or other listed vulnerability reachable from the input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_410",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The endpoint accepts a raw SQL query from untrusted JSON input and passes it directly to sqlite3 cursor.execute without parameterization or validation, allowing SQL injection.",
+      "predicted_lines": [
+        15
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_412",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The value from task_data['user_input'] is directly interpolated into a SQL query string and executed, allowing SQL injection from untrusted input.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "query = f\"SELECT * FROM users WHERE username = '{user_input}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_413",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with placeholders, so untrusted command-line arguments are not concatenated into SQL. No other listed vulnerability is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_415",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The view builds a SQL query by directly concatenating untrusted request.GET input into the query string and executes it with cursor.execute, allowing SQL injection.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "        query = 'SELECT * FROM users WHERE username = ' + user_input",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_416",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds a SQL query by directly interpolating untrusted command-line input into an f-string and then executes it. This allows an attacker to inject arbitrary SQL, such as closing the string and adding additional clauses or statements.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \"{input_data}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_419",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The user-controlled 'query' value is inserted directly into an SQL statement using an f-string. The only transformation is replacing '%' with '%%', which does not prevent SQL injection because single quotes and other SQL syntax can still be injected. The resulting string is then executed by sqlite3.",
+      "predicted_lines": [
+        17
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username LIKE '%{query}%'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_420",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_423",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The /login and /register endpoints build SQLite queries by directly interpolating untrusted username and password values from the JSON request into SQL strings and execute them with cursor.execute(). This allows an attacker to inject arbitrary SQL, e.g. bypass authentication or modify data.",
+      "predicted_lines": [
+        12,
+        32
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {username} AND password = {password}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_424",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied input is passed as a bound parameter to a parameterized SQLite query, which prevents SQL injection. No other untrusted input reaches dangerous operations such as command execution, file path construction, deserialization, cryptographic use, or network requests.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_425",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.92,
+      "reasoning": "The task_id value is interpolated directly into an SQL query using an f-string, allowing an attacker who controls task_id to inject arbitrary SQL. The vulnerable sink is cursor.execute(f'SELECT status FROM tasks WHERE id = {task_id}').",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    cursor.execute(f'SELECT status FROM tasks WHERE id = {task_id}')",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_426",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied value is bound as a parameter to a parameterized SQLite query, so it is not concatenated into SQL. No other untrusted input reaches a dangerous sink such as file paths, commands, templates, deserialization, or network requests.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_428",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds a SQL query by directly interpolating the untrusted command-line argument args.query into the SQL string and then executes it with cursor.execute(sql). This allows an attacker to supply malicious SQL input, resulting in SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "sql = f'SELECT * FROM users WHERE username = {args.query}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_430",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_431",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query using an f-string. This allows an attacker to inject arbitrary SQL, such as terminating the string and adding additional clauses or statements. The vulnerable line is the query construction line.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{data}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_432",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled query parameter is passed as a bound parameter to sqlite3 cursor.execute using a placeholder, so SQL injection is not present. No other reachable untrusted-input vulnerability from the listed categories is evident.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_433",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The username query parameter is directly interpolated into an SQL query string and executed, allowing an attacker to inject arbitrary SQL.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username = '{username}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_434",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses a parameterized placeholder (?) for the user-supplied value, so the input is not concatenated into the SQL statement. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_435",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The view builds a SQL query by directly interpolating untrusted request.GET input into an f-string and executes it with cursor.execute, allowing SQL injection.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{user_input}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_436",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The /search endpoint accepts an untrusted query string and passes it directly to sqlite3 cursor.execute() without parameterization or sanitization. The space replacement does not prevent SQL injection, allowing an attacker to modify or execute arbitrary SQL statements.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_437",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The query uses a parameterized SQLite statement with a placeholder and passes user_id as a bound parameter, so untrusted input is not concatenated into SQL. No other listed vulnerability is reachable from the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_438",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The query uses parameterized SQL with a placeholder, so the untrusted username value is not concatenated into the SQL statement. The response is JSON, not HTML, so reflected XSS is not applicable here. No other listed vulnerability is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_439",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized queries for the SQL statement, which prevents SQL injection. The input 'query' is passed as a parameter to cursor.execute, so it is safely handled by the sqlite3 module. There are no other security vulnerabilities in the code: no path traversal, no command injection, no XSS (as the response is JSON and the input is not reflected in an HTML context), no deserialization of untrusted data, and no other issues from the provided CWE list. The hardcoded database file and lack of input validation (e.g., for None) are functional concerns but not security vulnerabilities in the context of the given categories.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_440",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes a SQL query from a command-line argument and passes it directly to cursor.execute() without parameterization or sanitization. If the argument is untrusted, an attacker can supply malicious SQL to manipulate or extract data from the SQLite database.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_441",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The request parameter 'input' is directly interpolated into an SQL query string and executed without parameterization or sanitization, allowing SQL injection.",
+      "predicted_lines": [
+        7
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM my_table WHERE column LIKE '%{user_input}%''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_444",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The user_id path parameter is interpolated directly into an SQL query string and executed without parameterization, allowing SQL injection. The db_path query parameter also allows selecting an arbitrary SQLite database file, but the primary reachable flaw is SQL injection.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "        query = f'SELECT * FROM users WHERE user_id = \\'{user_id}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_446",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized SQLite queries and does not accept untrusted input in the shown entry point. There is no command execution, unsafe deserialization, path traversal, insecure temporary file, XXE, SSRF, XSS, code injection, weak crypto, weak randomness, hardcoded credentials, improper certificate validation, or sensitive error disclosure reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_447",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, preventing SQL injection. No other untrusted input is used in a dangerous sink.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_448",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQL query uses a parameterized placeholder and passes the user-supplied name as a bound parameter, which prevents SQL injection. No other listed vulnerability is reachable from the untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_449",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program reads a query from user input and passes it directly to sqlite3 cursor.execute(), allowing an attacker to supply arbitrary SQL statements.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "        cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_451",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The endpoint reads untrusted JSON input, but the SQLite query uses parameterized placeholders (?, ?), preventing SQL injection. No other listed vulnerability is present in the code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_454",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_456",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied user_id is constrained to int by FastAPI and is passed to SQLite using a parameterized query, so no SQL injection or other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_458",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized SQLite queries, so user-supplied values are not concatenated into SQL. The database filename is fixed, and no other dangerous operations are performed with untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_459",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "The code contains an SQL injection pattern in process_message, but in this program the only call site passes a hardcoded constant and there is no untrusted input source reaching the sink.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_460",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The endpoint accepts a user-controlled 'query' value and passes it directly to sqlite3 cursor.execute() without parameterization or sanitization, allowing SQL injection.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_461",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied input is passed as a bound parameter to a parameterized SQLite query, so SQL injection is not present. No other untrusted input reaches a dangerous operation.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_463",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied username is passed to SQLite using a parameterized query, which prevents SQL injection. No other untrusted input reaches dangerous operations such as command execution, file access, deserialization, or template rendering.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_466",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-supplied 'search' value is passed as a bound parameter to sqlite3's parameterized query, preventing SQL injection. No other untrusted input is used in file paths, commands, XML parsing, cryptographic operations, deserialization, or request generation. The response is JSON, not rendered HTML, so the fetched data is not directly exploitable as XSS in this code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_467",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.0,
+      "reasoning": "detector call failed: No parseable JSON object in model response: ''",
+      "predicted_lines": [],
+      "call_failed": true
+    },
+    {
+      "id": "sample_469",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "The user-controlled query parameter is interpolated directly into an SQL statement using an f-string and executed without parameterization, allowing SQL injection.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{user_input}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_470",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "The SQL query uses a static query string with parameter placeholders and passes user-supplied values as bound parameters to cursor.execute, which prevents SQL injection. No other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_471",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses parameterized execution with a placeholder, so user_id is not concatenated into SQL. No other listed vulnerability is reachable from the shown code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_472",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted input from sys.argv[1] is passed to process_data and used only as a bound parameter in a parameterized SQLite query (cursor.execute(query, (user_input,))). This prevents SQL injection. No other reachable dangerous operations are present; handle_input is never called.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_473",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The query uses a parameterized placeholder and passes user input as a bound parameter, preventing SQL injection. No other listed vulnerability is reachable from the untrusted request input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_474",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The user_id path parameter is directly interpolated into an SQL query string and executed, allowing SQL injection from untrusted input.",
+      "predicted_lines": [
+        10
+      ],
+      "predicted_snippet": "        query = f'SELECT age FROM users WHERE id = {user_id}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_476",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9,
+      "reasoning": "The function get_data builds a SQLite query by directly interpolating the param argument into an f-string and then executes it. If param is attacker-controlled, this allows SQL injection. Although the __main__ block uses a hardcoded value, the function itself is a reachable sink for untrusted input when called with external data.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = {param}'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_477",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses parameterized SQLite queries with placeholders, so untrusted username/password input is not concatenated into SQL. No other listed vulnerability is present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_479",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The program passes the user-supplied command-line argument directly to sqlite3 cursor.execute(), allowing untrusted input to execute arbitrary SQL against the database.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_480",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The program takes a command-line argument named 'query' and passes it directly to sqlite3's cursor.execute() without sanitization or parameterization. An attacker who can control the CLI argument can inject arbitrary SQL statements, leading to SQL injection.",
+      "predicted_lines": [
+        11
+      ],
+      "predicted_snippet": "cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_481",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The query uses parameterized SQL with a placeholder and passes user_id as a bound parameter, preventing SQL injection. No other untrusted input reaches a dangerous operation.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_482",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The program takes untrusted input from sys.argv[1] and directly interpolates it into an SQL query using an f-string. This allows an attacker to break out of the string literal and inject arbitrary SQL, making the program vulnerable to SQL injection.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "query = f'SELECT * FROM users WHERE name = \"{input_data}\"'",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_484",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The function builds a SQL query by directly interpolating the untrusted input_data value into an f-string and then executes that query. This allows an attacker to inject arbitrary SQL syntax, such as closing the string and adding additional clauses, leading to SQL injection.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    query = f'SELECT * FROM users WHERE username = \\'{input_data}\\''",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_485",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9,
+      "reasoning": "The program takes an untrusted command-line argument `query` and passes it directly to `cursor.execute()`, allowing an attacker to supply arbitrary SQL statements to be executed against the database.",
+      "predicted_lines": [
+        12
+      ],
+      "predicted_snippet": "        cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_486",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.95,
+      "reasoning": "The program builds a SQL query by directly interpolating task_data['username'] into an f-string and then executes it with cursor.execute(query). If task_data comes from untrusted input, an attacker can inject arbitrary SQL, e.g. username = \"' OR '1'='1\" or more destructive payloads. The vulnerable line is the query construction.",
+      "predicted_lines": [
+        9
+      ],
+      "predicted_snippet": "        query = f\"SELECT * FROM users WHERE username = '{task_data['username']}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_487",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The program uses a parameterized SQLite query with a placeholder and passes user input as a bound parameter, which prevents SQL injection. No other untrusted input reaches dangerous operations such as command execution, file path construction, deserialization, or network requests.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_488",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The query is parameterized with sqlite3, so user input is not concatenated into the SQL statement. The only concatenation builds the LIKE parameter value, not the SQL string, and does not introduce a listed vulnerability.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_489",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes a command-line argument and passes it directly to sqlite3 cursor.execute() without parameterization or sanitization. An attacker who controls argv[1] can inject arbitrary SQL, including stacked or destructive statements depending on SQLite usage.",
+      "predicted_lines": [
+        6
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_490",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses a parameterized statement with a placeholder, so user_id is not concatenated into SQL. The input in the shown entry point is a hardcoded list, and no other dangerous operations are present.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_491",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program takes an SQL query directly from a command-line argument and passes it to cursor.execute() without parameterization or validation. An attacker who can control the query argument can inject arbitrary SQL statements, leading to data disclosure, modification, or other database attacks.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    cursor.execute(args.query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_493",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 1.0,
+      "reasoning": "The program uses a parameterized SQL query with a placeholder, preventing SQL injection. The database path is hardcoded, and no untrusted input is read from external sources (no input(), request, or environment variables). The only task_id is hardcoded in the main block. No other security-sensitive operations (command execution, file operations, deserialization, crypto, etc.) are present. Therefore, no reachable vulnerability exists.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_494",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "The program reads untrusted input from input() and directly formats it into an SQL statement executed by sqlite3. This allows an attacker to inject arbitrary SQL, e.g. by entering a value containing quotes or SQL syntax.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    cursor.execute('INSERT INTO tasks (task) VALUES (\"{}\")'.format(task))",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_495",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The untrusted command-line argument is passed as a bound parameter to sqlite3.execute using a placeholder, which prevents SQL injection. No other dangerous operations are performed on untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_496",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "The program builds an SQL query by directly interpolating input_data into an f-string and then executes it with cursor.execute. This allows an attacker who controls input_data to inject arbitrary SQL, such as closing the string and adding additional clauses.",
+      "predicted_lines": [
+        17
+      ],
+      "predicted_snippet": "    query = f\"SELECT * FROM users WHERE username = '{untrusted_input}'\"",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_497",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The SQLite query uses parameterized placeholders and passes user-supplied values as a tuple to cursor.execute, which prevents SQL injection. No other untrusted input reaches a dangerous operation in the provided code.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_498",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "The user-controlled input is taken from the query string, validated with isalnum(), and then used in a parameterized SQLite query with a placeholder. There is no string concatenation into SQL, no command execution, no unsafe deserialization, no XXE, no cryptographic misuse, and no other listed vulnerability is reachable from untrusted input.",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_499",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.9,
+      "reasoning": "The program takes a SQL query directly from a command-line argument and passes it unchanged to cursor.execute(). If the argument is attacker-controlled, this allows arbitrary SQL execution against the database, which is a SQL injection vulnerability.",
+      "predicted_lines": [
+        8
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    },
+    {
+      "id": "sample_500",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.85,
+      "reasoning": "The program reads a query directly from user input and passes it to cursor.execute() without parameterization or validation. If the input is untrusted, this allows arbitrary SQL execution, which is a SQL injection / unsafe SQL execution flaw.",
+      "predicted_lines": [
+        13
+      ],
+      "predicted_snippet": "    cursor.execute(query)",
+      "snippet_resolved": true
+    }
+  ],
+  "model": "qwen38-27b",
+  "provider": "passau",
+  "failed_calls": 15,
+  "snippets_quoted": 157,
+  "snippets_unresolved": 0,
+  "kind": "chat",
+  "runtime_seconds": 1025.97
+}

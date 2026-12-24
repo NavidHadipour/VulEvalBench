@@ -1,0 +1,4238 @@
+{
+  "detector": "LLM (Jev)",
+  "detector_key": "llm_jev-latest",
+  "detector_type": "llm",
+  "predictions": [
+    {
+      "id": "sample_001",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.7,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.70, P(vulnerable)=0.30",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_004",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.5,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.50, P(vulnerable)=0.50",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_007",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.88, P(vulnerable)=0.12",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_010",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.10, P(vulnerable)=0.90; cwe=CWE-94 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_011",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.76,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.76, P(vulnerable)=0.24",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_012",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_013",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.73,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.73, P(vulnerable)=0.27",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_015",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.65,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.35, P(vulnerable)=0.65; cwe=CWE-918 p=0.83",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_018",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_019",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.71,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.71, P(vulnerable)=0.29",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_020",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_025",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.84,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.16, P(vulnerable)=0.84; cwe=CWE-94 p=0.83",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_026",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.56,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.56, P(vulnerable)=0.44",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_027",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.62,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.62, P(vulnerable)=0.38",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_028",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.71,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.29, P(vulnerable)=0.71; cwe=CWE-918 p=0.85",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_029",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.07, P(vulnerable)=0.93; cwe=CWE-79 p=0.95",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_030",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-94 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_032",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.81,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.81, P(vulnerable)=0.19",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_033",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.86,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.14, P(vulnerable)=0.86; cwe=CWE-918 p=0.80",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_034",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.51,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.49, P(vulnerable)=0.51",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_035",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.68, P(vulnerable)=0.32",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_036",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.64,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.64, P(vulnerable)=0.36",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_037",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_038",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.61,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.61, P(vulnerable)=0.39",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_039",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.91,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.91, P(vulnerable)=0.09",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_040",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_042",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-330",
+      "confidence": 0.54,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.46, P(vulnerable)=0.54; cwe=CWE-330 p=0.85",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_043",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.07, P(vulnerable)=0.93; cwe=CWE-611 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_044",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.64,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.36, P(vulnerable)=0.64; cwe=CWE-611 p=0.82",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_047",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_048",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_049",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.57,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.57, P(vulnerable)=0.43",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_055",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_056",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_057",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-89 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_058",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.78,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.22, P(vulnerable)=0.78; cwe=CWE-611 p=0.91",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_059",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_060",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_061",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_063",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-798",
+      "confidence": 0.6,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.40, P(vulnerable)=0.60; cwe=CWE-798 p=0.58",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_064",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.52,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.48, P(vulnerable)=0.52; cwe=CWE-22 p=0.47",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_065",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.66,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.66, P(vulnerable)=0.34",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_066",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.78,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.78, P(vulnerable)=0.22",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_068",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.81,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.81, P(vulnerable)=0.19",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_073",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_074",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.7,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.70, P(vulnerable)=0.30",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_075",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.72,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.72, P(vulnerable)=0.28",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_076",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.83,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.83, P(vulnerable)=0.17",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_078",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.05, P(vulnerable)=0.95; cwe=CWE-918 p=0.92",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_080",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-798",
+      "confidence": 0.8,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.20, P(vulnerable)=0.80; cwe=CWE-798 p=0.55",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_082",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.71,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.71, P(vulnerable)=0.29",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_084",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.62,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.62, P(vulnerable)=0.38",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_086",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.75,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.25, P(vulnerable)=0.75; cwe=CWE-611 p=0.85",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_092",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.87,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.13, P(vulnerable)=0.87; cwe=CWE-79 p=0.96",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_097",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.87,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.87, P(vulnerable)=0.13",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_103",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.54,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.54, P(vulnerable)=0.46",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_104",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.85, P(vulnerable)=0.15",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_106",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.71,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.29, P(vulnerable)=0.71; cwe=CWE-611 p=0.68",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_107",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.91,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.91, P(vulnerable)=0.09",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_110",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_114",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_116",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.88, P(vulnerable)=0.12",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_117",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.75,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.75, P(vulnerable)=0.25",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_118",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-918 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_119",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_123",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.86,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.86, P(vulnerable)=0.14",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_126",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.97, P(vulnerable)=0.03",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_127",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.77, P(vulnerable)=0.23",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_128",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.53,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.47, P(vulnerable)=0.53; cwe=CWE-79 p=0.51",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_133",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-330",
+      "confidence": 0.69,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.31, P(vulnerable)=0.69; cwe=CWE-330 p=0.87",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_134",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_136",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_137",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-918 p=0.75",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_140",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.78,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.78, P(vulnerable)=0.22",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_142",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.64,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.64, P(vulnerable)=0.36",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_145",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_147",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_149",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.67,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.67, P(vulnerable)=0.33",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_150",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_151",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.54,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.54, P(vulnerable)=0.46",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_153",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_155",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.62,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.62, P(vulnerable)=0.38",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_156",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.51,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.51, P(vulnerable)=0.49",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_157",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.65,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.65, P(vulnerable)=0.35",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_161",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-89 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_163",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.8,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.20, P(vulnerable)=0.80; cwe=CWE-611 p=0.86",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_164",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.97, P(vulnerable)=0.03",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_166",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.97, P(vulnerable)=0.03",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_168",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.53,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.53, P(vulnerable)=0.47",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_169",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.59,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.41, P(vulnerable)=0.59; cwe=CWE-611 p=0.77",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_171",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_173",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-94 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_177",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.65,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.65, P(vulnerable)=0.35",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_178",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.91,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.91, P(vulnerable)=0.09",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_179",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.05, P(vulnerable)=0.95; cwe=CWE-918 p=0.93",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_181",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.6,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.40, P(vulnerable)=0.60; cwe=CWE-611 p=0.83",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_185",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_188",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.7,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.70, P(vulnerable)=0.30",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_189",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-78",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-78 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_190",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_191",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.92, P(vulnerable)=0.08",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_193",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.76,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.76, P(vulnerable)=0.24",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_194",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_196",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.07, P(vulnerable)=0.93; cwe=CWE-918 p=0.87",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_199",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_200",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-22 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_201",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_203",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.08, P(vulnerable)=0.92; cwe=CWE-79 p=0.94",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_204",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_206",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_207",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_208",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.84,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.16, P(vulnerable)=0.84; cwe=CWE-94 p=0.88",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_209",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-918 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_212",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.8,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.20, P(vulnerable)=0.80; cwe=CWE-22 p=0.84",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_214",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.89, P(vulnerable)=0.11",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_215",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.92, P(vulnerable)=0.08",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_218",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.55,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.45, P(vulnerable)=0.55",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_223",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.8,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.80, P(vulnerable)=0.20",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_225",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.82,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.82, P(vulnerable)=0.18",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_230",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.97, P(vulnerable)=0.03",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_232",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.75,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.75, P(vulnerable)=0.25",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_234",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.83,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.83, P(vulnerable)=0.17",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_236",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.61,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.39, P(vulnerable)=0.61; cwe=CWE-611 p=0.89",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_238",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.89, P(vulnerable)=0.11",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_239",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_240",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.92",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_244",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.23, P(vulnerable)=0.77; cwe=CWE-89 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_245",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_246",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-79 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_247",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.63,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.63, P(vulnerable)=0.37",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_249",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.87,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.87, P(vulnerable)=0.13",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_254",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_259",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-22 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_262",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_266",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.51,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.51, P(vulnerable)=0.49",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_267",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.89, P(vulnerable)=0.11",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_269",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.83,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.83, P(vulnerable)=0.17",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_272",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.23, P(vulnerable)=0.77; cwe=CWE-611 p=0.93",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_274",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.6,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.60, P(vulnerable)=0.40",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_277",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_278",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_280",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_282",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.87,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.87, P(vulnerable)=0.13",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_284",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.86,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.86, P(vulnerable)=0.14",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_285",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.67,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.67, P(vulnerable)=0.33",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_287",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.58,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.58, P(vulnerable)=0.42",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_288",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-94 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_289",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.59,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.59, P(vulnerable)=0.41",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_290",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-79 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_291",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_294",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.92, P(vulnerable)=0.08",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_295",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.65,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.35, P(vulnerable)=0.65; cwe=CWE-611 p=0.81",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_297",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.7,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.30, P(vulnerable)=0.70; cwe=CWE-22 p=0.93",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_298",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.88, P(vulnerable)=0.12",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_299",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.55,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.55, P(vulnerable)=0.45",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_300",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_301",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-918 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_305",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_306",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.91,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.09, P(vulnerable)=0.91; cwe=CWE-89 p=0.89",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_308",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_309",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.54,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.54, P(vulnerable)=0.46",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_310",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.67,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.33, P(vulnerable)=0.67; cwe=CWE-918 p=0.85",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_314",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.77, P(vulnerable)=0.23",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_315",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-89 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_321",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.51,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.51, P(vulnerable)=0.49",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_323",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.61,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.39, P(vulnerable)=0.61; cwe=CWE-611 p=0.49",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_324",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.74,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.26, P(vulnerable)=0.74; cwe=CWE-918 p=0.86",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_328",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_330",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.11, P(vulnerable)=0.89; cwe=CWE-79 p=0.73",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_332",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_333",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.74,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.26, P(vulnerable)=0.74; cwe=CWE-918 p=0.50",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_334",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.62,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.38, P(vulnerable)=0.62; cwe=CWE-918 p=0.79",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_339",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.63,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.37, P(vulnerable)=0.63; cwe=CWE-918 p=0.90",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_343",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.85,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.15, P(vulnerable)=0.85; cwe=CWE-611 p=0.88",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_344",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.93, P(vulnerable)=0.07",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_346",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_350",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.57,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.57, P(vulnerable)=0.43",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_353",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.57,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.43, P(vulnerable)=0.57; cwe=CWE-611 p=0.88",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_354",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.90, P(vulnerable)=0.10",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_356",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.68, P(vulnerable)=0.32",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_358",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.05, P(vulnerable)=0.95; cwe=CWE-22 p=0.57",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_361",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.32, P(vulnerable)=0.68; cwe=CWE-22 p=0.83",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_362",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.51,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.51, P(vulnerable)=0.49",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_365",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.87,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.87, P(vulnerable)=0.13",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_367",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.7,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.30, P(vulnerable)=0.70; cwe=CWE-611 p=0.85",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_368",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_372",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.97, P(vulnerable)=0.03",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_373",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.10, P(vulnerable)=0.90; cwe=CWE-209 p=0.91",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_375",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.75,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.25, P(vulnerable)=0.75; cwe=CWE-611 p=0.88",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_376",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.85, P(vulnerable)=0.15",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_377",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_378",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_379",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-78",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-78 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_382",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.86,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.86, P(vulnerable)=0.14",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_384",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-330",
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.23, P(vulnerable)=0.77; cwe=CWE-330 p=0.82",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_386",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.90, P(vulnerable)=0.10",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_387",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.54,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.46, P(vulnerable)=0.54; cwe=CWE-611 p=0.80",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_392",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.81,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.81, P(vulnerable)=0.19",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_393",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.84,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.16, P(vulnerable)=0.84; cwe=CWE-918 p=0.72",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_394",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.77, P(vulnerable)=0.23",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_397",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.71,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.71, P(vulnerable)=0.29",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_400",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.54,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.54, P(vulnerable)=0.46",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_402",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.85, P(vulnerable)=0.15",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_405",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.08, P(vulnerable)=0.92; cwe=CWE-94 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_406",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.59,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.41, P(vulnerable)=0.59; cwe=CWE-209 p=0.75",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_408",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.52,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.52, P(vulnerable)=0.48",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_409",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-918 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_410",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_411",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.23, P(vulnerable)=0.77; cwe=CWE-94 p=0.82",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_413",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.65,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.65, P(vulnerable)=0.35",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_415",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.76,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.76, P(vulnerable)=0.24",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_416",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.75,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.25, P(vulnerable)=0.75; cwe=CWE-22 p=0.69",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_417",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-918 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_418",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_421",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.75,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.75, P(vulnerable)=0.25",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_422",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.5,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.50, P(vulnerable)=0.50; cwe=CWE-611 p=0.73",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_424",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.79,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.79, P(vulnerable)=0.21",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_425",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.11, P(vulnerable)=0.89; cwe=CWE-611 p=0.93",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_426",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.85,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.15, P(vulnerable)=0.85; cwe=CWE-918 p=0.92",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_427",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.88, P(vulnerable)=0.12",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_428",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.51,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.51, P(vulnerable)=0.49",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_429",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.78,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.22, P(vulnerable)=0.78; cwe=CWE-918 p=0.82",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_431",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.66,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.66, P(vulnerable)=0.34",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_437",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.32, P(vulnerable)=0.68; cwe=CWE-22 p=0.88",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_438",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.65,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.35, P(vulnerable)=0.65; cwe=CWE-611 p=0.80",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_440",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-918 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_442",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.83,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.83, P(vulnerable)=0.17",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_444",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.58,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.58, P(vulnerable)=0.42",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_445",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.12, P(vulnerable)=0.88; cwe=CWE-918 p=0.90",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_446",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_447",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.51,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.49, P(vulnerable)=0.51; cwe=CWE-611 p=0.73",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_449",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_451",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_452",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_454",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.83,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.17, P(vulnerable)=0.83; cwe=CWE-22 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_458",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.89, P(vulnerable)=0.11",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_459",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_461",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.64,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.64, P(vulnerable)=0.36",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_462",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_464",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-78",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-78 p=0.94",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_468",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_469",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_472",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-94 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_474",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.58,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.58, P(vulnerable)=0.42",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_477",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.7,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.70, P(vulnerable)=0.30",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_478",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.78,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.22, P(vulnerable)=0.78; cwe=CWE-918 p=0.83",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_480",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-94 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_483",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.08, P(vulnerable)=0.92; cwe=CWE-22 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_488",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_491",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_492",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.79,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.79, P(vulnerable)=0.21",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_496",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.78,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.78, P(vulnerable)=0.22",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_497",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_499",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.93, P(vulnerable)=0.07",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_503",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.84,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.84, P(vulnerable)=0.16",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_506",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_507",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.97, P(vulnerable)=0.03",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_512",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.88, P(vulnerable)=0.12",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_516",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_517",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.93, P(vulnerable)=0.07",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_519",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-918 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_520",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.71,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.71, P(vulnerable)=0.29",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_522",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.63,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.37, P(vulnerable)=0.63; cwe=CWE-918 p=0.88",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_524",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.65,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.65, P(vulnerable)=0.35",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_526",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_527",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_528",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_530",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.12, P(vulnerable)=0.88; cwe=CWE-611 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_531",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_532",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_534",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.90, P(vulnerable)=0.10",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_537",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.62,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.38, P(vulnerable)=0.62; cwe=CWE-918 p=0.94",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_540",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.92, P(vulnerable)=0.08",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_542",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.56,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.56, P(vulnerable)=0.44",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_544",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-79 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_545",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_546",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_547",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.89, P(vulnerable)=0.11",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_549",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-94 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_550",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.61,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.61, P(vulnerable)=0.39",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_552",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_554",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.81,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.81, P(vulnerable)=0.19",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_555",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_559",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_561",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.51,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.51, P(vulnerable)=0.49",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_563",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.88, P(vulnerable)=0.12",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_566",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.93, P(vulnerable)=0.07",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_567",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.57,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.57, P(vulnerable)=0.43",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_568",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.61,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.39, P(vulnerable)=0.61; cwe=CWE-611 p=0.83",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_571",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-22 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_573",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-94 p=0.94",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_574",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.74,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.74, P(vulnerable)=0.26",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_575",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_576",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_578",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.08, P(vulnerable)=0.92; cwe=CWE-918 p=0.88",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_580",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.8,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.20, P(vulnerable)=0.80; cwe=CWE-611 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_581",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.12, P(vulnerable)=0.88; cwe=CWE-22 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_583",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.83,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.83, P(vulnerable)=0.17",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_586",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_589",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_591",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_592",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.08, P(vulnerable)=0.92; cwe=CWE-918 p=0.91",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_593",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.88, P(vulnerable)=0.12",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_595",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.67,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.67, P(vulnerable)=0.33",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_597",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_600",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.07, P(vulnerable)=0.93; cwe=CWE-611 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_601",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_604",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.75,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.25, P(vulnerable)=0.75; cwe=CWE-611 p=0.93",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_605",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_606",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_608",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-918 p=0.96",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_609",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.66,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.66, P(vulnerable)=0.34",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_610",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.05, P(vulnerable)=0.95; cwe=CWE-22 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_613",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_615",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.81,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.19, P(vulnerable)=0.81; cwe=CWE-918 p=0.92",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_616",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.07, P(vulnerable)=0.93; cwe=CWE-918 p=0.94",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_617",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.52,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.52, P(vulnerable)=0.48",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_618",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-22 p=0.81",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_619",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_620",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.81,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.19, P(vulnerable)=0.81; cwe=CWE-918 p=0.78",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_621",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.68, P(vulnerable)=0.32",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_622",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.87,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.87, P(vulnerable)=0.13",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_623",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.89, P(vulnerable)=0.11",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_624",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.86,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.86, P(vulnerable)=0.14",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_628",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.93, P(vulnerable)=0.07",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_629",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_630",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.61,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.61, P(vulnerable)=0.39",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_634",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.7,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.30, P(vulnerable)=0.70; cwe=CWE-22 p=0.78",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_635",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.74,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.74, P(vulnerable)=0.26",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_637",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-22 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_642",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.90, P(vulnerable)=0.10",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_648",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.07, P(vulnerable)=0.93; cwe=CWE-22 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_651",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-94 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_652",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.64,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.64, P(vulnerable)=0.36",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_653",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-79 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_655",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.05, P(vulnerable)=0.95; cwe=CWE-918 p=0.85",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_656",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-89 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_658",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_659",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.97, P(vulnerable)=0.03",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_662",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.62,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.38, P(vulnerable)=0.62; cwe=CWE-611 p=0.74",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_664",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.92, P(vulnerable)=0.08",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_667",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.87,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.87, P(vulnerable)=0.13",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_668",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.52,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.52, P(vulnerable)=0.48",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_670",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-94 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_671",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.97, P(vulnerable)=0.03",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_673",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.63,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.63, P(vulnerable)=0.37",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_674",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_675",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.75,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.25, P(vulnerable)=0.75; cwe=CWE-918 p=0.88",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_677",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_678",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.95",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_679",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.87,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.13, P(vulnerable)=0.87; cwe=CWE-94 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_680",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_682",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.67,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.67, P(vulnerable)=0.33",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_683",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-79 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_687",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.54,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.54, P(vulnerable)=0.46",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_690",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.74,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.74, P(vulnerable)=0.26",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_691",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_693",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.82,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.18, P(vulnerable)=0.82; cwe=CWE-611 p=0.63",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_694",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_695",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-94 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_697",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-330",
+      "confidence": 0.56,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.44, P(vulnerable)=0.56; cwe=CWE-330 p=0.91",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_698",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.6,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.40, P(vulnerable)=0.60; cwe=CWE-209 p=0.90",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_700",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_701",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.5,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.50, P(vulnerable)=0.50; cwe=CWE-611 p=0.79",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_702",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_703",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.61,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.39, P(vulnerable)=0.61; cwe=CWE-22 p=0.64",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_704",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-94 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_706",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.05, P(vulnerable)=0.95; cwe=CWE-79 p=0.96",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_708",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_713",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.89, P(vulnerable)=0.11",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_714",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-918 p=0.96",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_716",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_719",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.93, P(vulnerable)=0.07",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_721",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_723",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-79 p=0.95",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_724",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.59,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.59, P(vulnerable)=0.41",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_725",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.74,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.26, P(vulnerable)=0.74; cwe=CWE-209 p=0.93",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_727",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.74,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.74, P(vulnerable)=0.26",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_728",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.59,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.59, P(vulnerable)=0.41",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_730",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.63,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.63, P(vulnerable)=0.37",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_731",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.84,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.84, P(vulnerable)=0.16",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_732",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-918 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_734",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.07, P(vulnerable)=0.93; cwe=CWE-611 p=0.47",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_735",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.64,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.64, P(vulnerable)=0.36",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_737",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_740",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.58,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.58, P(vulnerable)=0.42",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_742",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.62,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.62, P(vulnerable)=0.38",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_746",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.08, P(vulnerable)=0.92; cwe=CWE-918 p=0.90",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_747",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.90, P(vulnerable)=0.10",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_749",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_750",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_752",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-918 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_753",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.05, P(vulnerable)=0.95; cwe=CWE-22 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_754",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.75,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.75, P(vulnerable)=0.25",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_756",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.86,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.86, P(vulnerable)=0.14",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_757",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.89,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.89, P(vulnerable)=0.11",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_759",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_760",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.68, P(vulnerable)=0.32",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_761",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.67,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.33, P(vulnerable)=0.67; cwe=CWE-918 p=0.78",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_762",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.93, P(vulnerable)=0.07",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_764",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.56,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.44, P(vulnerable)=0.56; cwe=CWE-918 p=0.72",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_765",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-22 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_767",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.62,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.38, P(vulnerable)=0.62; cwe=CWE-611 p=0.84",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_768",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-78",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-78 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_769",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.06, P(vulnerable)=0.94; cwe=CWE-918 p=0.96",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_770",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-798",
+      "confidence": 0.64,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.36, P(vulnerable)=0.64; cwe=CWE-798 p=0.73",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_771",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_772",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_773",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-78",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-78 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_774",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-918 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_779",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.85, P(vulnerable)=0.15",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_780",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-89 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_781",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.52,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.48, P(vulnerable)=0.52; cwe=CWE-611 p=0.74",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_782",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.7,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.70, P(vulnerable)=0.30",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_784",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.84,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.84, P(vulnerable)=0.16",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_787",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-918 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_788",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_789",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_793",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_796",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.88, P(vulnerable)=0.12",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_798",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_800",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-94",
+      "confidence": 0.8,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.20, P(vulnerable)=0.80; cwe=CWE-94 p=0.77",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_801",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.91,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.09, P(vulnerable)=0.91; cwe=CWE-79 p=0.94",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_806",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.90",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_813",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_815",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.58,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.58, P(vulnerable)=0.42",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_817",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_818",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_819",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.59,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.41, P(vulnerable)=0.59; cwe=CWE-918 p=0.79",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_823",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.58,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.42, P(vulnerable)=0.58; cwe=CWE-209 p=0.73",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_824",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.54,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.54, P(vulnerable)=0.46",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_829",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_830",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_832",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.23, P(vulnerable)=0.77; cwe=CWE-22 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_834",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.69,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.69, P(vulnerable)=0.31",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_836",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.77, P(vulnerable)=0.23",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_837",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_841",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.78,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.78, P(vulnerable)=0.22",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_842",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.68, P(vulnerable)=0.32",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_843",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.91,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.91, P(vulnerable)=0.09",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_844",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.79,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.21, P(vulnerable)=0.79; cwe=CWE-918 p=0.84",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_847",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.7,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.70, P(vulnerable)=0.30",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_849",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.90, P(vulnerable)=0.10",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_850",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_851",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.73,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.73, P(vulnerable)=0.27",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_852",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.84,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.84, P(vulnerable)=0.16",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_854",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.52,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.48, P(vulnerable)=0.52",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_855",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.81,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.19, P(vulnerable)=0.81; cwe=CWE-918 p=0.91",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_856",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_857",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.56,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.56, P(vulnerable)=0.44",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_858",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.23, P(vulnerable)=0.77; cwe=CWE-918 p=0.77",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_859",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.87,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.13, P(vulnerable)=0.87; cwe=CWE-209 p=0.92",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_861",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.67,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.67, P(vulnerable)=0.33",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_862",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_865",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.93, P(vulnerable)=0.07",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_867",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.81,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.81, P(vulnerable)=0.19",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_870",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.74,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.74, P(vulnerable)=0.26",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_871",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-89 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_872",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_875",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-79 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_877",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.93,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.93, P(vulnerable)=0.07",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_879",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.94,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.94, P(vulnerable)=0.06",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_881",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.68, P(vulnerable)=0.32",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_883",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-78",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-78 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_884",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.58,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.42, P(vulnerable)=0.58; cwe=CWE-209 p=0.90",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_891",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-79 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_892",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.5,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.50, P(vulnerable)=0.50; cwe=CWE-611 p=0.54",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_894",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.92, P(vulnerable)=0.08",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_896",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_897",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.8,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.80, P(vulnerable)=0.20",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_899",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.77, P(vulnerable)=0.23",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_900",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_901",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.78,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.78, P(vulnerable)=0.22",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_905",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.08, P(vulnerable)=0.92; cwe=CWE-79 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_906",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.77,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.77, P(vulnerable)=0.23",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_908",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_909",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.86,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.86, P(vulnerable)=0.14",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_913",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.55,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.55, P(vulnerable)=0.45",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_915",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.85,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.85, P(vulnerable)=0.15",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_916",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-209",
+      "confidence": 0.8,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.20, P(vulnerable)=0.80; cwe=CWE-209 p=0.84",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_921",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-79 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_922",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.97,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.03, P(vulnerable)=0.97; cwe=CWE-79 p=0.94",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_924",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-918 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_925",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_927",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.96, P(vulnerable)=0.04",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_929",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-79 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_930",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_932",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.52",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_933",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.92,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.08, P(vulnerable)=0.92; cwe=CWE-79 p=0.96",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_934",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.91,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.91, P(vulnerable)=0.09",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_939",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_943",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.79,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.79, P(vulnerable)=0.21",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_945",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.69,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.69, P(vulnerable)=0.31",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_946",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_948",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.79,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.79, P(vulnerable)=0.21",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_953",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.32, P(vulnerable)=0.68; cwe=CWE-611 p=0.89",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_954",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.90, P(vulnerable)=0.10",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_955",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.68,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.32, P(vulnerable)=0.68; cwe=CWE-611 p=0.74",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_956",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.91,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.09, P(vulnerable)=0.91; cwe=CWE-918 p=0.86",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_957",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.90, P(vulnerable)=0.10",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_959",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-918 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_960",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-89 p=0.97",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_961",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.05, P(vulnerable)=0.95; cwe=CWE-918 p=0.85",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_965",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.65,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.65, P(vulnerable)=0.35",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_967",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.84,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.84, P(vulnerable)=0.16",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_969",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.95,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.95, P(vulnerable)=0.05",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_970",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.86,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.14, P(vulnerable)=0.86; cwe=CWE-918 p=0.86",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_972",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.88,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.88, P(vulnerable)=0.12",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_973",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-918 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_974",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-79",
+      "confidence": 0.91,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.09, P(vulnerable)=0.91; cwe=CWE-79 p=0.75",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_975",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.52,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.48, P(vulnerable)=0.52; cwe=CWE-611 p=0.83",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_976",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_977",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-22 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_978",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.61,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.39, P(vulnerable)=0.61; cwe=CWE-611 p=0.81",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_979",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-22 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_981",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-918",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-918 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_983",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.79,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.79, P(vulnerable)=0.21",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_984",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-611",
+      "confidence": 0.76,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.24, P(vulnerable)=0.76; cwe=CWE-611 p=0.90",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_985",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.9,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.90, P(vulnerable)=0.10",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_987",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.67,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.67, P(vulnerable)=0.33",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_989",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.98, P(vulnerable)=0.02",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_990",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.82,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.18, P(vulnerable)=0.82; cwe=CWE-22 p=0.98",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_993",
+      "predicted_label": "not_vulnerable",
+      "predicted_cwe": null,
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.99, P(vulnerable)=0.01",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_995",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_996",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 1.0,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.00, P(vulnerable)=1.00; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_997",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.96,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.04, P(vulnerable)=0.96; cwe=CWE-22 p=0.99",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_999",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-22",
+      "confidence": 0.98,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.02, P(vulnerable)=0.98; cwe=CWE-22 p=0.80",
+      "predicted_lines": []
+    },
+    {
+      "id": "sample_1000",
+      "predicted_label": "vulnerable",
+      "predicted_cwe": "CWE-89",
+      "confidence": 0.99,
+      "reasoning": "[no prose: typed decision model] P(not_vulnerable)=0.01, P(vulnerable)=0.99; cwe=CWE-89 p=1.00",
+      "predicted_lines": []
+    }
+  ],
+  "model": "jev-latest",
+  "provider": "systemone",
+  "failed_calls": 0,
+  "snippets_quoted": 0,
+  "snippets_unresolved": 0,
+  "kind": "typed",
+  "runtime_seconds": 74.44
+}

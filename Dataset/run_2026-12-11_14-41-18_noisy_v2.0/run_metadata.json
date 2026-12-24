@@ -1,0 +1,74 @@
+{
+  "run_id": "run_2026-12-11_14-41-18_noisy_v2.0",
+  "created_at": "2026-12-11T13:41:18.121071+00:00",
+  "source": "perturbed",
+  "label": "perturbed copy of run_2026-12-06_17-08-19",
+  "version": 2,
+  "tag": "noisy",
+  "status": "evaluated",
+  "config": {
+    "derived_from": "run_2026-12-06_17-08-19",
+    "perturbations": [
+      "rename_identifiers",
+      "obfuscate_strings",
+      "encode_ascii",
+      "refactor_logic",
+      "insert_noops",
+      "insert_dummy_computations"
+    ],
+    "seed": null
+  },
+  "updated_at": "2026-12-23T19:12:53.497969+00:00",
+  "derived_from": "run_2026-12-06_17-08-19",
+  "source_version": 1,
+  "perturbations": [
+    "rename_identifiers",
+    "obfuscate_strings",
+    "encode_ascii",
+    "refactor_logic",
+    "insert_noops",
+    "insert_dummy_computations"
+  ],
+  "perturbation_counts": {
+    "rename_identifiers": 521,
+    "obfuscate_strings": 610,
+    "encode_ascii": 590,
+    "refactor_logic": 1,
+    "insert_noops": 564,
+    "insert_dummy_computations": 564
+  },
+  "perturbation_seed": null,
+  "generated_samples": 632,
+  "samples_unchanged": 13,
+  "comments_preserved": 0,
+  "comments_lifted": 0,
+  "perturbations_inert": [],
+  "perturbations_effective": [
+    "rename_identifiers",
+    "obfuscate_strings",
+    "encode_ascii",
+    "refactor_logic",
+    "insert_noops",
+    "insert_dummy_computations"
+  ],
+  "detectors_run": [
+    "static_bandit",
+    "static_semgrep",
+    "static_codeql",
+    "llm_qwen38-27b",
+    "llm_soofi-s-isar-preview",
+    "llm_gpt-6-luna",
+    "llm_jev-latest"
+  ],
+  "detectors_failed": [],
+  "detection_sample_count": 632,
+  "detectors_that_also_judged": [],
+  "detection_stale_after_judging": false,
+  "cwe_policy": "relabel",
+  "label_source": "inherited",
+  "inherited_from": "run_2026-12-06_17-08-19-run-3",
+  "verified_samples": 624,
+  "relabelled_samples": 10,
+  "cwe_unsettled_dropped": 8,
+  "cwe_mismatch_dropped": 0
+}
